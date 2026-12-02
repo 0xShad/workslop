@@ -11,6 +11,7 @@ import {
   useSpring,
 } from "motion/react";
 import { ArrowRight, Menu, Xmark } from "iconoir-react";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 interface NavbarProps {
   onOpenEarlyAccess: () => void;
@@ -136,6 +137,7 @@ export function Navbar({ onOpenEarlyAccess }: NavbarProps) {
 
             {/* Desktop CTA */}
             <div className="hidden items-center gap-1.5 md:flex">
+              <ThemeToggle className="border-transparent bg-transparent hover:bg-[var(--surface-cream)]" />
               <Link
                 href="/login"
                 className="inline-flex h-9 items-center rounded-full px-3.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-cream)] hover:text-[var(--ink-primary)]"
@@ -152,21 +154,24 @@ export function Navbar({ onOpenEarlyAccess }: NavbarProps) {
               </button>
             </div>
 
-            {/* Mobile hamburger toggle */}
-            <button
-              type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-expanded={mobileOpen}
-              aria-controls="mobile-island-menu"
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-cream)] md:hidden"
-            >
-              {mobileOpen ? (
-                <Xmark className="h-5 w-5" strokeWidth={2} />
-              ) : (
-                <Menu className="h-5 w-5" strokeWidth={2} />
-              )}
-            </button>
+            {/* Mobile actions */}
+            <div className="flex items-center gap-1 md:hidden">
+              <ThemeToggle className="border-transparent bg-transparent hover:bg-[var(--surface-cream)]" />
+              <button
+                type="button"
+                onClick={() => setMobileOpen((prev) => !prev)}
+                aria-expanded={mobileOpen}
+                aria-controls="mobile-island-menu"
+                aria-label={mobileOpen ? "Close menu" : "Open menu"}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-cream)]"
+              >
+                {mobileOpen ? (
+                  <Xmark className="h-5 w-5" strokeWidth={2} />
+                ) : (
+                  <Menu className="h-5 w-5" strokeWidth={2} />
+                )}
+              </button>
+            </div>
           </div>
 
           {/* Mobile expandable Dynamic Island drawer */}
