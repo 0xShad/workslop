@@ -1,26 +1,193 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Light-first editorial palette — dark mode ready via .dark */
+  --surface-canvas: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-cream: #f2f1ee;
+  --surface-subtle: #f2f1ee;
+  --surface-stone: #e3e1de;
+  --surface-glass: rgba(255, 255, 255, 0.76);
+  --surface-scrim: rgba(10, 10, 10, 0.36);
+  --surface-night: #1a1a1a;
+  --surface-night-2: #2a2a2a;
+
+  --ink-primary: #0a0a0a;
+  --ink-secondary: #404040;
+  --ink-muted: #737373;
+  --ink-tertiary: #a3a3a3;
+  --ink-inverse: #ffffff;
+
+  --border-hairline: rgba(0, 0, 0, 0.08);
+  --border-strong: #d5d4d2;
+
+  /* Primary Cobalt Blue accent (clean contrast on white + warm cream) */
+  --accent-primary: #2563eb;
+  --accent-primary-hover: #1d4ed8;
+  --accent-soft: #dbeafe;
+  --accent-ink: #1e40af;
+  --accent-border: rgba(37, 99, 235, 0.28);
+
+  /* Refined pastel tone accents */
+  --tone-cobalt: #2563eb;
+  --tone-cobalt-pale: #dbeafe;
+  --tone-indigo: #4f46e5;
+  --tone-indigo-pale: #e0e7ff;
+  --tone-green: #1d7f4a;
+  --tone-green-pale: #c6f0d5;
+  --tone-purple: #7c3aed;
+  --tone-purple-pale: #ede9fe;
+  --tone-teal: #0f766e;
+  --tone-teal-pale: #ccfbf1;
+  --tone-rose: #be123c;
+  --tone-rose-pale: #ffe4e6;
+
+  --status-positive: #1d7f4a;
+  --status-positive-soft: #c6f0d5;
+
+  --shadow-card:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 10px 28px -10px rgba(0, 0, 0, 0.07);
+  --shadow-island:
+    0 1px 2px rgba(0, 0, 0, 0.05),
+    0 8px 24px -6px rgba(0, 0, 0, 0.08);
+  --shadow-island-scrolled:
+    0 2px 6px rgba(0, 0, 0, 0.08),
+    0 14px 36px -8px rgba(0, 0, 0, 0.14);
+  --shadow-modal:
+    0 2px 8px rgba(0, 0, 0, 0.08),
+    0 24px 48px -12px rgba(0, 0, 0, 0.18);
+}
+
+/* Prepared for future dark mode toggle */
+.dark {
+  --surface-canvas: #0e0e0f;
+  --surface-elevated: #2a2a2d;
+  --surface-cream: #1c1c1e;
+  --surface-subtle: #1c1c1e;
+  --surface-stone: #2c2c2e;
+  --surface-glass: rgba(24, 24, 27, 0.78);
+  --surface-scrim: rgba(0, 0, 0, 0.64);
+  --surface-night: #000000;
+  --surface-night-2: #1c1c1e;
+
+  --ink-primary: #f5f5f5;
+  --ink-secondary: #c9c9c9;
+  --ink-muted: #9b9b9b;
+  --ink-tertiary: #6e6e6e;
+  --ink-inverse: #0a0a0a;
+
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --border-strong: #3a3a3c;
+
+  --accent-primary: #3b82f6;
+  --accent-primary-hover: #60a5fa;
+  --accent-soft: #172554;
+  --accent-ink: #93c5fd;
+  --accent-border: rgba(59, 130, 246, 0.4);
+
+  --tone-cobalt-pale: #172554;
+  --tone-indigo-pale: #1e1b4b;
+  --tone-green-pale: #143322;
+  --tone-purple-pale: #2e1065;
+  --tone-teal-pale: #134e4a;
+  --tone-rose-pale: #4c0519;
+
+  --status-positive: #4cd07d;
+  --status-positive-soft: #143322;
+
+  --shadow-card:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 12px 28px -10px rgba(0, 0, 0, 0.5);
+  --shadow-island:
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    0 10px 28px -8px rgba(0, 0, 0, 0.55);
+  --shadow-island-scrolled:
+    0 2px 8px rgba(0, 0, 0, 0.5),
+    0 16px 40px -8px rgba(0, 0, 0, 0.7);
+  --shadow-modal:
+    0 2px 8px rgba(0, 0, 0, 0.45),
+    0 24px 48px -12px rgba(0, 0, 0, 0.7);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-background: var(--surface-canvas);
+  --color-foreground: var(--ink-primary);
+  --color-card: var(--surface-elevated);
+  --color-card-foreground: var(--ink-primary);
+  --color-muted: var(--surface-cream);
+  --color-muted-foreground: var(--ink-muted);
+  --color-primary: var(--accent-primary);
+  --color-primary-foreground: #ffffff;
+  --color-border: var(--border-hairline);
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  font-optical-sizing: auto;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, system-ui,
+    sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.glass-surface {
+  background-color: var(--surface-glass);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-surface {
+    background-color: var(--surface-canvas);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Sharp black macOS-style custom SVG cursor on fine-pointer (desktop) devices */
+@media (pointer: fine) {
+  body {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3.5 2.5L3.5 19.2L7.9 15.1L11.2 21.8L13.7 20.6L10.4 13.9L16.2 13.4L3.5 2.5Z' fill='%230a0a0a' stroke='%23ffffff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
+  }
+
+  a,
+  button,
+  [role="button"],
+  [role="tab"],
+  select,
+  summary {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3.5 2.5L3.5 19.2L7.9 15.1L11.2 21.8L13.7 20.6L10.4 13.9L16.2 13.4L3.5 2.5Z' fill='%232563eb' stroke='%23ffffff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, pointer;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="search"],
+  textarea {
+    cursor: text;
+  }
+}
+
+/* Instant zero-latency tactile press feedback on buttons */
+@media (prefers-reduced-motion: no-preference) {
+  button:active:not(:disabled) {
+    transform: scale(0.97);
+    transition: transform 90ms ease-out;
+  }
 }
