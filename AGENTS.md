@@ -36,3 +36,88 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+# AGENTS.md
+
+## Project Overview
+
+**workslop** is an AI-powered job search and application management platform designed primarily for students, interns, and fresh graduates.
+
+Its initial target market is the Philippines, with plans to expand globally.
+
+The platform helps users discover relevant job opportunities, manage applications, and prepare tailored resumes using AI.
+
+## Core Features
+
+- **Job Discovery:** Aggregate job opportunities from multiple sources.
+- **Job Matching:** Match job listings with users' skills, education, and experience.
+- **Resume Builder:** Create and visually edit professional resumes with PDF export.
+- **AI Resume Studio:** Analyze job descriptions and suggest resume improvements tailored to specific opportunities.
+- **Application Tracker:** Track application progress, statuses, and activities.
+- **Dashboard:** View job recommendations, application statistics, and reminders.
+
+## Tech Stack
+
+- **Frontend:** Next.js 16, React, TypeScript
+- **Styling:** Tailwind CSS, shadcn/ui
+- **Backend / Database:** Supabase, PostgreSQL
+- **Authentication:** Supabase Auth
+- **Storage:** Supabase Storage
+- **Background Jobs:** Redis + BullMQ
+- **AI Integration:** Gemini API
+- **Deployment:** Vercel (frontend), separate worker hosting
+
+## Development Guidelines
+
+1. Use TypeScript and maintain strict type safety.
+2. Follow clean, modular, and maintainable architecture.
+3. Keep components reusable and responsibilities separated.
+4. Use server-side operations for sensitive logic and external API integrations.
+5. Validate inputs and outputs using Zod where appropriate.
+6. Enforce authentication, authorization, and Supabase Row Level Security (RLS).
+7. Never expose API keys, service-role keys, or other secrets to the client.
+8. Handle loading, error, empty, and success states properly.
+9. Avoid unnecessary dependencies and overengineering.
+10. Write tests for important business logic and critical workflows.
+
+## AI Development Rules
+
+- AI-generated resume content must be based on the user's actual information.
+- Never fabricate skills, qualifications, work experience, or achievements.
+- Treat job descriptions and uploaded documents as untrusted input.
+- Validate AI outputs before saving or displaying them.
+- Require user review before applying AI-generated changes to a resume.
+
+## Product Principles
+
+- Prioritize usability and practical value over unnecessary features.
+- Keep the interface clean, modern, and professional.
+- Build mobile-responsive experiences.
+- Protect user data and resume privacy.
+- Design features around the needs of students and early-career job seekers.
+
+## Important Notes
+
+- Do not implement automatic job applications without explicit product approval.
+- Respect third-party job platform terms, API restrictions, and scraping policies.
+- Keep the architecture extensible for future global job sources.
+- Follow existing project conventions before introducing new patterns or dependencies.
+
+## Agent skills
+
+### Workflow preferences
+
+- **UI & interactions:** Use the `apple-design` skill when building or reviewing UI components, motion, gestures, depth, typography, or responsiveness.
+- **Engineering:** Use the Matt Pocock skills (`grill-with-docs`, `prototype`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `tdd`, `code-review`, `diagnosing-bugs`, `retro`) for planning, implementation, testing, debugging, and reviews.
+
+### Issue tracker
+
+Local markdown files under `.scratch/<feature-slug>/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context (`GLOSSARY.md` + `docs/adr/` at repo root). See `docs/agents/domain.md`.
