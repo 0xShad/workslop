@@ -1,26 +1,63 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Spark } from "iconoir-react";
-import { WorkspacePlaceholder } from "@/components/app-shell/workspace-placeholder";
+import { redirect } from "next/navigation";
+import { getAiStudioWorkspaceData } from "@/lib/ai/queries";
+import { StudioWorkspace } from "@/components/studio/studio-workspace";
 
 export const metadata: Metadata = {
   title: "AI Studio · workslop",
-  description: "Tailor your resume truthfully to specific job descriptions with AI.",
+  description:
+    "Tailor your resume truthfully to specific job descriptions using Gemini with side-by-side human-in-the-loop approval.",
 };
 
-export default function StudioPlaceholderPage() {
+interface StudioPageProps {
+  searchParams: Promise<{ job?: string }>;
+}
+
+function StudioSkeleton() {
   return (
-    <WorkspacePlaceholder
-      eyebrow="AI Resume Studio"
-      title="Tailor your resume truthfully for every role"
-      description="Analyze any job description against your real profile, spot missing keywords, and review side-by-side improvements before applying."
-      phaseLabel="Coming in Phase 6"
-      icon={<Spark className="h-6 w-6" strokeWidth={1.9} />}
-      highlights={[
-        "Grounded strictly in your real experience — never fabricates skills or roles.",
-        "Side-by-side diff view with explicit approval before changing your resume.",
-        "Highlights keyword alignment and phrasing suggestions for specific JDs.",
-      ]}
-      primaryAction={{ href: "/app/profile", label: "Strengthen your profile" }}
+    <div className="space-y-6">
+      <div className="h-40 animate-pulse rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]" />
+      <div className="h-72 animate-pulse rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]" />
+      <div className="h-36 animate-pulse rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]" />
+    </div>
+  );
+}
+
+async function StudioContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ job?: string }>;
+}) {
+  const [data, resolvedParams] = await Promise.all([
+    getAiStudioWorkspaceData(),
+    searchParams,
+  ]);
+
+  if (!data) {
+    redirect("/login?next=/app/studio");
+  }
+
+  const initialJobId =
+    typeof resolvedParams.job === "string" && resolvedParams.job.trim()
+      ? resolvedParams.job.trim()
+      : null;
+
+  return (
+    <StudioWorkspace
+      initialResumes={data.resumes}
+      jobs={data.jobs}
+      initialSessions={data.recentSessions}
+      initialJobId={initialJobId}
+      hasGeminiConfigured={data.hasGeminiConfigured}
     />
+  );
+}
+
+export default function StudioPage({ searchParams }: StudioPageProps) {
+  return (
+    <Suspense fallback={<StudioSkeleton />}>
+      <StudioContent searchParams={searchParams} />
+    </Suspense>
   );
 }

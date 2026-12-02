@@ -44,12 +44,12 @@ Every phase MUST pass all 5 gates with zero errors:
 | Phase | Spec | Status | Depends On | Key Deliverables |
 | :--- | :--- | :--- | :--- | :--- |
 | **0** | Landing Page (`/`) | **Done** | — | Hero, 3-Tab Preview, ReviewArc, FeatureSection, How It Works, Early Access modal |
-| **1** | [phase-01-auth-profile.md](./phase-01-auth-profile.md) | Ready | `.env.local` (Supabase) | Supabase SSR client, Auth (email/password + OAuth-ready), SQL schema + RLS, Student Profile onboarding, Vitest setup, wire Early Access |
-| **2** | [phase-02-app-shell-dashboard.md](./phase-02-app-shell-dashboard.md) | Pending | Phase 1 | Protected `/app` shell, responsive sidebar/mobile nav, Dashboard stats & reminders, light/dark mode toggle |
-| **3** | [phase-03-application-tracker.md](./phase-03-application-tracker.md) | Pending | Phase 2 | Applications CRUD, status pipeline, interview dates, notes, activity log, search & filter |
-| **4** | [phase-04-resume-builder-pdf.md](./phase-04-resume-builder-pdf.md) | Pending | Phase 1, 2 | Structured Resume Builder bound to real profile, live preview, crisp PDF export, Supabase Storage snapshots |
-| **5** | [phase-05-job-discovery-matching.md](./phase-05-job-discovery-matching.md) | Pending | Phase 1, 2 | Extensible PH/global job source adapter interface (worker-ready for Redis/BullMQ), job feed, transparent profile match scoring, save-to-tracker |
-| **6** | [phase-06-ai-resume-studio.md](./phase-06-ai-resume-studio.md) | Pending | Phase 4, 5 + `GEMINI_API_KEY` | Gemini API server-side JD analysis, untrusted input sanitization, Zod-validated truthful suggestions, side-by-side human-in-the-loop approval before applying |
+| **1** | [phase-01-auth-profile.md](./phase-01-auth-profile.md) | **Done** | `.env.local` (Supabase) | Supabase SSR client, Auth (email/password + OAuth-ready), SQL schema + RLS, Student Profile onboarding, Vitest setup, wire Early Access |
+| **2** | [phase-02-app-shell-dashboard.md](./phase-02-app-shell-dashboard.md) | **Done** | Phase 1 | Protected `/app` shell, responsive sidebar/mobile nav, Dashboard stats & reminders, light/dark mode toggle |
+| **3** | [phase-03-application-tracker.md](./phase-03-application-tracker.md) | **Done** | Phase 2 | Applications CRUD, status pipeline, interview dates, notes, activity log, search & filter |
+| **4** | [phase-04-resume-builder-pdf.md](./phase-04-resume-builder-pdf.md) | **Done** | Phase 1, 2 | Structured Resume Builder bound to real profile, live preview, crisp PDF export, Supabase Storage snapshots |
+| **5** | [phase-05-job-discovery-matching.md](./phase-05-job-discovery-matching.md) | **Done** | Phase 1, 2 | Extensible PH/global job source adapter interface (worker-ready for Redis/BullMQ), job feed, transparent profile match scoring, save-to-tracker |
+| **6** | [phase-06-ai-resume-studio.md](./phase-06-ai-resume-studio.md) | **Done** | Phase 4, 5 + `GEMINI_API_KEY` | Gemini API server-side JD analysis, untrusted input sanitization, Zod-validated truthful suggestions, side-by-side human-in-the-loop approval before applying |
 
 ---
 
