@@ -68,6 +68,8 @@ export function AppShell({ children, userBadge }: AppShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const isOnboardingRoute = pathname.startsWith("/app/onboarding");
+  const isWideWorkspaceRoute =
+    pathname.startsWith("/app/resumes/") && pathname !== "/app/resumes";
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -335,7 +337,11 @@ export function AppShell({ children, userBadge }: AppShellProps) {
 
         {/* Main Workspace Content */}
         <main className="min-w-0 flex-1 overflow-x-clip">
-          <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+          <div
+            className={`app-main-container mx-auto w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8 ${
+              isWideWorkspaceRoute ? "max-w-7xl" : "max-w-5xl"
+            }`}
+          >
             {children}
           </div>
         </main>
