@@ -1,26 +1,50 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Page } from "iconoir-react";
-import { WorkspacePlaceholder } from "@/components/app-shell/workspace-placeholder";
+import { redirect } from "next/navigation";
+import { getUserResumesData } from "@/lib/resumes/queries";
+import { ResumesLibrary } from "@/components/resumes/resumes-library";
 
 export const metadata: Metadata = {
   title: "Resumes · workslop",
-  description: "Build structured, ATS-friendly resumes from your verified profile.",
+  description:
+    "Create, manage, and export ATS-friendly resumes built from your verified profile.",
 };
 
-export default function ResumesPlaceholderPage() {
+function ResumesSkeleton() {
   return (
-    <WorkspacePlaceholder
-      eyebrow="Resume Builder"
-      title="Craft clean, truthful resumes"
-      description="Turn your real education, skills, projects, and internships into crisp, ATS-friendly resumes with instant PDF export."
-      phaseLabel="Coming in Phase 4"
-      icon={<Page className="h-6 w-6" strokeWidth={1.9} />}
-      highlights={[
-        "Bound directly to your verified Student Profile — zero copy-paste chaos.",
-        "Live visual preview with clean typography designed for fresh grads.",
-        "One-click PDF export and version snapshots for different roles.",
-      ]}
-      primaryAction={{ href: "/app/profile", label: "Add projects & skills" }}
+    <div className="space-y-6">
+      <div className="h-24 animate-pulse rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="h-52 animate-pulse rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]" />
+        <div className="h-52 animate-pulse rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]" />
+        <div className="h-52 animate-pulse rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]" />
+      </div>
+    </div>
+  );
+}
+
+async function ResumesContent() {
+  const data = await getUserResumesData();
+
+  if (!data) {
+    redirect("/login?next=/app/resumes");
+  }
+
+  return (
+    <ResumesLibrary
+      initialResumes={data.resumes}
+      defaultTargetRole={data.defaultTargetRole}
+      profileFullName={data.profileFullName}
+      profileSkillsCount={data.profileSkillsCount}
+      profileExperienceCount={data.profileExperienceCount}
     />
+  );
+}
+
+export default function ResumesPage() {
+  return (
+    <Suspense fallback={<ResumesSkeleton />}>
+      <ResumesContent />
+    </Suspense>
   );
 }

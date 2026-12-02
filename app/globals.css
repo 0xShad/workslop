@@ -199,3 +199,65 @@ body {
     transition: transform 90ms ease-out;
   }
 }
+
+/* Crisp ATS-friendly PDF print stylesheet for Resume Builder */
+@page {
+  size: auto;
+  margin: 0.5in;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0a0a0a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print,
+  aside,
+  nav,
+  header:not(#resume-print-sheet header) {
+    display: none !important;
+  }
+
+  #resume-print-sheet header {
+    display: block !important;
+  }
+
+  main {
+    display: block !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .app-main-container {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #resume-print-sheet {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #0a0a0a !important;
+  }
+
+  .resume-print-section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
