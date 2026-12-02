@@ -8,8 +8,9 @@ import {
   type CareerStage,
   type EarlyAccessEntry,
   getSavedEarlyAccess,
-  submitEarlyAccess,
+  saveLocalEarlyAccess,
 } from "@/lib/early-access";
+import { submitEarlyAccessAction } from "@/lib/early-access-action";
 
 interface EarlyAccessModalProps {
   open: boolean;
@@ -38,6 +39,7 @@ function EarlyAccessDialogContent({ onClose }: { onClose: () => void }) {
   const [savedEntry, setSavedEntry] = useState<EarlyAccessEntry | null>(() =>
     getSavedEarlyAccess()
   );
+  const [alreadyRegistered, setAlreadyRegistered] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -62,7 +64,7 @@ function EarlyAccessDialogContent({ onClose }: { onClose: () => void }) {
     setSubmitting(true);
     setError(null);
 
-    const result = await submitEarlyAccess({ email, stage });
+    const result = await submitEarlyAccessAction({ email, stage });
     setSubmitting(false);
 
     if (!result.ok) {
@@ -70,6 +72,8 @@ function EarlyAccessDialogContent({ onClose }: { onClose: () => void }) {
       return;
     }
 
+    saveLocalEarlyAccess(result.entry);
+    setAlreadyRegistered(Boolean(result.alreadyRegistered));
     setSavedEntry(result.entry);
     setEmail("");
   }
@@ -119,7 +123,9 @@ function EarlyAccessDialogContent({ onClose }: { onClose: () => void }) {
                 id="early-access-title"
                 className="text-xl font-semibold tracking-[-0.025em] text-[var(--ink-primary)]"
               >
-                You&apos;re on the early access list
+                {alreadyRegistered
+                  ? "You're already on the list"
+                  : "You're on the early access list"}
               </h2>
               <p className="text-sm text-[var(--ink-secondary)]">
                 We&apos;ve noted{" "}

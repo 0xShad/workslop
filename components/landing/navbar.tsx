@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   AnimatePresence,
   motion,
@@ -134,14 +135,22 @@ export function Navbar({ onOpenEarlyAccess }: NavbarProps) {
             </nav>
 
             {/* Desktop CTA */}
-            <button
-              type="button"
-              onClick={onOpenEarlyAccess}
-              className="hidden h-9 items-center gap-1.5 rounded-full bg-[var(--ink-primary)] px-4 text-sm font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90 md:inline-flex"
-            >
-              <span>Early Access</span>
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
-            </button>
+            <div className="hidden items-center gap-1.5 md:flex">
+              <Link
+                href="/login"
+                className="inline-flex h-9 items-center rounded-full px-3.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-cream)] hover:text-[var(--ink-primary)]"
+              >
+                Sign in
+              </Link>
+              <button
+                type="button"
+                onClick={onOpenEarlyAccess}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--ink-primary)] px-4 text-sm font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90"
+              >
+                <span>Early Access</span>
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
+              </button>
+            </div>
 
             {/* Mobile hamburger toggle */}
             <button
@@ -185,6 +194,14 @@ export function Navbar({ onOpenEarlyAccess }: NavbarProps) {
                       {link.label}
                     </a>
                   ))}
+
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileOpen(false)}
+                    className="rounded-xl px-3.5 py-2.5 text-base font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-cream)]"
+                  >
+                    Sign in
+                  </Link>
 
                   <button
                     type="button"
