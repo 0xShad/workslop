@@ -4,21 +4,23 @@ This directory is the single source of truth for completing **workslop** from th
 
 ---
 
-## Agent Architecture (Phase-Gated Supervision)
+## Agent Architecture (Continuous Autonomous Supervision)
 
-The **Orchestrator** (primary agent) supervises three specialized subagents per phase and pauses for a brief human check-in between phases:
+The **Orchestrator** (primary agent) supervises three specialized subagents per phase continuously from Phase 1 through Phase 6:
 
 ```text
 Orchestrator
+  ├── 0. Create branch `feat/phase-0N-<slug>` off `main`
   ├── 1. Builder Agent (`builder`)
   │      Reads phase spec + AGENTS.md + apple-design + Next.js 16 docs.
-  │      Implements schema/SQL, server logic, Zod schemas, UI, and Vitest tests.
+  │      Implements schema/SQL, server logic, Zod schemas, motion-polished UI, and Vitest tests.
   ├── 2. QA Agent (`qa-verifier`)
   │      Runs all 5 QA gates independently. Reports PASS or actionable FAIL list.
   │      If FAIL → Orchestrator routes fixes back to Builder until PASS.
-  └── 3. Commit Agent (`git-committer`)
+  └── 3. Commit & Merge Agent (`git-committer`)
          Runs ONLY after QA returns PASS.
-         Creates grouped, atomic Conventional Commits (never one giant commit).
+         Creates grouped, atomic Conventional Commits on the phase branch,
+         merges into `main` (`--no-ff`), and deletes the merged branch.
 ```
 
 ### Strict 5-Gate QA Protocol (Required before every commit)

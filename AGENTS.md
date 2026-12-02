@@ -107,8 +107,9 @@ The platform helps users discover relevant job opportunities, manage application
 
 ### Workflow preferences
 
-- **UI & interactions:** Use the `apple-design` skill when building or reviewing UI components, motion, gestures, depth, typography, or responsiveness.
+- **UI & interactions:** Use the `apple-design` skill and `motion` (`bounce: 0` critically damped springs, shared-element `layoutId` pills, spring modals/drawers, `prefers-reduced-motion`) across all UI components so interfaces feel alive and never plain. Use semantic light/dark CSS tokens (`#f2f1ee` / `#1c1c1e` canvas, `#ffffff` / `#2a2a2d` `rounded-[22px]` cards, Cobalt `#2563eb` accents) and `iconoir-react` icons.
 - **Engineering:** Use the Matt Pocock skills (`grill-with-docs`, `prototype`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `tdd`, `code-review`, `diagnosing-bugs`, `retro`) for planning, implementation, testing, debugging, and reviews.
+- **Git branching & commits:** Create a dedicated feature/phase branch (`feat/<slug>`) off `main` whenever building a feature or phase. Only commit after QA passes all 5 gates, using grouped atomic Conventional Commits (`feat:`, `fix:`, `chore:`, `style:`, `test:`, `docs:`), then merge into `main` (`--no-ff`) and delete the merged branch.
 
 ### Issue tracker
 
