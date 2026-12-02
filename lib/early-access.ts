@@ -28,7 +28,12 @@ export interface EarlyAccessEntry {
 }
 
 export type EarlyAccessResult =
-  | { ok: true; entry: EarlyAccessEntry }
+  | {
+      ok: true;
+      entry: EarlyAccessEntry;
+      alreadyRegistered?: boolean;
+      persistedToDb?: boolean;
+    }
   | { ok: false; fieldError: string };
 
 const STORAGE_KEY = "workslop_early_access_v1";
@@ -55,9 +60,18 @@ export function getSavedEarlyAccess(): EarlyAccessEntry | null {
   }
 }
 
+export function saveLocalEarlyAccess(entry: EarlyAccessEntry): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(entry));
+  } catch {
+    // Ignore storage quota / private mode errors; confirmation still succeeds
+  }
+}
+
 /**
- * Isolated submission handler.
- * Swap this body for a Supabase Server Action when backend auth/DB is wired up.
+ * Pure validation + local persistence helper.
+ * The modal uses `submitEarlyAccessAction` for Supabase persistence and falls back locally.
  */
 export async function submitEarlyAccess(
   input: EarlyAccessInput
@@ -75,13 +89,7 @@ export async function submitEarlyAccess(
     submittedAt: new Date().toISOString(),
   };
 
-  if (typeof window !== "undefined") {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(entry));
-    } catch {
-      // Ignore storage quota / private mode errors; confirmation still succeeds
-    }
-  }
+  saveLocalEarlyAccess(entry);
 
-  return { ok: true, entry };
+  return { ok: true, entry, persistedToDb: false };
 }
