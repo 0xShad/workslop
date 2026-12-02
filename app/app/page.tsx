@@ -8,6 +8,7 @@ import {
   formatGreetingName,
 } from "@/lib/dashboard/readiness";
 import { getDashboardApplicationsSummary } from "@/lib/applications/queries";
+import { getDashboardRecommendedJobs } from "@/lib/jobs/queries";
 import { getAuthenticatedProfileData } from "@/lib/profile/queries";
 
 export const metadata: Metadata = {
@@ -50,8 +51,11 @@ async function DashboardContent() {
   });
   const careerStageLabel = formatCareerStageLabel(profile.career_stage);
   const readiness = calculateProfileReadiness(profile, experiences);
-  const { stats: applicationStats, upcomingReminders } =
-    await getDashboardApplicationsSummary(user.id);
+  const [{ stats: applicationStats, upcomingReminders }, recommendedJobs] =
+    await Promise.all([
+      getDashboardApplicationsSummary(user.id),
+      getDashboardRecommendedJobs(profile, experiences, 3),
+    ]);
 
   return (
     <DashboardView
@@ -61,6 +65,7 @@ async function DashboardContent() {
       readiness={readiness}
       applicationStats={applicationStats}
       upcomingReminders={upcomingReminders}
+      recommendedJobs={recommendedJobs}
       skillsCount={profile.skills.length}
       experiencesCount={experiences.length}
     />

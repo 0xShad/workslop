@@ -10,6 +10,7 @@ import {
   Circle,
   Compass,
   KanbanBoard,
+  MapPin,
   Page,
   Plus,
   Spark,
@@ -19,6 +20,12 @@ import {
   type UpcomingReminderItem,
 } from "@/lib/applications/schemas";
 import { formatReminderDateTime } from "@/components/applications/date-utils";
+import {
+  formatEmploymentTypeLabel,
+  formatWorkModeLabel,
+  type RecommendedJobItem,
+} from "@/lib/jobs/schemas";
+import { MatchScoreBadge } from "@/components/jobs/match-score-badge";
 import type {
   ApplicationStatsSummary,
   ProfileReadinessSummary,
@@ -31,6 +38,7 @@ interface DashboardViewProps {
   readiness: ProfileReadinessSummary;
   applicationStats: ApplicationStatsSummary;
   upcomingReminders?: UpcomingReminderItem[];
+  recommendedJobs?: RecommendedJobItem[];
   skillsCount: number;
   experiencesCount: number;
 }
@@ -84,6 +92,7 @@ export function DashboardView({
   readiness,
   applicationStats,
   upcomingReminders = [],
+  recommendedJobs = [],
   skillsCount,
   experiencesCount,
 }: DashboardViewProps) {
@@ -445,9 +454,111 @@ export function DashboardView({
         </div>
       </div>
 
+      {/* Top Matched Roles */}
+      <motion.section
+        {...cardMotion(0.18)}
+        aria-labelledby="recommended-jobs-heading"
+        className="rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6"
+        style={{ boxShadow: "var(--shadow-card)" }}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--accent-primary)]">
+              Job Matching
+            </p>
+            <h2
+              id="recommended-jobs-heading"
+              className="mt-1 text-lg font-semibold tracking-[-0.025em] text-[var(--ink-primary)]"
+            >
+              Top Matched Roles for You
+            </h2>
+          </div>
+          <Link
+            href="/app/jobs"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+          >
+            <span>Explore all jobs</span>
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+          </Link>
+        </div>
+
+        {recommendedJobs.length === 0 ? (
+          <div className="mt-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-cream)] p-4">
+            <p className="text-sm font-semibold text-[var(--ink-primary)]">
+              No active listings loaded yet
+            </p>
+            <p className="mt-1 text-xs text-[var(--ink-muted)]">
+              Visit Job Discovery to browse Philippine internships and
+              fresh-grad roles matched to your profile.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-3">
+            {recommendedJobs.map((job) => (
+              <Link
+                key={job.id}
+                href={`/app/jobs?selected=${encodeURIComponent(job.id)}`}
+                className="group flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-cream)] p-4 transition-colors hover:border-[var(--accent-border)]"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <MatchScoreBadge score={job.score} />
+                    <span className="text-[11px] font-medium text-[var(--ink-muted)]">
+                      {formatWorkModeLabel(job.workMode)} ·{" "}
+                      {formatEmploymentTypeLabel(job.employmentType)}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-3 text-sm font-semibold leading-snug tracking-[-0.015em] text-[var(--ink-primary)] group-hover:text-[var(--accent-primary)]">
+                    {job.title}
+                  </h3>
+                  <p className="mt-0.5 truncate text-xs font-medium text-[var(--ink-secondary)]">
+                    {job.company}
+                  </p>
+                  <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-[var(--ink-muted)]">
+                    <MapPin className="h-3 w-3 shrink-0" strokeWidth={2} />
+                    <span className="truncate">{job.location}</span>
+                  </p>
+
+                  {job.matchedSkills.length > 0 ? (
+                    <div className="mt-2.5 flex flex-wrap gap-1">
+                      {job.matchedSkills.map((skill) => (
+                        <span
+                          key={skill}
+                          className="rounded-full border border-[var(--status-positive)]/25 bg-[var(--tone-green-pale)] px-2 py-0.5 text-[10px] font-semibold text-[var(--status-positive)]"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-2.5 line-clamp-2 text-[11px] leading-relaxed text-[var(--ink-muted)]">
+                      {job.primaryReason}
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-3.5 flex items-center justify-between border-t border-[var(--border-hairline)] pt-2.5 text-xs">
+                  <span className="truncate font-semibold text-[var(--ink-primary)]">
+                    {job.salaryRange || "View details"}
+                  </span>
+                  <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[var(--accent-primary)]">
+                    <span>Inspect</span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                      strokeWidth={2.2}
+                    />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </motion.section>
+
       {/* Quick Actions */}
       <motion.section
-        {...cardMotion(0.2)}
+        {...cardMotion(0.22)}
         aria-labelledby="quick-actions-heading"
       >
         <div className="mb-3 flex items-center justify-between">
