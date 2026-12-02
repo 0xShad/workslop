@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
+  Bell,
   Calendar,
   CheckCircle,
   Circle,
@@ -13,6 +14,11 @@ import {
   Plus,
   Spark,
 } from "iconoir-react";
+import {
+  APPLICATION_STATUS_META,
+  type UpcomingReminderItem,
+} from "@/lib/applications/schemas";
+import { formatReminderDateTime } from "@/components/applications/date-utils";
 import type {
   ApplicationStatsSummary,
   ProfileReadinessSummary,
@@ -24,6 +30,7 @@ interface DashboardViewProps {
   onboardingCompleted: boolean;
   readiness: ProfileReadinessSummary;
   applicationStats: ApplicationStatsSummary;
+  upcomingReminders?: UpcomingReminderItem[];
   skillsCount: number;
   experiencesCount: number;
 }
@@ -76,6 +83,7 @@ export function DashboardView({
   onboardingCompleted,
   readiness,
   applicationStats,
+  upcomingReminders = [],
   skillsCount,
   experiencesCount,
 }: DashboardViewProps) {
@@ -359,22 +367,80 @@ export function DashboardView({
               />
             </div>
 
-            <div className="mt-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-cream)] p-4">
-              <p className="text-sm font-semibold text-[var(--ink-primary)]">
-                All clear for now
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)]">
-                Upcoming interviews and follow-up nudges from your Application
-                Tracker will automatically appear here.
-              </p>
-              <Link
-                href="/app/applications"
-                className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
-              >
-                <span>Go to Applications</span>
-                <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
-              </Link>
-            </div>
+            {upcomingReminders.length === 0 ? (
+              <div className="mt-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-cream)] p-4">
+                <p className="text-sm font-semibold text-[var(--ink-primary)]">
+                  All clear for now
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)]">
+                  Upcoming interviews and follow-up nudges from your Application
+                  Tracker will automatically appear here.
+                </p>
+                <Link
+                  href="/app/applications"
+                  className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                >
+                  <span>Go to Applications</span>
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+                </Link>
+              </div>
+            ) : (
+              <div className="mt-4 space-y-2.5">
+                <ul className="space-y-2">
+                  {upcomingReminders.map((reminder) => {
+                    const statusMeta = APPLICATION_STATUS_META[reminder.status];
+                    return (
+                      <li key={reminder.id}>
+                        <Link
+                          href={`/app/applications?selected=${encodeURIComponent(reminder.id)}`}
+                          className="group flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-cream)] px-3.5 py-3 transition-colors hover:border-[var(--accent-border)]"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-[var(--ink-primary)]">
+                              {reminder.roleTitle}
+                            </p>
+                            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--ink-muted)]">
+                              <span className="truncate font-medium text-[var(--ink-secondary)]">
+                                {reminder.company}
+                              </span>
+                              <span>·</span>
+                              <span className="inline-flex items-center gap-1">
+                                <span
+                                  className={`h-1.5 w-1.5 rounded-full ${statusMeta.dotClass}`}
+                                />
+                                <span>{statusMeta.shortLabel}</span>
+                              </span>
+                            </div>
+                          </div>
+
+                          <span
+                            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                              reminder.isOverdue
+                                ? "border-[var(--status-danger-border)] bg-[var(--status-danger-soft)] text-[var(--status-danger)]"
+                                : "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]"
+                            }`}
+                          >
+                            <Bell className="h-3 w-3" strokeWidth={2.2} />
+                            <span>
+                              {reminder.isOverdue ? "Overdue · " : ""}
+                              {formatReminderDateTime(reminder.nextReminderAt)}
+                            </span>
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                <Link
+                  href="/app/applications"
+                  className="inline-flex items-center gap-1 pt-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                >
+                  <span>Manage reminders in Applications</span>
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+                </Link>
+              </div>
+            )}
           </motion.section>
         </div>
       </div>
