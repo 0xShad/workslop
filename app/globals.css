@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   /* Light-first editorial palette — dark mode ready via .dark */
   --surface-canvas: #ffffff;
   --surface-elevated: #ffffff;
@@ -44,6 +45,9 @@
 
   --status-positive: #1d7f4a;
   --status-positive-soft: #c6f0d5;
+  --status-danger: #dc2626;
+  --status-danger-soft: #fee2e2;
+  --status-danger-border: rgba(220, 38, 38, 0.28);
 
   --shadow-card:
     0 1px 2px rgba(0, 0, 0, 0.04),
@@ -59,8 +63,9 @@
     0 24px 48px -12px rgba(0, 0, 0, 0.18);
 }
 
-/* Prepared for future dark mode toggle */
+/* Active dark mode palette toggled via .dark on <html> */
 .dark {
+  color-scheme: dark;
   --surface-canvas: #0e0e0f;
   --surface-elevated: #2a2a2d;
   --surface-cream: #1c1c1e;
@@ -95,6 +100,9 @@
 
   --status-positive: #4cd07d;
   --status-positive-soft: #143322;
+  --status-danger: #f87171;
+  --status-danger-soft: #450a0a;
+  --status-danger-border: rgba(248, 113, 113, 0.35);
 
   --shadow-card:
     0 1px 2px rgba(0, 0, 0, 0.35),
