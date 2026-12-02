@@ -326,7 +326,7 @@ export function ProfileEditor({
 
         <div className="space-y-8">
           {/* Section 1: Basics */}
-          <section className="space-y-4">
+          <section id="basics" className="scroll-mt-24 space-y-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-[var(--ink-primary)]">
               <User className="h-4 w-4 text-[var(--accent-primary)]" strokeWidth={2} />
               <h2>Basics &amp; Target Roles</h2>
@@ -408,7 +408,7 @@ export function ProfileEditor({
           <hr className="border-[var(--border-hairline)]" />
 
           {/* Section 2: Education */}
-          <section className="space-y-4">
+          <section id="education" className="scroll-mt-24 space-y-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-[var(--ink-primary)]">
               <GraduationCap
                 className="h-4 w-4 text-[var(--accent-primary)]"
@@ -476,7 +476,7 @@ export function ProfileEditor({
           <hr className="border-[var(--border-hairline)]" />
 
           {/* Section 3: Skills & Bio */}
-          <section className="space-y-4">
+          <section id="skills" className="scroll-mt-24 space-y-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-[var(--ink-primary)]">
               <Spark className="h-4 w-4 text-[var(--accent-primary)]" strokeWidth={2} />
               <h2>Skills &amp; Summary</h2>
@@ -516,7 +516,8 @@ export function ProfileEditor({
 
       {/* Experiences Section Card */}
       <section
-        className="rounded-[24px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6 sm:p-8"
+        id="experiences"
+        className="scroll-mt-24 rounded-[24px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6 sm:p-8"
         style={{ boxShadow: "var(--shadow-card)" }}
       >
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
