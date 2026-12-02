@@ -1,26 +1,47 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { KanbanBoard } from "iconoir-react";
-import { WorkspacePlaceholder } from "@/components/app-shell/workspace-placeholder";
+import { redirect } from "next/navigation";
+import { ApplicationTracker } from "@/components/applications/application-tracker";
+import { getAuthenticatedApplicationsData } from "@/lib/applications/queries";
 
 export const metadata: Metadata = {
   title: "Applications · workslop",
-  description: "Track your job applications, interview dates, and follow-ups.",
+  description:
+    "Track your internship and job applications, move pipeline stages, and stay on top of interview reminders.",
 };
 
-export default function ApplicationsPlaceholderPage() {
+function ApplicationsSkeleton() {
   return (
-    <WorkspacePlaceholder
-      eyebrow="Application Tracker"
-      title="Keep every application organized"
-      description="Track roles from Saved to Applied, Interview, and Offer with interview reminders, notes, and a full activity log."
-      phaseLabel="Coming in Phase 3"
-      icon={<KanbanBoard className="h-6 w-6" strokeWidth={1.9} />}
-      highlights={[
-        "Status pipeline for Saved, Applied, Interview, Offer, and Rejected.",
-        "Interview date scheduling and follow-up reminders synced to your Dashboard.",
-        "Fast search, status filters, and per-application notes.",
-      ]}
-      primaryAction={{ href: "/app/profile", label: "Prepare your profile" }}
+    <div className="space-y-6">
+      <div className="h-44 animate-pulse rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]" />
+      <div className="h-20 animate-pulse rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]" />
+      <div className="space-y-3.5">
+        <div className="h-36 animate-pulse rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]" />
+        <div className="h-36 animate-pulse rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]" />
+      </div>
+    </div>
+  );
+}
+
+async function ApplicationsContent() {
+  const data = await getAuthenticatedApplicationsData();
+  if (!data) {
+    redirect("/login");
+  }
+
+  return (
+    <ApplicationTracker
+      initialApplications={data.applications}
+      initialActivitiesByApplicationId={data.activitiesByApplicationId}
+      initialLoadError={data.loadError}
     />
+  );
+}
+
+export default function ApplicationsPage() {
+  return (
+    <Suspense fallback={<ApplicationsSkeleton />}>
+      <ApplicationsContent />
+    </Suspense>
   );
 }

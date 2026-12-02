@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 import { DashboardView } from "@/components/dashboard/dashboard-view";
 import {
   calculateProfileReadiness,
-  createEmptyApplicationStats,
   formatCareerStageLabel,
   formatGreetingName,
 } from "@/lib/dashboard/readiness";
+import { getDashboardApplicationsSummary } from "@/lib/applications/queries";
 import { getAuthenticatedProfileData } from "@/lib/profile/queries";
 
 export const metadata: Metadata = {
@@ -50,7 +50,8 @@ async function DashboardContent() {
   });
   const careerStageLabel = formatCareerStageLabel(profile.career_stage);
   const readiness = calculateProfileReadiness(profile, experiences);
-  const applicationStats = createEmptyApplicationStats();
+  const { stats: applicationStats, upcomingReminders } =
+    await getDashboardApplicationsSummary(user.id);
 
   return (
     <DashboardView
@@ -59,6 +60,7 @@ async function DashboardContent() {
       onboardingCompleted={profile.onboarding_completed}
       readiness={readiness}
       applicationStats={applicationStats}
+      upcomingReminders={upcomingReminders}
       skillsCount={profile.skills.length}
       experiencesCount={experiences.length}
     />
