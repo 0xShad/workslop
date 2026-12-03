@@ -1,12 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowRight } from "iconoir-react";
-
-interface FooterCtaProps {
-  onOpenEarlyAccess: () => void;
-}
 
 const REVEAL_SPRING = {
   type: "spring" as const,
@@ -14,7 +11,7 @@ const REVEAL_SPRING = {
   duration: 0.5,
 };
 
-export function FooterCta({ onOpenEarlyAccess }: FooterCtaProps) {
+export function FooterCta() {
   return (
     <footer className="pb-14 pt-6">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
@@ -26,8 +23,8 @@ export function FooterCta({ onOpenEarlyAccess }: FooterCtaProps) {
           className="flex flex-col items-start justify-between gap-6 rounded-[24px] bg-[var(--surface-night)] p-6 text-white sm:flex-row sm:items-center sm:rounded-[28px] sm:p-12"
         >
           <div className="max-w-lg space-y-2.5">
-            <span className="inline-flex rounded-full bg-white/10 px-3.5 py-1 text-sm font-semibold text-[#bfdbfe]">
-              Early Access
+            <span className="inline-flex rounded-full bg-white/10 px-3.5 py-1 text-sm font-semibold text-white/85">
+              Free for students
             </span>
             <h2 className="text-2xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
               Ready for a calmer job search?
@@ -37,14 +34,13 @@ export function FooterCta({ onOpenEarlyAccess }: FooterCtaProps) {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenEarlyAccess}
+          <Link
+            href="/login"
             className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-white px-7 text-base font-semibold text-[#0a0a0a] transition-opacity hover:opacity-90 sm:h-13 sm:w-auto"
           >
-            Join Early Access
+            Try now
             <ArrowRight className="h-4 w-4" strokeWidth={2} />
-          </button>
+          </Link>
         </motion.div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[var(--border-hairline)] pt-6 text-sm text-[var(--ink-muted)] sm:flex-row sm:items-center">

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { MotionConfig } from "motion/react";
 import { Navbar } from "./navbar";
 import { Hero } from "./hero";
@@ -9,17 +8,16 @@ import { ReviewArc } from "./review-arc";
 import { FeaturesGrid } from "./features-grid";
 import { HowItWorks } from "./how-it-works";
 import { FooterCta } from "./footer-cta";
-import { EarlyAccessModal } from "./early-access-modal";
+import { SmoothScroll } from "./smooth-scroll";
 
 export function LandingPage() {
-  const [earlyAccessOpen, setEarlyAccessOpen] = useState(false);
-
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-full flex-1 flex-col overflow-x-clip bg-[var(--surface-cream)] text-[var(--ink-primary)]">
-        <Navbar onOpenEarlyAccess={() => setEarlyAccessOpen(true)} />
+        <SmoothScroll />
+        <Navbar />
         <main className="flex-1">
-          <Hero onOpenEarlyAccess={() => setEarlyAccessOpen(true)} />
+          <Hero />
           <div className="py-4 sm:py-6">
             <ProductPreview />
             <ReviewArc />
@@ -27,11 +25,7 @@ export function LandingPage() {
             <HowItWorks />
           </div>
         </main>
-        <FooterCta onOpenEarlyAccess={() => setEarlyAccessOpen(true)} />
-        <EarlyAccessModal
-          open={earlyAccessOpen}
-          onClose={() => setEarlyAccessOpen(false)}
-        />
+        <FooterCta />
       </div>
     </MotionConfig>
   );
