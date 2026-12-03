@@ -1,256 +1,268 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { motion } from "motion/react";
+import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
-  Calendar,
-  Check,
-  DashboardSpeed,
+  CloudUpload,
+  HomeSimple,
   KanbanBoard,
-  PageEdit,
+  Page,
   Search,
+  ShieldCheck,
   Spark,
+  User,
 } from "iconoir-react";
-import {
-  FeatureSection,
-  type FeatureSectionItem,
-} from "@/components/ui/feature-section";
 
-function VisualFrame({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex size-full items-center justify-center p-4 sm:p-8">
-      {children}
-    </div>
-  );
+interface FeatureScreen {
+  id: string;
+  label: string;
+  route: string;
+  title: string;
+  description: string;
+  screenshot: string;
+  icon: typeof HomeSimple;
 }
 
-const WORKSLOP_FEATURES: FeatureSectionItem[] = [
+const FEATURE_SCREENS: ReadonlyArray<FeatureScreen> = [
   {
-    id: "matching",
-    title: "Job Discovery & Matching",
+    id: "home",
+    label: "Home",
+    route: "workslop.app/app",
+    title: "Your daily career command center",
     description:
-      "Internships and entry-level roles ranked by your actual skills and projects.",
-    icon: <Search aria-hidden strokeWidth={2} />,
-    visual: (
-      <VisualFrame>
-        <div
-          className="w-full max-w-sm rounded-2xl bg-[var(--surface-elevated)] p-5"
-          style={{ boxShadow: "var(--shadow-card)" }}
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <span className="inline-flex rounded-full bg-[var(--tone-green-pale)] px-2.5 py-0.5 text-xs font-semibold text-[#17643a]">
-                94% Fit
-              </span>
-              <p className="mt-2 text-base font-semibold text-[var(--ink-primary)]">
-                Frontend Intern (OJT)
-              </p>
-              <p className="text-sm text-[var(--ink-muted)]">
-                BGC, Taguig · Hybrid
-              </p>
-            </div>
-            <span className="rounded-xl bg-[var(--surface-cream)] px-2.5 py-1 font-mono text-sm font-semibold text-[var(--ink-primary)]">
-              ₱18k
-            </span>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {["React", "TypeScript", "Tailwind"].map((skill) => (
-              <span
-                key={skill}
-                className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-cream)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-secondary)]"
-              >
-                <Check
-                  className="h-3 w-3 text-[var(--tone-green)]"
-                  strokeWidth={2.2}
-                />
-                {skill}
-              </span>
-            ))}
-          </div>
-        </div>
-      </VisualFrame>
-    ),
+      "See recommended internships, application momentum, and profile readiness at a glance — without clutter.",
+    screenshot: "/screenshots/home.png",
+    icon: HomeSimple,
   },
   {
-    id: "ai-studio",
-    title: "AI Resume Studio",
+    id: "applications",
+    label: "Kanban Board",
+    route: "workslop.app/app/applications",
+    title: "Drag-and-drop application pipeline",
     description:
-      "Tailored wording grounded in your real work—you approve every change.",
-    icon: <Spark aria-hidden strokeWidth={2} />,
-    visual: (
-      <VisualFrame>
-        <div
-          className="w-full max-w-sm space-y-3 rounded-2xl bg-[var(--surface-elevated)] p-5"
-          style={{ boxShadow: "var(--shadow-card)" }}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-[0.05em] text-[var(--accent-primary)]">
-              AI Suggestion
-            </span>
-            <span className="rounded-full bg-[var(--tone-green-pale)] px-2.5 py-0.5 text-xs font-semibold text-[#17643a]">
-              Verified real
-            </span>
-          </div>
-          <p className="rounded-xl bg-[var(--surface-cream)] p-3 text-xs text-[var(--ink-muted)] line-through">
-            Built a clinic web app using React.
-          </p>
-          <p className="rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)]/35 p-3 text-sm font-medium text-[var(--ink-primary)]">
-            Built a React &amp; TypeScript appointment portal backed by
-            PostgreSQL for campus visits.
-          </p>
-        </div>
-      </VisualFrame>
-    ),
+      "Move roles effortlessly across Saved, Applied, Interview, Offer, and Rejected with reminders and activity logs.",
+    screenshot: "/screenshots/applications.png",
+    icon: KanbanBoard,
   },
   {
-    id: "resume-builder",
-    title: "Resume Builder & PDF",
+    id: "jobs",
+    label: "Find Jobs",
+    route: "workslop.app/app/jobs",
+    title: "Transparent PH job matching",
     description:
-      "Visual editing with crisp, recruiter-readable PDF export in one click.",
-    icon: <PageEdit aria-hidden strokeWidth={2} />,
-    visual: (
-      <VisualFrame>
-        <div
-          className="w-full max-w-sm rounded-2xl bg-[var(--surface-elevated)] p-5"
-          style={{ boxShadow: "var(--shadow-card)" }}
-        >
-          <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-            <div>
-              <p className="text-base font-semibold text-[var(--ink-primary)]">
-                Mika Santos
-              </p>
-              <p className="text-xs text-[var(--ink-muted)]">
-                BS Computer Science · 2026
-              </p>
-            </div>
-            <span className="rounded-full bg-[var(--ink-primary)] px-3 py-1 text-xs font-semibold text-[var(--ink-inverse)]">
-              Export PDF
-            </span>
-          </div>
-          <div className="mt-3.5 space-y-2">
-            <div className="h-2.5 w-1/3 rounded-full bg-[var(--accent-primary)]/25" />
-            <div className="h-2 w-full rounded-full bg-[var(--surface-stone)]" />
-            <div className="h-2 w-5/6 rounded-full bg-[var(--surface-stone)]" />
-            <div className="pt-2">
-              <div className="h-2.5 w-1/4 rounded-full bg-[var(--tone-indigo)]/25" />
-              <div className="mt-2 h-2 w-11/12 rounded-full bg-[var(--surface-stone)]" />
-            </div>
-          </div>
-        </div>
-      </VisualFrame>
-    ),
+      "Every match score is calculated directly from your real skills and coursework — showing exact matched skills and gaps.",
+    screenshot: "/screenshots/jobs.png",
+    icon: Search,
   },
   {
-    id: "tracker",
-    title: "Application Tracker",
+    id: "studio",
+    label: "AI Resume",
+    route: "workslop.app/app/studio",
+    title: "Truthful Gemini AI Resume Studio",
     description:
-      "Every status, interview date, and note—without messy spreadsheets.",
-    icon: <KanbanBoard aria-hidden strokeWidth={2} />,
-    visual: (
-      <VisualFrame>
-        <div
-          className="w-full max-w-sm space-y-2.5 rounded-2xl bg-[var(--surface-elevated)] p-5"
-          style={{ boxShadow: "var(--shadow-card)" }}
-        >
-          {[
-            {
-              role: "Frontend Intern · BGC",
-              badge: "Interview",
-              bg: "var(--accent-soft)",
-              ink: "var(--accent-ink)",
-            },
-            {
-              role: "Junior Full-Stack · Makati",
-              badge: "Applied",
-              bg: "var(--surface-cream)",
-              ink: "var(--ink-secondary)",
-            },
-            {
-              role: "Product Intern · Remote",
-              badge: "Offer",
-              bg: "var(--tone-green-pale)",
-              ink: "#17643a",
-            },
-          ].map((row) => (
-            <div
-              key={row.role}
-              className="flex items-center justify-between rounded-xl bg-[var(--surface-cream)] px-3.5 py-2.5"
-            >
-              <span className="text-sm font-medium text-[var(--ink-primary)]">
-                {row.role}
-              </span>
-              <span
-                className="rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                style={{ backgroundColor: row.bg, color: row.ink }}
-              >
-                {row.badge}
-              </span>
-            </div>
-          ))}
-        </div>
-      </VisualFrame>
-    ),
+      "Upload your PDF CV to auto-fill your profile, or tailor bullets for any job description with side-by-side approval.",
+    screenshot: "/screenshots/studio.png",
+    icon: Page,
   },
   {
-    id: "dashboard",
-    title: "Daily Dashboard",
+    id: "profile",
+    label: "3D Career Pass",
+    route: "workslop.app/app/profile",
+    title: "Interactive 3D Career Pass & skills",
     description:
-      "Start each morning with fresh matches and upcoming interview reminders.",
-    icon: <DashboardSpeed aria-hidden strokeWidth={2} />,
-    visual: (
-      <VisualFrame>
-        <div
-          className="w-full max-w-sm space-y-3 rounded-2xl bg-[var(--surface-elevated)] p-5"
-          style={{ boxShadow: "var(--shadow-card)" }}
-        >
-          <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-xl bg-[var(--surface-cream)] p-3">
-              <p className="text-xs text-[var(--ink-muted)]">New matches</p>
-              <p className="mt-0.5 font-mono text-2xl font-semibold text-[var(--accent-primary)]">
-                6
-              </p>
-            </div>
-            <div className="rounded-xl bg-[var(--surface-cream)] p-3">
-              <p className="text-xs text-[var(--ink-muted)]">Interviews</p>
-              <p className="mt-0.5 font-mono text-2xl font-semibold text-[var(--ink-primary)]">
-                2
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 rounded-xl bg-[var(--accent-soft)]/60 px-3.5 py-2.5">
-            <Calendar
-              className="h-4 w-4 shrink-0 text-[var(--accent-primary)]"
-              strokeWidth={2}
-            />
-            <span className="text-sm font-medium text-[var(--ink-primary)]">
-              Technical chat · Thu 2:00 PM
-            </span>
-          </div>
-        </div>
-      </VisualFrame>
-    ),
+      "Showcase your verified student identity, flip your 3D lanyard pass, and track your 4-week application heatmap.",
+    screenshot: "/screenshots/profile.png",
+    icon: User,
   },
 ];
 
+const TAB_SPRING = {
+  type: "spring" as const,
+  bounce: 0,
+  duration: 0.32,
+};
+
 export function FeaturesGrid() {
+  const prefersReducedMotion = useReducedMotion();
+  const [activeId, setActiveId] = useState<string>(FEATURE_SCREENS[0].id);
+  const [missingMap, setMissingMap] = useState<Record<string, boolean>>({});
+
+  const activeScreen =
+    FEATURE_SCREENS.find((item) => item.id === activeId) ?? FEATURE_SCREENS[0];
+  const isMissing = Boolean(missingMap[activeScreen.id]);
+
   return (
-    <section id="features" className="scroll-mt-24 py-5 sm:py-6">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ type: "spring", bounce: 0, duration: 0.5 }}
-          className="rounded-[24px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-5 sm:rounded-[28px] sm:p-10"
-          style={{ boxShadow: "var(--shadow-card)" }}
-        >
-          <FeatureSection
-            eyebrow="Features"
-            heading="Everything from search to offer"
-            features={WORKSLOP_FEATURES}
-            visualClassName="h-72 sm:h-[340px]"
-          />
-        </motion.div>
+    <section id="features" className="scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24">
+      <div className="mx-auto max-w-[1200px] space-y-10">
+        {/* Section Heading */}
+        <div className="max-w-2xl space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+            PRODUCT TOUR
+          </p>
+          <h2 className="text-3xl font-bold leading-[1.1] tracking-[-0.035em] text-[var(--ink-primary)] sm:text-4xl">
+            Every screen built to feel calm, fast, and truthful.
+          </h2>
+          <p className="text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
+            Switch between the real workspaces inside workslop — captured
+            directly from the live app with Playwright.
+          </p>
+        </div>
+
+        {/* Interactive 5-Screen Screenshot Showcase */}
+        <div className="rounded-[26px] bg-[var(--surface-cream)] p-4 sm:p-6">
+          {/* Segmented Tab Bar */}
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div
+              role="tablist"
+              aria-label="workslop screens"
+              className="flex flex-wrap gap-1.5 rounded-[20px] bg-[var(--surface-elevated)] p-1.5"
+            >
+              {FEATURE_SCREENS.map((screen) => {
+                const Icon = screen.icon;
+                const active = screen.id === activeScreen.id;
+                return (
+                  <button
+                    key={screen.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveId(screen.id)}
+                    className={`relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
+                      active
+                        ? "text-[var(--ink-inverse)]"
+                        : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+                    }`}
+                  >
+                    {active ? (
+                      <motion.span
+                        layoutId="landing-feature-tab"
+                        transition={
+                          prefersReducedMotion ? { duration: 0 } : TAB_SPRING
+                        }
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-[var(--ink-primary)]"
+                      />
+                    ) : null}
+                    <Icon
+                      className="relative z-10 h-3.5 w-3.5"
+                      strokeWidth={2}
+                    />
+                    <span className="relative z-10">{screen.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="max-w-md lg:text-right">
+              <p className="text-sm font-semibold text-[var(--ink-primary)]">
+                {activeScreen.title}
+              </p>
+              <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+                {activeScreen.description}
+              </p>
+            </div>
+          </div>
+
+          {/* Real Playwright Screenshot Frame */}
+          <div className="mt-5 overflow-hidden rounded-[20px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] shadow-sm">
+            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-4 py-2.5">
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-strong)]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-strong)]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-strong)]" />
+              </div>
+              <span className="rounded-full bg-[var(--surface-cream)] px-3 py-0.5 font-mono text-[11px] font-medium text-[var(--ink-muted)]">
+                {activeScreen.route}
+              </span>
+              <span className="w-10" aria-hidden="true" />
+            </div>
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeScreen.id}
+                initial={
+                  prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }
+                }
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22 }}
+              >
+                {!isMissing ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={activeScreen.screenshot}
+                    alt={`${activeScreen.title} screenshot`}
+                    onError={() =>
+                      setMissingMap((prev) => ({
+                        ...prev,
+                        [activeScreen.id]: true,
+                      }))
+                    }
+                    className="block aspect-[16/10] w-full object-cover object-top"
+                  />
+                ) : (
+                  <div className="flex aspect-[16/10] flex-col items-center justify-center gap-3 bg-[var(--surface-canvas)] p-8 text-center">
+                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--surface-cream)] text-[var(--ink-primary)]">
+                      <activeScreen.icon className="h-6 w-6" strokeWidth={1.9} />
+                    </span>
+                    <div className="max-w-md space-y-1">
+                      <p className="text-base font-semibold text-[var(--ink-primary)]">
+                        {activeScreen.title}
+                      </p>
+                      <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
+                        {activeScreen.description}
+                      </p>
+                    </div>
+                    <code className="mt-1 rounded-full bg-[var(--surface-cream)] px-3.5 py-1.5 font-mono text-[11px] font-semibold text-[var(--ink-secondary)]">
+                      npm run capture:screenshots
+                    </code>
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* 3-Card Minimal Warm Cream Pillars */}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {[
+            {
+              icon: ShieldCheck,
+              title: "Truthful AI Guarantee",
+              body: "Gemini sharpens your phrasing strictly from your real education, coursework, and projects — never fabricating experience.",
+            },
+            {
+              icon: CloudUpload,
+              title: "1-Click PDF CV Auto-Fill",
+              body: "Upload your existing PDF CV to automatically extract your skills, education, and experiences into your profile and resume.",
+            },
+            {
+              icon: Spark,
+              title: "Private by Default",
+              body: "Protected by Supabase Row Level Security. Your resumes, notes, and applications belong only to you.",
+            },
+          ].map((pillar) => {
+            const Icon = pillar.icon;
+            return (
+              <div
+                key={pillar.title}
+                className="flex flex-col justify-between gap-4 rounded-[22px] bg-[var(--surface-cream)] p-6"
+              >
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-[14px] bg-[var(--surface-elevated)] text-[var(--ink-primary)]">
+                  <Icon className="h-5 w-5" strokeWidth={1.9} />
+                </span>
+                <div className="space-y-1.5">
+                  <h3 className="text-base font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
+                    {pillar.body}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
