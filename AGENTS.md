@@ -107,9 +107,32 @@ The platform helps users discover relevant job opportunities, manage application
 
 ### Workflow preferences
 
-- **UI & interactions:** Use the `apple-design` skill and `motion` (`bounce: 0` critically damped springs, shared-element `layoutId` pills, spring modals/drawers, `prefers-reduced-motion`) across all UI components so interfaces feel alive and never plain. Use semantic light/dark CSS tokens (`#f2f1ee` / `#1c1c1e` canvas, `#ffffff` / `#2a2a2d` `rounded-[22px]` cards, Cobalt `#2563eb` accents) and `iconoir-react` icons.
+- **UI & interactions:** Use the `apple-design` skill and `motion` (`bounce: 0` critically damped springs, shared-element `layoutId` pills, spring modals/drawers, `prefers-reduced-motion`) across all UI components so interfaces feel alive and never plain. Use `iconoir-react` for all UI icons.
 - **Engineering:** Use the Matt Pocock skills (`grill-with-docs`, `prototype`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `tdd`, `code-review`, `diagnosing-bugs`, `retro`) for planning, implementation, testing, debugging, and reviews.
-- **Git branching & commits:** Create a dedicated feature/phase branch (`feat/<slug>`) off `main` whenever building a feature or phase. Only commit after QA passes all 5 gates, using grouped atomic Conventional Commits (`feat:`, `fix:`, `chore:`, `style:`, `test:`, `docs:`), then merge into `main` (`--no-ff`) and delete the merged branch.
+- **Git branching & commits:** Create a dedicated feature/phase branch (`feat/<slug>` or `fix/<slug>`) off `main` whenever building a feature, fix, or phase. Only commit after QA passes all 5 gates, using grouped atomic Conventional Commits (`feat:`, `fix:`, `chore:`, `style:`, `test:`, `docs:`), then merge into `main` (`--no-ff`) and delete the merged branch.
+
+### Design System (Single Source of Truth — Figma Home & Profile)
+
+All authenticated `/app/*` screens MUST follow the unified **workslop** visual language established in the Figma Home Dashboard and Profile screens:
+
+- **Typography:** `Inter` (`--font-inter`) with tight display tracking (`-0.03em` to `-0.04em`), medium body weight (`500`), and `Geist Mono` (`--font-mono`) for IDs, counts, and percentages.
+- **Surfaces & Layout:**
+  - Page canvas: crisp white `#ffffff` (`--surface-canvas`; dark `#0e0e0f`).
+  - Centered workspace container: `max-w-[1320px]` with `216px` left sidebar + fluid main workspace (`gap-14` on desktop) and top-right `42px` Account bar (Notifications bell + Account dropdown).
+  - Card & pill containers: warm cream `#f2f1ee` (`--surface-cream`; dark `#1c1c1e`) with generous radii (`rounded-[20px]`, `rounded-[22px]`, `rounded-[30px]` nav pills) and inner white `#ffffff` (`--surface-elevated`; dark `#2a2a2d`) callout cards.
+  - Dividers & hover surfaces: `#ddddd7` / `rgba(0,0,0,0.08)` (`--border-hairline`) and `#e3e1de` (`--surface-stone`).
+- **Color Roles:**
+  - Primary Ink & CTA buttons: `#0b0c0b` (`text-white`, `rounded-[12px]` or `rounded-full`; inverted in `.dark`).
+  - Secondary / muted text: `#747574` (`--ink-muted`).
+  - Spotlight Hero Indigo: `#3b34a4` paired with `#6ab760` filter pills.
+  - Positive / Progress / Verified Green: `#34a45d` / `#22c55e` (progress tracks on `#e1e0dc`).
+  - Activity Heatmap Amber Scale: `#e3e1de` (0) → `#fdeeb8` (1) → `#f8cf6c` (2) → `#f2b01e` (3+).
+  - Interactive Cobalt Focus / Links: `#2563eb` (`--accent-primary`) with `#dbeafe` (`--accent-soft`).
+  - Category / Skill Multi-Tone Accents: Blue `#3b82f6`, Orange `#f97316`, Red `#ef4444`, Yellow `#eab308`, Green `#22c55e`, Purple `#9333ea`.
+- **Navigation & Editing Pattern:**
+  - Keep the 6-item Figma sidebar clean (`Home`, `Find jobs`, `Applications`, `AI resume`, `Saved jobs`, `Community`).
+  - Prefer dedicated pages with segmented `layoutId` tab bars (like `/app/settings`) over large form popup modals or slide-over edit drawers.
+  - Use Tailwind v4 `@custom-variant dark (&:where(.dark, .dark *));` so `dark:` utilities strictly follow the user's theme toggle.
 
 ### Issue tracker
 
