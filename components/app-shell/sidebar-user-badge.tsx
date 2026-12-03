@@ -1,53 +1,50 @@
-import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedProfileData } from "@/lib/profile/queries";
 import {
   formatCareerStageLabel,
+  formatGreetingName,
   getUserInitials,
 } from "@/lib/dashboard/readiness";
-import { getAuthenticatedProfileData } from "@/lib/profile/queries";
 
-export function SidebarUserBadgeSkeleton() {
-  return (
-    <div className="flex items-center gap-2.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-cream)] p-2.5">
-      <div className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-[var(--surface-stone)]" />
-      <div className="min-w-0 flex-1 space-y-1.5">
-        <div className="h-3.5 w-24 animate-pulse rounded-full bg-[var(--surface-stone)]" />
-        <div className="h-2.5 w-32 animate-pulse rounded-full bg-[var(--surface-stone)]" />
-      </div>
-    </div>
-  );
+export interface ShellUserInfo {
+  displayName: string;
+  firstName: string;
+  initials: string;
+  planSubtitle: string;
+  email: string | null;
+  applicationsCount: number;
 }
 
-export async function SidebarUserBadge() {
+export async function getShellUserInfo(): Promise<ShellUserInfo | null> {
   const data = await getAuthenticatedProfileData();
-  if (!data) {
-    return null;
-  }
+  if (!data) return null;
 
   const { user, profile } = data;
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("applications")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id);
+
   const displayName =
     profile.full_name.trim() ||
     user.fullNameMeta.trim() ||
     user.email?.split("@")[0] ||
     "Student";
+  const firstName = formatGreetingName({
+    fullName: profile.full_name,
+    fullNameMeta: user.fullNameMeta,
+    email: user.email,
+  });
   const initials = getUserInitials(displayName, user.email);
-  const subtitle = user.email ?? formatCareerStageLabel(profile.career_stage);
+  const stage = formatCareerStageLabel(profile.career_stage) ?? "Student";
 
-  return (
-    <Link
-      href="/app/profile"
-      className="flex items-center gap-2.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-cream)] p-2.5 transition-colors hover:border-[var(--border-strong)]"
-    >
-      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent-ink)]">
-        {initials}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-xs font-semibold text-[var(--ink-primary)]">
-          {displayName}
-        </p>
-        <p className="truncate text-[11px] text-[var(--ink-muted)]">
-          {subtitle}
-        </p>
-      </div>
-    </Link>
-  );
+  return {
+    displayName,
+    firstName,
+    initials,
+    planSubtitle: `${stage} · Free plan`,
+    email: user.email ?? null,
+    applicationsCount: count ?? 0,
+  };
 }

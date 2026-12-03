@@ -8,31 +8,35 @@ import {
   formatGreetingName,
 } from "@/lib/dashboard/readiness";
 import { getDashboardApplicationsSummary } from "@/lib/applications/queries";
-import { getDashboardRecommendedJobs } from "@/lib/jobs/queries";
+import { getDashboardHomeMetrics } from "@/lib/jobs/queries";
 import { getAuthenticatedProfileData } from "@/lib/profile/queries";
 
 export const metadata: Metadata = {
-  title: "Dashboard · workslop",
+  title: "Home · workslop",
   description:
-    "Your student job search dashboard — profile readiness, applications, and reminders.",
+    "Your student job search home dashboard — AI picks, resume toolkit, application journey, and daily goals.",
 };
 
 function DashboardSkeleton() {
   return (
-    <div className="space-y-6">
-      <div className="h-36 animate-pulse rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]" />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="h-80 animate-pulse rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] lg:col-span-7" />
-        <div className="space-y-6 lg:col-span-5">
-          <div className="h-56 animate-pulse rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]" />
-          <div className="h-44 animate-pulse rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]" />
-        </div>
+    <div className="space-y-5 pb-10">
+      <div className="space-y-2 pt-1">
+        <div className="h-4 w-36 animate-pulse rounded-full bg-[var(--surface-cream)]" />
+        <div className="h-12 w-80 max-w-full animate-pulse rounded-2xl bg-[var(--surface-cream)]" />
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="h-40 animate-pulse rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]" />
-        <div className="h-40 animate-pulse rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]" />
-        <div className="h-40 animate-pulse rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]" />
+      <div className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_308px]">
+        <div className="h-72 animate-pulse rounded-[22px] bg-[var(--surface-cream)]" />
+        <div className="h-72 animate-pulse rounded-[22px] bg-[var(--surface-cream)]" />
       </div>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+        {Array.from({ length: 7 }).map((_, i) => (
+          <div
+            key={i}
+            className="h-24 animate-pulse rounded-[20px] bg-[var(--surface-cream)]"
+          />
+        ))}
+      </div>
+      <div className="h-24 animate-pulse rounded-[22px] bg-[var(--surface-cream)]" />
     </div>
   );
 }
@@ -51,23 +55,27 @@ async function DashboardContent() {
   });
   const careerStageLabel = formatCareerStageLabel(profile.career_stage);
   const readiness = calculateProfileReadiness(profile, experiences);
-  const [{ stats: applicationStats, upcomingReminders }, recommendedJobs] =
-    await Promise.all([
-      getDashboardApplicationsSummary(user.id),
-      getDashboardRecommendedJobs(profile, experiences, 3),
-    ]);
+
+  const [
+    { stats: applicationStats, upcomingReminders, sentThisWeek, totalApplications },
+    homeMetrics,
+  ] = await Promise.all([
+    getDashboardApplicationsSummary(user.id),
+    getDashboardHomeMetrics(user.id),
+  ]);
 
   return (
     <DashboardView
       greetingName={greetingName}
       careerStageLabel={careerStageLabel}
-      onboardingCompleted={profile.onboarding_completed}
+      profileLocation={profile.location}
+      profileSkills={profile.skills}
       readiness={readiness}
       applicationStats={applicationStats}
+      totalApplications={totalApplications}
+      sentThisWeek={sentThisWeek}
       upcomingReminders={upcomingReminders}
-      recommendedJobs={recommendedJobs}
-      skillsCount={profile.skills.length}
-      experiencesCount={experiences.length}
+      homeMetrics={homeMetrics}
     />
   );
 }

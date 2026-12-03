@@ -97,11 +97,25 @@ export function JobsDiscovery({
   const prefersReducedMotion = useReducedMotion();
   const searchParams = useSearchParams();
   const selectedParam = searchParams.get("selected");
+  const queryParam = searchParams.get("q") ?? "";
+  const workModeParam = searchParams.get("workMode");
+  const typeParam = searchParams.get("type");
+  const savedParam = searchParams.get("saved") === "1";
 
-  const [query, setQuery] = useState("");
-  const [workMode, setWorkMode] = useState<JobWorkModeFilter>("all");
-  const [jobType, setJobType] = useState<JobTypeFilter>("all");
-  const [savedOnly, setSavedOnly] = useState(false);
+  const [query, setQuery] = useState(queryParam);
+  const [workMode, setWorkMode] = useState<JobWorkModeFilter>(() =>
+    workModeParam === "remote" ||
+    workModeParam === "hybrid" ||
+    workModeParam === "onsite"
+      ? workModeParam
+      : "all"
+  );
+  const [jobType, setJobType] = useState<JobTypeFilter>(() =>
+    typeParam === "internship_ojt" || typeParam === "fresh_grad"
+      ? typeParam
+      : "all"
+  );
+  const [savedOnly, setSavedOnly] = useState(savedParam);
   const [sortBy, setSortBy] = useState<JobSortOption>("best_match");
 
   const [savedJobIds, setSavedJobIds] = useState<string[]>(initialSavedJobIds);

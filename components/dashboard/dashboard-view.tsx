@@ -1,609 +1,581 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
-  Bell,
-  Calendar,
-  CheckCircle,
-  Circle,
-  Compass,
-  KanbanBoard,
-  MapPin,
+  Check,
+  Code,
+  DesignPencil,
+  Globe,
+  HeadsetHelp,
+  Megaphone,
   Page,
-  Plus,
-  Spark,
+  StatsUpSquare,
+  Suitcase,
 } from "iconoir-react";
-import {
-  APPLICATION_STATUS_META,
-  type UpcomingReminderItem,
-} from "@/lib/applications/schemas";
-import { formatReminderDateTime } from "@/components/applications/date-utils";
-import {
-  formatEmploymentTypeLabel,
-  formatWorkModeLabel,
-  type RecommendedJobItem,
-} from "@/lib/jobs/schemas";
-import { MatchScoreBadge } from "@/components/jobs/match-score-badge";
 import type {
   ApplicationStatsSummary,
   ProfileReadinessSummary,
 } from "@/lib/dashboard/readiness";
+import type { UpcomingReminderItem } from "@/lib/applications/schemas";
+import type { DashboardJobCategoriesSummary } from "@/lib/jobs/queries";
 
-interface DashboardViewProps {
+export interface DashboardViewProps {
   greetingName: string;
-  careerStageLabel: string;
-  onboardingCompleted: boolean;
+  careerStageLabel: string | null;
+  profileLocation: string;
+  profileSkills: string[];
   readiness: ProfileReadinessSummary;
   applicationStats: ApplicationStatsSummary;
-  upcomingReminders?: UpcomingReminderItem[];
-  recommendedJobs?: RecommendedJobItem[];
-  skillsCount: number;
-  experiencesCount: number;
+  totalApplications: number;
+  sentThisWeek: number;
+  upcomingReminders: UpcomingReminderItem[];
+  homeMetrics: DashboardJobCategoriesSummary;
 }
 
 const CARD_SPRING = {
   type: "spring" as const,
   bounce: 0,
-  duration: 0.42,
+  duration: 0.38,
 };
 
-const PROGRESS_SPRING = {
-  type: "spring" as const,
-  bounce: 0,
-  duration: 0.56,
-};
-
-const QUICK_ACTIONS = [
-  {
-    href: "/app/applications",
-    title: "Add Application",
-    description: "Log a role you saved or applied to and track every stage.",
-    cta: "Open tracker",
-    icon: Plus,
-    toneBg: "bg-[var(--accent-soft)]",
-    toneText: "text-[var(--accent-primary)]",
-  },
-  {
-    href: "/app/resumes",
-    title: "Edit Resume",
-    description: "Build a clean, truthful resume directly from your profile.",
-    cta: "Open builder",
-    icon: Page,
-    toneBg: "bg-[var(--tone-purple-pale)]",
-    toneText: "text-[var(--tone-purple)]",
-  },
-  {
-    href: "/app/jobs",
-    title: "Explore Jobs",
-    description: "Browse internships and entry-level roles matched to your skills.",
-    cta: "Browse roles",
-    icon: Compass,
-    toneBg: "bg-[var(--tone-green-pale)]",
-    toneText: "text-[var(--status-positive)]",
-  },
-] as const;
+function formatReminderShort(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "Upcoming";
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
 
 export function DashboardView({
   greetingName,
   careerStageLabel,
-  onboardingCompleted,
+  profileLocation,
+  profileSkills,
   readiness,
   applicationStats,
-  upcomingReminders = [],
-  recommendedJobs = [],
-  skillsCount,
-  experiencesCount,
+  totalApplications,
+  sentThisWeek,
+  upcomingReminders,
+  homeMetrics,
 }: DashboardViewProps) {
   const prefersReducedMotion = useReducedMotion();
 
-  const statTiles = [
+  // Compute greeting & date on client after mount to stay Next.js 16 Cache-Components safe
+  const [dateLine, setDateLine] = useState<string>("");
+  const [salutation, setSalutation] = useState<string>("Welcome back");
+
+  useEffect(() => {
+    const now = new Date();
+    const hour = now.getHours();
+    const nextSalutation =
+      hour < 12
+        ? "Good morning"
+        : hour < 18
+          ? "Good afternoon"
+          : "Good evening";
+    const formatted = new Intl.DateTimeFormat("en-US", {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+    }).format(now);
+    const frame = requestAnimationFrame(() => {
+      setSalutation(nextSalutation);
+      setDateLine(formatted);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const [goalSaveDone, setGoalSaveDone] = useState(
+    homeMetrics.savedJobsCount >= 3
+  );
+  const [goalTailorDone, setGoalTailorDone] = useState(
+    homeMetrics.tailoredSessionsCount >= 1
+  );
+
+  const nextReminder = upcomingReminders[0] ?? null;
+
+  const categories = [
     {
-      label: "Saved",
-      value: applicationStats.saved,
-      toneBg: "bg-[var(--surface-cream)]",
-      dotClass: "bg-[var(--ink-muted)]",
+      id: "technology",
+      label: "Technology",
+      count: homeMetrics.categoryCounts.technology,
+      href: "/app/jobs?q=developer",
+      icon: Code,
+      iconColor: "#3b82f6",
     },
     {
-      label: "Applied",
-      value: applicationStats.applied,
-      toneBg: "bg-[var(--accent-soft)]/50",
-      dotClass: "bg-[var(--accent-primary)]",
+      id: "design",
+      label: "Design",
+      count: homeMetrics.categoryCounts.design,
+      href: "/app/jobs?q=design",
+      icon: DesignPencil,
+      iconColor: "#f97316",
     },
     {
-      label: "Interview",
-      value: applicationStats.interview,
-      toneBg: "bg-[var(--tone-purple-pale)]/60",
-      dotClass: "bg-[var(--tone-purple)]",
+      id: "marketing",
+      label: "Marketing",
+      count: homeMetrics.categoryCounts.marketing,
+      href: "/app/jobs?q=marketing",
+      icon: Megaphone,
+      iconColor: "#ef4444",
     },
     {
-      label: "Offer",
-      value: applicationStats.offer,
-      toneBg: "bg-[var(--tone-green-pale)]/60",
-      dotClass: "bg-[var(--status-positive)]",
+      id: "business",
+      label: "Business",
+      count: homeMetrics.categoryCounts.business,
+      href: "/app/jobs?q=analyst",
+      icon: Suitcase,
+      iconColor: "#eab308",
+    },
+    {
+      id: "data",
+      label: "Data & analytics",
+      count: homeMetrics.categoryCounts.data,
+      href: "/app/jobs?q=data",
+      icon: StatsUpSquare,
+      iconColor: "#22c55e",
+    },
+    {
+      id: "support",
+      label: "Customer care",
+      count: homeMetrics.categoryCounts.support,
+      href: "/app/jobs?q=support",
+      icon: HeadsetHelp,
+      iconColor: "#a855f7",
+    },
+    {
+      id: "remote",
+      label: "Remote jobs",
+      count: homeMetrics.categoryCounts.remote,
+      href: "/app/jobs?workMode=remote",
+      icon: Globe,
+      iconColor: "#16a34a",
     },
   ] as const;
 
-  const cardMotion = (delay: number) =>
-    prefersReducedMotion
-      ? {
-          initial: { opacity: 0 },
-          animate: { opacity: 1 },
-          transition: { duration: 0.16 },
-        }
-      : {
-          initial: { opacity: 0, y: 12 },
-          animate: { opacity: 1, y: 0 },
-          transition: { ...CARD_SPRING, delay },
-        };
+  const visibleSkills = profileSkills.slice(0, 6);
+  const preferenceLine = `Open to ${
+    careerStageLabel ? careerStageLabel.toLowerCase() : "internships"
+  } · ${profileLocation.trim() || "Metro Manila & remote"}`;
 
   return (
-    <div className="space-y-6">
-      {/* Greeting Header Card */}
+    <div className="space-y-5 pb-10">
+      {/* Welcome header (matches Figma Welcome frame 2:6) */}
       <motion.section
-        {...cardMotion(0)}
-        className="rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6 sm:p-7"
-        style={{ boxShadow: "var(--shadow-card)" }}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={CARD_SPRING}
+        className="space-y-1 pt-1"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-ink)]">
-            <Spark className="h-3.5 w-3.5 text-[var(--accent-primary)]" strokeWidth={2} />
-            <span>{careerStageLabel}</span>
-          </span>
-
-          {!onboardingCompleted ? (
-            <Link
-              href="/app/onboarding"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-cream)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent-primary)]"
-            >
-              <span>Complete quick setup</span>
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
-            </Link>
-          ) : null}
-        </div>
-
-        <div className="mt-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-3xl">
-              Welcome back, {greetingName}
-            </h1>
-            <p className="mt-1.5 max-w-2xl text-sm text-[var(--ink-secondary)]">
-              Here is your job search overview. Keep your profile sharp so job
-              matching, resumes, and application tracking stay grounded in your
-              real work.
-            </p>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2 text-xs text-[var(--ink-muted)]">
-            <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--surface-cream)] px-3 py-1.5 font-semibold text-[var(--ink-secondary)]">
-              {skillsCount} {skillsCount === 1 ? "skill" : "skills"}
-            </span>
-            <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--surface-cream)] px-3 py-1.5 font-semibold text-[var(--ink-secondary)]">
-              {experiencesCount} {experiencesCount === 1 ? "experience" : "experiences"}
-            </span>
-          </div>
-        </div>
+        <p className="min-h-[20px] text-[14px] font-medium text-[var(--ink-muted)]">
+          {dateLine || "\u00A0"}
+        </p>
+        <h1 className="text-3xl leading-[1.15] tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[44px] lg:text-[48px]">
+          <span className="font-normal">{salutation}, </span>
+          <span className="font-bold">{greetingName}!</span>
+        </h1>
       </motion.section>
 
-      {/* Main Grid: Profile Readiness + Application Stats & Reminders */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Profile Readiness Card */}
-        <motion.section
-          {...cardMotion(0.05)}
-          aria-labelledby="profile-readiness-heading"
-          className="rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6 lg:col-span-7"
-          style={{ boxShadow: "var(--shadow-card)" }}
+      {/* Row 1: Career Spotlight (matches Figma 2:7 — #3b34a4 hero + 308px Resume readiness) */}
+      <section className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_308px]">
+        {/* Left: AI Job Matches Hero Card */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ ...CARD_SPRING, delay: 0.04 }}
+          className="flex min-h-[280px] flex-col justify-between gap-4 rounded-[22px] bg-[#3b34a4] px-5 py-[18px] text-white"
         >
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--accent-primary)]">
-                Profile Readiness
-              </p>
-              <h2
-                id="profile-readiness-heading"
-                className="mt-1 text-lg font-semibold tracking-[-0.025em] text-[var(--ink-primary)]"
-              >
-                {readiness.statusLabel}
-              </h2>
-            </div>
-
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-semibold tracking-[-0.03em] text-[var(--ink-primary)]">
-                {readiness.percentage}%
-              </span>
-              <span className="text-xs font-medium text-[var(--ink-muted)]">
-                ({readiness.completedCount}/{readiness.totalCount})
-              </span>
-            </div>
-          </div>
-
-          {/* Animated Cobalt Progress Bar */}
-          <div
-            role="progressbar"
-            aria-valuenow={readiness.percentage}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label="Profile readiness progress"
-            className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-cream)]"
-          >
-            <motion.div
-              initial={{ width: prefersReducedMotion ? `${readiness.percentage}%` : "0%" }}
-              animate={{ width: `${readiness.percentage}%` }}
-              transition={
-                prefersReducedMotion ? { duration: 0.14 } : PROGRESS_SPRING
-              }
-              className="h-full rounded-full bg-[var(--accent-primary)]"
-            />
-          </div>
-
-          <ul className="mt-5 space-y-2.5">
-            {readiness.items.map((item) => (
-              <li key={item.id}>
-                <Link
-                  href={item.href}
-                  className="group flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-cream)] px-4 py-3 transition-colors hover:border-[var(--accent-border)]"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    {item.completed ? (
-                      <CheckCircle
-                        className="h-5 w-5 shrink-0 text-[var(--status-positive)]"
-                        strokeWidth={2.2}
-                      />
-                    ) : (
-                      <Circle
-                        className="h-5 w-5 shrink-0 text-[var(--ink-tertiary)]"
-                        strokeWidth={1.8}
-                      />
-                    )}
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[var(--ink-primary)]">
-                        {item.label}
-                      </p>
-                      <p className="truncate text-xs text-[var(--ink-muted)]">
-                        {item.detail}
-                      </p>
-                    </div>
-                  </div>
-
-                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[var(--accent-primary)]">
-                    <span>{item.ctaLabel}</span>
-                    <ArrowRight
-                      className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-                      strokeWidth={2.2}
-                    />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </motion.section>
-
-        {/* Right Column: Application Stats + Upcoming Reminders */}
-        <div className="flex flex-col gap-6 lg:col-span-5">
-          {/* Application Stats Summary */}
-          <motion.section
-            {...cardMotion(0.1)}
-            aria-labelledby="application-stats-heading"
-            className="rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6"
-            style={{ boxShadow: "var(--shadow-card)" }}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--accent-primary)]">
-                  Pipeline
-                </p>
-                <h2
-                  id="application-stats-heading"
-                  className="mt-1 text-lg font-semibold tracking-[-0.025em] text-[var(--ink-primary)]"
-                >
-                  Application Stats
+          <div className="space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 space-y-1">
+                <h2 className="text-2xl font-bold leading-[1.2] tracking-[-0.025em] text-white sm:text-[29px]">
+                  Your next chapter starts here.
                 </h2>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#e3f4e7]">
+                  AI PICKS &nbsp;·&nbsp; {homeMetrics.totalActiveJobs} ACTIVE
+                  MATCHES &nbsp;·&nbsp; PHILIPPINES
+                </p>
               </div>
-              <Link
-                href="/app/applications"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+
+              {/* 4-point spark star matching Figma 2:83 */}
+              <svg
+                aria-hidden="true"
+                width="54"
+                height="54"
+                viewBox="0 0 54 54"
+                fill="none"
+                className="hidden h-[54px] w-[54px] shrink-0 sm:block"
               >
-                <span>View all</span>
-                <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
-              </Link>
+                <path
+                  d="M27 5L31.8 22.2L49 27L31.8 31.8L27 49L22.2 31.8L5 27L22.2 22.2L27 5Z"
+                  stroke="rgba(255,255,255,0.88)"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              {statTiles.map((tile) => (
-                <div
-                  key={tile.label}
-                  className={`rounded-2xl border border-[var(--border-hairline)] p-3.5 ${tile.toneBg}`}
+            <p className="max-w-lg text-[15px] font-medium leading-[1.4] text-[#eaf6ed] sm:text-[16px]">
+              Discover internships and entry-level roles that fit your skills,
+              interests, and where you want to go.
+            </p>
+
+            {/* 4 green filter pills matching Figma #6ab760 */}
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
+              {[
+                { label: "Internships", href: "/app/jobs?type=internship_ojt" },
+                { label: "Fresh graduate", href: "/app/jobs?type=fresh_grad" },
+                {
+                  label: "No experience",
+                  href: "/app/jobs?type=internship_ojt",
+                },
+                {
+                  label: "Remote-friendly",
+                  href: "/app/jobs?workMode=remote",
+                },
+              ].map((pill) => (
+                <Link
+                  key={pill.label}
+                  href={pill.href}
+                  className="rounded-[20px] bg-[#6ab760] px-[11px] py-[6px] text-[11px] font-semibold text-white transition-colors hover:bg-[#5ca852]"
                 >
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`h-2 w-2 rounded-full ${tile.dotClass}`}
-                      aria-hidden="true"
-                    />
-                    <span className="text-xs font-medium text-[var(--ink-muted)]">
-                      {tile.label}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[var(--ink-primary)]">
-                    {tile.value}
-                  </p>
-                </div>
+                  {pill.label}
+                </Link>
               ))}
             </div>
+          </div>
 
-            {applicationStats.total === 0 ? (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-cream)] px-4 py-3">
-                <div className="flex items-center gap-2.5 text-xs text-[var(--ink-secondary)]">
-                  <KanbanBoard
-                    className="h-4 w-4 shrink-0 text-[var(--ink-muted)]"
-                    strokeWidth={2}
-                  />
-                  <span>No applications tracked yet.</span>
-                </div>
-                <Link
-                  href="/app/applications"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
-                >
-                  <span>Start tracking</span>
-                  <ArrowRight className="h-3 w-3" strokeWidth={2.2} />
-                </Link>
+          <div className="flex flex-col items-start justify-between gap-3 pt-2 sm:flex-row sm:items-end">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-white">
+                <Check className="h-4 w-4 shrink-0" strokeWidth={2.2} />
+                <span>Matched to your profile</span>
               </div>
-            ) : null}
-          </motion.section>
+              <p className="text-[11px] text-[#e3f4e7]">
+                A little progress today. A big step tomorrow.
+              </p>
+            </div>
 
-          {/* Upcoming Reminders */}
-          <motion.section
-            {...cardMotion(0.15)}
-            aria-labelledby="reminders-heading"
-            className="flex-1 rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6"
-            style={{ boxShadow: "var(--shadow-card)" }}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--accent-primary)]">
-                  Schedule
-                </p>
-                <h2
-                  id="reminders-heading"
-                  className="mt-1 text-lg font-semibold tracking-[-0.025em] text-[var(--ink-primary)]"
-                >
-                  Upcoming Reminders
-                </h2>
-              </div>
-              <Calendar
-                className="h-5 w-5 text-[var(--ink-muted)]"
+            <Link
+              href="/app/jobs"
+              className="inline-flex w-full items-center justify-center gap-3 rounded-[12px] bg-[#0b0c0b] px-[18px] py-[14px] text-[14px] font-semibold text-white transition-opacity hover:opacity-90 sm:w-auto"
+            >
+              <span>Explore my matches</span>
+              <ArrowRight className="h-5 w-5" strokeWidth={2} />
+            </Link>
+          </div>
+        </motion.div>
+
+        {/* Right: Resume Readiness Card (matches Figma 2:106) */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ ...CARD_SPRING, delay: 0.08 }}
+          className="flex flex-col justify-between gap-3 rounded-[22px] bg-[var(--surface-cream)] px-5 py-[18px]"
+        >
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-3">
+              <Page
+                className="h-6 w-6 shrink-0 text-[#3b82f6]"
                 strokeWidth={1.8}
+              />
+              <div className="min-w-0">
+                <p className="text-[9px] font-medium uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+                  YOUR CAREER TOOLKIT
+                </p>
+                <p className="truncate text-[14px] font-semibold text-[var(--ink-primary)]">
+                  Make your resume stand out
+                </p>
+              </div>
+            </div>
+
+            {/* Progress track + green fill (#34a45d) */}
+            <div
+              role="progressbar"
+              aria-valuenow={readiness.percentage}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Profile completion"
+              className="h-[5px] w-full overflow-hidden rounded-[4px] bg-[#e1e0dc] dark:bg-[var(--surface-stone)]"
+            >
+              <motion.div
+                initial={prefersReducedMotion ? false : { width: 0 }}
+                animate={{ width: `${Math.max(readiness.percentage, 8)}%` }}
+                transition={{ type: "spring", bounce: 0, duration: 0.65 }}
+                className="h-full rounded-[4px] bg-[#34a45d]"
               />
             </div>
 
-            {upcomingReminders.length === 0 ? (
-              <div className="mt-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-cream)] p-4">
-                <p className="text-sm font-semibold text-[var(--ink-primary)]">
-                  All clear for now
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)]">
-                  Upcoming interviews and follow-up nudges from your Application
-                  Tracker will automatically appear here.
-                </p>
-                <Link
-                  href="/app/applications"
-                  className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
-                >
-                  <span>Go to Applications</span>
-                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
-                </Link>
-              </div>
-            ) : (
-              <div className="mt-4 space-y-2.5">
-                <ul className="space-y-2">
-                  {upcomingReminders.map((reminder) => {
-                    const statusMeta = APPLICATION_STATUS_META[reminder.status];
-                    return (
-                      <li key={reminder.id}>
-                        <Link
-                          href={`/app/applications?selected=${encodeURIComponent(reminder.id)}`}
-                          className="group flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-cream)] px-3.5 py-3 transition-colors hover:border-[var(--accent-border)]"
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-[var(--ink-primary)]">
-                              {reminder.roleTitle}
-                            </p>
-                            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--ink-muted)]">
-                              <span className="truncate font-medium text-[var(--ink-secondary)]">
-                                {reminder.company}
-                              </span>
-                              <span>·</span>
-                              <span className="inline-flex items-center gap-1">
-                                <span
-                                  className={`h-1.5 w-1.5 rounded-full ${statusMeta.dotClass}`}
-                                />
-                                <span>{statusMeta.shortLabel}</span>
-                              </span>
-                            </div>
-                          </div>
-
-                          <span
-                            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
-                              reminder.isOverdue
-                                ? "border-[var(--status-danger-border)] bg-[var(--status-danger-soft)] text-[var(--status-danger)]"
-                                : "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-                            }`}
-                          >
-                            <Bell className="h-3 w-3" strokeWidth={2.2} />
-                            <span>
-                              {reminder.isOverdue ? "Overdue · " : ""}
-                              {formatReminderDateTime(reminder.nextReminderAt)}
-                            </span>
-                          </span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-
-                <Link
-                  href="/app/applications"
-                  className="inline-flex items-center gap-1 pt-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
-                >
-                  <span>Manage reminders in Applications</span>
-                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
-                </Link>
-              </div>
-            )}
-          </motion.section>
-        </div>
-      </div>
-
-      {/* Top Matched Roles */}
-      <motion.section
-        {...cardMotion(0.18)}
-        aria-labelledby="recommended-jobs-heading"
-        className="rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6"
-        style={{ boxShadow: "var(--shadow-card)" }}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--accent-primary)]">
-              Job Matching
-            </p>
-            <h2
-              id="recommended-jobs-heading"
-              className="mt-1 text-lg font-semibold tracking-[-0.025em] text-[var(--ink-primary)]"
-            >
-              Top Matched Roles for You
-            </h2>
-          </div>
-          <Link
-            href="/app/jobs"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
-          >
-            <span>Explore all jobs</span>
-            <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
-          </Link>
-        </div>
-
-        {recommendedJobs.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-cream)] p-4">
-            <p className="text-sm font-semibold text-[var(--ink-primary)]">
-              No active listings loaded yet
-            </p>
-            <p className="mt-1 text-xs text-[var(--ink-muted)]">
-              Visit Job Discovery to browse Philippine internships and
-              fresh-grad roles matched to your profile.
-            </p>
-          </div>
-        ) : (
-          <div className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-3">
-            {recommendedJobs.map((job) => (
+            <p className="text-[12px] text-[var(--ink-muted)]">
+              Profile {readiness.percentage}% complete ·{" "}
               <Link
-                key={job.id}
-                href={`/app/jobs?selected=${encodeURIComponent(job.id)}`}
-                className="group flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-cream)] p-4 transition-colors hover:border-[var(--accent-border)]"
+                href="/app/profile"
+                className="font-medium text-[var(--ink-primary)] underline-offset-4 hover:underline"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <MatchScoreBadge score={job.score} />
-                    <span className="text-[11px] font-medium text-[var(--ink-muted)]">
-                      {formatWorkModeLabel(job.workMode)} ·{" "}
-                      {formatEmploymentTypeLabel(job.employmentType)}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-3 text-sm font-semibold leading-snug tracking-[-0.015em] text-[var(--ink-primary)] group-hover:text-[var(--accent-primary)]">
-                    {job.title}
-                  </h3>
-                  <p className="mt-0.5 truncate text-xs font-medium text-[var(--ink-secondary)]">
-                    {job.company}
-                  </p>
-                  <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-[var(--ink-muted)]">
-                    <MapPin className="h-3 w-3 shrink-0" strokeWidth={2} />
-                    <span className="truncate">{job.location}</span>
-                  </p>
-
-                  {job.matchedSkills.length > 0 ? (
-                    <div className="mt-2.5 flex flex-wrap gap-1">
-                      {job.matchedSkills.map((skill) => (
-                        <span
-                          key={skill}
-                          className="rounded-full border border-[var(--status-positive)]/25 bg-[var(--tone-green-pale)] px-2 py-0.5 text-[10px] font-semibold text-[var(--status-positive)]"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="mt-2.5 line-clamp-2 text-[11px] leading-relaxed text-[var(--ink-muted)]">
-                      {job.primaryReason}
-                    </p>
-                  )}
-                </div>
-
-                <div className="mt-3.5 flex items-center justify-between border-t border-[var(--border-hairline)] pt-2.5 text-xs">
-                  <span className="truncate font-semibold text-[var(--ink-primary)]">
-                    {job.salaryRange || "View details"}
-                  </span>
-                  <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[var(--accent-primary)]">
-                    <span>Inspect</span>
-                    <ArrowRight
-                      className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-                      strokeWidth={2.2}
-                    />
-                  </span>
-                </div>
+                {readiness.percentage >= 100 ? "Looking sharp" : "Let’s finish it"}
               </Link>
-            ))}
-          </div>
-        )}
-      </motion.section>
+            </p>
 
-      {/* Quick Actions */}
-      <motion.section
-        {...cardMotion(0.22)}
-        aria-labelledby="quick-actions-heading"
-      >
-        <div className="mb-3 flex items-center justify-between">
-          <h2
-            id="quick-actions-heading"
-            className="text-sm font-semibold tracking-[-0.015em] text-[var(--ink-secondary)]"
+            <div className="rounded-[20px] bg-[var(--surface-elevated)] px-3.5 py-3">
+              <p className="text-[12px] font-semibold text-[var(--ink-primary)]">
+                Turn your experience into strengths
+              </p>
+              <p className="mt-1 text-[11px] leading-[1.4] text-[var(--ink-muted)]">
+                Add projects and let AI help you tell your story. No work
+                experience needed.
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href="/app/resumes"
+            className="inline-flex w-full items-center justify-center rounded-[12px] bg-[#0b0c0b] px-[18px] py-[14px] text-[14px] font-semibold text-white transition-opacity hover:opacity-90 dark:bg-white dark:text-[#0b0c0b]"
           >
-            Quick Actions
+            Build my AI resume
+          </Link>
+        </motion.div>
+      </section>
+
+      {/* Row 2: Find your kind of work (matches Figma 2:8 — 7 category tiles) */}
+      <motion.section
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ ...CARD_SPRING, delay: 0.12 }}
+        className="space-y-3"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-[21px] font-semibold tracking-[-0.025em] text-[var(--ink-primary)] sm:text-[23px]">
+            Find your kind of work
           </h2>
+          <p className="text-[12px] text-[var(--ink-muted)]">
+            Big possibilities. No experience required.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {QUICK_ACTIONS.map((action) => {
-            const Icon = action.icon;
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+          {categories.map((cat) => {
+            const Icon = cat.icon;
             return (
               <Link
-                key={action.href}
-                href={action.href}
-                className="group flex flex-col justify-between rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-5 transition-colors hover:border-[var(--accent-border)]"
-                style={{ boxShadow: "var(--shadow-card)" }}
+                key={cat.id}
+                href={cat.href}
+                className="group flex flex-col items-start gap-1.5 rounded-[20px] bg-[var(--surface-cream)] pb-3 pl-3.5 pr-2.5 pt-4 transition-all hover:-translate-y-0.5 hover:bg-[var(--surface-stone)]/70"
               >
-                <div>
-                  <div
-                    className={`inline-flex h-10 w-10 items-center justify-center rounded-2xl ${action.toneBg} ${action.toneText}`}
-                  >
-                    <Icon className="h-5 w-5" strokeWidth={2} />
-                  </div>
-                  <h3 className="mt-4 text-base font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
-                    {action.title}
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                    {action.description}
-                  </p>
-                </div>
-
-                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-primary)]">
-                  <span>{action.cta}</span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-                    strokeWidth={2.2}
-                  />
+                <Icon
+                  className="h-[22px] w-[22px] shrink-0"
+                  style={{ color: cat.iconColor }}
+                  strokeWidth={1.8}
+                />
+                <span className="text-[12px] font-semibold text-[var(--ink-primary)]">
+                  {cat.label}
+                </span>
+                <span className="text-[11px] text-[var(--ink-muted)]">
+                  {cat.count} {cat.count === 1 ? "role" : "roles"}
                 </span>
               </Link>
             );
           })}
+        </div>
+      </motion.section>
+
+      {/* Row 3: Your application journey (matches Figma 2:9 — 4-column metric bar) */}
+      <motion.section
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ ...CARD_SPRING, delay: 0.16 }}
+        className="space-y-3"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-[21px] font-semibold tracking-[-0.025em] text-[var(--ink-primary)] sm:text-[23px]">
+            Your application journey
+          </h2>
+          <p className="text-[12px] text-[var(--ink-muted)]">
+            Small steps, real momentum
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-y-4 rounded-[22px] bg-[var(--surface-cream)] py-4 lg:grid-cols-4 lg:gap-y-0">
+          <Link
+            href="/app/applications"
+            className="flex flex-col gap-1 border-r border-[#ddddd7] pl-5 pr-4 transition-opacity hover:opacity-80 dark:border-[var(--border-hairline)]"
+          >
+            <span className="text-[9px] font-medium uppercase tracking-[1.08px] text-[var(--ink-muted)]">
+              APPLICATIONS
+            </span>
+            <span className="text-[23px] font-semibold leading-[1.2] text-[var(--ink-primary)]">
+              {totalApplications}
+            </span>
+            <span className="text-[11px] text-[var(--ink-muted)]">
+              {sentThisWeek} sent this week
+            </span>
+          </Link>
+
+          <Link
+            href="/app/applications"
+            className="flex flex-col gap-1 pl-5 pr-4 transition-opacity hover:opacity-80 lg:border-r lg:border-[#ddddd7] dark:lg:border-[var(--border-hairline)]"
+          >
+            <span className="text-[9px] font-medium uppercase tracking-[1.08px] text-[var(--ink-muted)]">
+              IN REVIEW
+            </span>
+            <span className="text-[23px] font-semibold leading-[1.2] text-[var(--ink-primary)]">
+              {applicationStats.applied}
+            </span>
+            <span className="text-[11px] text-[var(--ink-muted)]">
+              Your next chapter is in motion
+            </span>
+          </Link>
+
+          <Link
+            href={
+              nextReminder
+                ? `/app/applications?selected=${nextReminder.id}`
+                : "/app/applications"
+            }
+            className="flex flex-col gap-1 border-r border-[#ddddd7] pl-5 pr-4 transition-opacity hover:opacity-80 dark:border-[var(--border-hairline)]"
+          >
+            <span className="text-[9px] font-medium uppercase tracking-[1.08px] text-[var(--ink-muted)]">
+              INTERVIEWS
+            </span>
+            <span className="text-[23px] font-semibold leading-[1.2] text-[var(--ink-primary)]">
+              {applicationStats.interview}
+            </span>
+            <span className="truncate text-[11px] text-[var(--ink-muted)]">
+              {nextReminder
+                ? `Next: ${formatReminderShort(nextReminder.nextReminderAt)}`
+                : "Ready for your first call"}
+            </span>
+          </Link>
+
+          <Link
+            href="/app/jobs?saved=1"
+            className="flex flex-col gap-1 pl-5 pr-4 transition-opacity hover:opacity-80"
+          >
+            <span className="text-[9px] font-medium uppercase tracking-[1.08px] text-[var(--ink-muted)]">
+              SAVED JOBS
+            </span>
+            <span className="text-[23px] font-semibold leading-[1.2] text-[var(--ink-primary)]">
+              {homeMetrics.savedJobsCount}
+            </span>
+            <span className="text-[11px] text-[var(--ink-muted)]">
+              Ready when you are
+            </span>
+          </Link>
+        </div>
+      </motion.section>
+
+      {/* Row 4: Next steps — Today's goals + Your career profile (matches Figma 2:10) */}
+      <motion.section
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ ...CARD_SPRING, delay: 0.2 }}
+        className="grid grid-cols-1 gap-4 lg:grid-cols-[424px_minmax(0,1fr)]"
+      >
+        {/* Left: Today's goals */}
+        <div className="flex flex-col gap-2.5">
+          <h2 className="text-[21px] font-semibold tracking-[-0.025em] text-[var(--ink-primary)] sm:text-[23px]">
+            Today&apos;s goals
+          </h2>
+
+          <div className="flex flex-1 flex-col justify-center gap-2.5 rounded-[20px] bg-[var(--surface-cream)] px-[18px] py-[14px]">
+            <button
+              type="button"
+              onClick={() => setGoalSaveDone((prev) => !prev)}
+              aria-pressed={goalSaveDone}
+              className="flex items-center gap-2.5 text-left"
+            >
+              <span
+                className={`inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[6px] transition-colors ${
+                  goalSaveDone
+                    ? "bg-[#34a45d] text-white"
+                    : "bg-[var(--surface-elevated)]"
+                }`}
+              >
+                {goalSaveDone ? (
+                  <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                ) : null}
+              </span>
+              <span
+                className={`text-[12px] transition-colors ${
+                  goalSaveDone
+                    ? "text-[var(--ink-muted)] line-through"
+                    : "text-[var(--ink-primary)]"
+                }`}
+              >
+                Save 3 roles that feel right for you
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setGoalTailorDone((prev) => !prev)}
+              aria-pressed={goalTailorDone}
+              className="flex items-center gap-2.5 text-left"
+            >
+              <span
+                className={`inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[6px] transition-colors ${
+                  goalTailorDone
+                    ? "bg-[#34a45d] text-white"
+                    : "bg-[var(--surface-elevated)]"
+                }`}
+              >
+                {goalTailorDone ? (
+                  <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                ) : null}
+              </span>
+              <span
+                className={`text-[12px] transition-colors ${
+                  goalTailorDone
+                    ? "text-[var(--ink-muted)] line-through"
+                    : "text-[var(--ink-primary)]"
+                }`}
+              >
+                Tailor your resume for one application
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Right: Your career profile */}
+        <div className="flex flex-col gap-2.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="text-[21px] font-semibold tracking-[-0.025em] text-[var(--ink-primary)] sm:text-[23px]">
+              Your career profile
+            </h2>
+            <Link
+              href="/app/profile"
+              className="text-[12px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)]"
+            >
+              Edit profile
+            </Link>
+          </div>
+
+          <div className="flex flex-1 flex-col justify-center gap-2.5 rounded-[20px] bg-[var(--surface-cream)] px-[18px] py-[14px]">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {visibleSkills.map((skill) => (
+                <span
+                  key={skill}
+                  className="rounded-[16px] bg-[var(--surface-elevated)] px-2.5 py-[5px] text-[11px] font-medium text-[var(--ink-primary)]"
+                >
+                  {skill}
+                </span>
+              ))}
+              <Link
+                href="/app/profile#skills"
+                className="rounded-[16px] bg-[var(--surface-elevated)] px-2.5 py-[5px] text-[11px] font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
+              >
+                + Add skill
+              </Link>
+            </div>
+
+            <p className="text-[11px] text-[var(--ink-muted)]">
+              {preferenceLine}
+            </p>
+          </div>
         </div>
       </motion.section>
     </div>
