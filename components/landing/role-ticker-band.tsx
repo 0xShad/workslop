@@ -1,15 +1,18 @@
 "use client";
 
-import { BlurredTextTicker } from "@/components/ui/blurred-text-ticker";
+import {
+  BlurredTextTicker,
+  type TickerItem,
+} from "@/components/ui/blurred-text-ticker";
 
-const EARLY_CAREER_ROLES = [
-  "Software Interns",
-  "Fresh Graduates",
-  "UI/UX Designers",
-  "Data Analysts",
-  "Product Builders",
-  "First-Time Applicants",
-] as const;
+const EARLY_CAREER_ROLES: readonly TickerItem[] = [
+  { label: "Software Interns", color: "#3b34a4" },
+  { label: "Fresh Graduates", color: "#34a45d" },
+  { label: "UI/UX Designers", color: "#f97316" },
+  { label: "Data Analysts", color: "#2563eb" },
+  { label: "Product Builders", color: "#9333ea" },
+  { label: "First-Time Applicants", color: "#e11d48" },
+];
 
 export function RoleTickerBand() {
   return (
@@ -22,9 +25,13 @@ export function RoleTickerBand() {
           className="flex flex-col items-center justify-center rounded-[24px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-5 py-10 text-center sm:rounded-[28px] sm:px-10 sm:py-14"
           style={{ boxShadow: "var(--shadow-card)" }}
         >
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
-            Built for
-          </p>
+          <span className="mb-3 inline-flex items-center gap-2 rounded-full bg-[var(--surface-cream)] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
+            <span
+              className="h-1.5 w-1.5 rounded-full bg-[#3b34a4]"
+              aria-hidden="true"
+            />
+            <span>Built for</span>
+          </span>
           <BlurredTextTicker
             texts={EARLY_CAREER_ROLES}
             speed={2300}

@@ -16,17 +16,17 @@ export interface RetroGridProps {
 
 /**
  * Animated perspective RetroGrid background inspired by Framer's RetroGrid.
- * Uses pure CSS keyframes for zero-jank GPU scrolling and honors prefers-reduced-motion.
+ * Uses GPU-accelerated CSS keyframes and honors prefers-reduced-motion.
  */
 export function RetroGrid({
   angle = 65,
   cellSize = 56,
-  opacity = 0.48,
-  lineColor = "rgba(11, 12, 11, 0.16)",
+  opacity = 0.75,
+  lineColor = "var(--retro-grid-line)",
   fadeColor = "var(--surface-cream)",
-  fadeHeight = 86,
-  perspective = 200,
-  animationSpeed = 12,
+  fadeHeight = 46,
+  perspective = 220,
+  animationSpeed = 9,
   className = "",
 }: RetroGridProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -40,12 +40,12 @@ export function RetroGrid({
         opacity,
       }}
     >
-      {/* Perspective tilted infinite grid */}
+      {/* Perspective tilted infinite grid sweeping toward the viewer */}
       <div
         className="absolute inset-0"
         style={{
           transform: `rotateX(${angle}deg)`,
-          transformOrigin: "center top",
+          transformOrigin: "50% 50%",
         }}
       >
         <div
@@ -57,7 +57,10 @@ export function RetroGrid({
           style={
             {
               position: "absolute",
-              inset: "-50% -30% -50% -30%",
+              left: "-50%",
+              top: "-60%",
+              width: "200%",
+              height: "320%",
               backgroundImage: `linear-gradient(to right, ${lineColor} 1px, transparent 1px), linear-gradient(to bottom, ${lineColor} 1px, transparent 1px)`,
               backgroundRepeat: "repeat",
               backgroundSize: `${cellSize}px ${cellSize}px`,
@@ -68,18 +71,18 @@ export function RetroGrid({
         />
       </div>
 
-      {/* Horizon top fade into page surface */}
+      {/* Top horizon fade into page surface */}
       <div
         className="absolute inset-x-0 top-0"
         style={{
           height: `${fadeHeight}%`,
-          background: `linear-gradient(to bottom, ${fadeColor} 12%, transparent 100%)`,
+          background: `linear-gradient(to bottom, ${fadeColor} 10%, transparent 100%)`,
         }}
       />
 
-      {/* Soft bottom edge fade */}
+      {/* Subtle bottom edge fade */}
       <div
-        className="absolute inset-x-0 bottom-0 h-24"
+        className="absolute inset-x-0 bottom-0 h-20"
         style={{
           background: `linear-gradient(to top, ${fadeColor} 0%, transparent 100%)`,
         }}

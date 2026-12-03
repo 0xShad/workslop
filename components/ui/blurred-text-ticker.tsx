@@ -3,8 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
+export interface TickerItem {
+  label: string;
+  color?: string;
+}
+
 export interface BlurredTextTickerProps {
-  texts: readonly string[];
+  texts: readonly (string | TickerItem)[];
   speed?: number;
   blurPx?: number;
   gap?: number;
@@ -17,7 +22,7 @@ const REPEAT_COUNT = 60;
 
 /**
  * Vertical 3-row blurred text drum ticker inspired by Framer's Ticker_Blurred_Text.
- * Active center line is razor-sharp while adjacent lines softly blur and dissolve.
+ * Active center line illuminates in its accent color while adjacent lines softly blur.
  */
 export function BlurredTextTicker({
   texts,
@@ -29,9 +34,15 @@ export function BlurredTextTicker({
 }: BlurredTextTickerProps) {
   const prefersReducedMotion = useReducedMotion();
 
-  const currentItems = useMemo(() => {
-    const cleaned = texts.map((t) => t.trim()).filter(Boolean);
-    return cleaned.length > 0 ? cleaned : ["Students"];
+  const currentItems = useMemo<TickerItem[]>(() => {
+    const cleaned = texts
+      .map((item) =>
+        typeof item === "string"
+          ? { label: item.trim() }
+          : { label: item.label.trim(), color: item.color }
+      )
+      .filter((item) => item.label.length > 0);
+    return cleaned.length > 0 ? cleaned : [{ label: "Students" }];
   }, [texts]);
   const itemCount = currentItems.length;
 
@@ -85,8 +96,11 @@ export function BlurredTextTicker({
   if (prefersReducedMotion) {
     return (
       <div className={`flex flex-col ${alignClass} ${className}`}>
-        <span className="text-3xl font-bold leading-[1.15] tracking-[-0.035em] text-[var(--ink-primary)] sm:text-5xl">
-          {currentItems[0]}
+        <span
+          className="text-3xl font-bold leading-[1.15] tracking-[-0.035em] sm:text-5xl"
+          style={{ color: currentItems[0].color ?? "var(--ink-primary)" }}
+        >
+          {currentItems[0].label}
         </span>
       </div>
     );
@@ -112,7 +126,7 @@ export function BlurredTextTicker({
         className={`flex flex-col ${alignClass}`}
         style={{ gap }}
       >
-        {repeatedItems.map((label, trackIdx) => {
+        {repeatedItems.map((item, trackIdx) => {
           const distance = Math.abs(trackIdx - index);
           const isActive = distance === 0;
           const isNear = distance <= 2;
@@ -123,18 +137,17 @@ export function BlurredTextTicker({
               style={{
                 height: rowHeight,
                 filter: isActive ? "blur(0px)" : `blur(${blurPx}px)`,
-                opacity: isActive ? 1 : isNear ? 0.34 : 0,
+                opacity: isActive ? 1 : isNear ? 0.36 : 0,
+                color: isActive
+                  ? (item.color ?? "var(--ink-primary)")
+                  : "var(--ink-muted)",
                 transition: instantSnap
                   ? "none"
                   : "filter 0.7s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), color 0.7s ease",
               }}
-              className={`flex shrink-0 items-center text-2xl font-bold leading-none tracking-[-0.035em] sm:text-5xl ${
-                isActive
-                  ? "text-[var(--ink-primary)]"
-                  : "text-[var(--ink-muted)]"
-              }`}
+              className="flex shrink-0 items-center text-2xl font-bold leading-none tracking-[-0.035em] sm:text-5xl"
             >
-              {label}
+              {item.label}
             </div>
           );
         })}
