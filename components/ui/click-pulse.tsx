@@ -45,13 +45,13 @@ export function ClickPulse() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[60] overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-[90] overflow-hidden"
     >
       <AnimatePresence>
         {pulses.map((pulse) => (
           <motion.span
             key={pulse.id}
-            initial={{ opacity: 0.72, scale: 0.25 }}
+            initial={{ opacity: 0.65, scale: 0.25 }}
             animate={{ opacity: 0, scale: 1.85 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.36, ease: EASE_OUT }}
@@ -59,7 +59,7 @@ export function ClickPulse() {
               left: pulse.x - 16,
               top: pulse.y - 16,
             }}
-            className="absolute h-8 w-8 rounded-full border-[2px] border-[var(--accent-primary)] bg-[var(--accent-primary)]/10"
+            className="absolute h-8 w-8 rounded-full border-[1.75px] border-[var(--accent-primary)] bg-[var(--accent-primary)]/10"
           />
         ))}
       </AnimatePresence>

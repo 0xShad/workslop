@@ -127,7 +127,7 @@ All authenticated `/app/*` screens MUST follow the unified **workslop** visual l
   - Spotlight Hero Indigo: `#3b34a4` paired with `#6ab760` filter pills.
   - Positive / Progress / Verified Green: `#34a45d` / `#22c55e` (progress tracks on `#e1e0dc`).
   - Activity Heatmap Amber Scale: `#e3e1de` (0) → `#fdeeb8` (1) → `#f8cf6c` (2) → `#f2b01e` (3+).
-  - Interactive Cobalt Focus / Links: `#2563eb` (`--accent-primary`) with `#dbeafe` (`--accent-soft`).
+  - Interactive Focus / Active Accent: Monochrome Editorial Ink `#0b0c0b` (`--accent-primary`, inverted `#f5f5f5` in `.dark`) with warm stone soft tint `#e8e7e2` (`--accent-soft`). Avoid applying cobalt blue/teal globally across buttons and section highlights.
   - Category / Skill Multi-Tone Accents: Blue `#3b82f6`, Orange `#f97316`, Red `#ef4444`, Yellow `#eab308`, Green `#22c55e`, Purple `#9333ea`.
 - **Navigation & Editing Pattern:**
   - Keep the 6-item Figma sidebar clean (`Home`, `Find jobs`, `Applications`, `AI resume`, `Saved jobs`, `Community`).

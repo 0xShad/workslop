@@ -298,7 +298,7 @@ export function JobsDiscovery({
             </div>
             <Link
               href="/app/profile"
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)]"
             >
               <span>Update Profile</span>
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
@@ -552,7 +552,7 @@ export function JobsDiscovery({
             <button
               type="button"
               onClick={handleResetFilters}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)]"
             >
               <span>Clear all filters</span>
             </button>

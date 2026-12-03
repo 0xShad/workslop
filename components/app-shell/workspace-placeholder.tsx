@@ -62,7 +62,7 @@ export function WorkspacePlaceholder({
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <Link
           href={primaryAction.href}
-          className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)]"
         >
           <span>{primaryAction.label}</span>
           <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />

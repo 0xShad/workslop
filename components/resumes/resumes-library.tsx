@@ -235,7 +235,7 @@ export function ResumesLibrary({
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)]"
           >
             <Plus className="h-4 w-4" strokeWidth={2.2} />
             <span>New Resume</span>
@@ -264,7 +264,7 @@ export function ResumesLibrary({
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)]"
             >
               <Plus className="h-4 w-4" strokeWidth={2.2} />
               <span>Create Resume from Profile</span>
@@ -352,7 +352,7 @@ export function ResumesLibrary({
                 <div className="mt-5 flex items-center gap-2 border-t border-[var(--border-hairline)] pt-4">
                   <Link
                     href={`/app/resumes/${resume.id}`}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)]"
                   >
                     <EditPencil className="h-3.5 w-3.5" strokeWidth={2} />
                     <span>Open Editor</span>
@@ -533,7 +533,7 @@ export function ResumesLibrary({
                   <button
                     type="submit"
                     disabled={isCreating}
-                    className="rounded-full bg-[var(--accent-primary)] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+                    className="rounded-full bg-[var(--accent-primary)] px-5 py-2 text-xs font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
                   >
                     {isCreating ? "Creating…" : "Create & Open"}
                   </button>

@@ -426,7 +426,7 @@ export function ProductPreview() {
                                   ? status === "Offer"
                                     ? "bg-[var(--status-positive)] text-white"
                                     : status === "Interview"
-                                      ? "bg-[var(--accent-primary)] text-white"
+                                      ? "bg-[var(--accent-primary)] text-[var(--ink-inverse)]"
                                       : "bg-[var(--ink-primary)] text-[var(--ink-inverse)]"
                                   : "bg-[var(--surface-elevated)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                               }`}

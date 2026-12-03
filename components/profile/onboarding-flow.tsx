@@ -469,7 +469,7 @@ export function OnboardingFlow({ profile }: OnboardingFlowProps) {
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)]"
               >
                 <span>Continue</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2} />
@@ -478,7 +478,7 @@ export function OnboardingFlow({ profile }: OnboardingFlowProps) {
               <button
                 type="submit"
                 disabled={isPending}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
               >
                 <span>{isPending ? "Saving profile…" : "Finish setup"}</span>
                 {!isPending ? (

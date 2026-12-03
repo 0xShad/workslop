@@ -10,7 +10,6 @@ import { FeaturesGrid } from "./features-grid";
 import { HowItWorks } from "./how-it-works";
 import { FooterCta } from "./footer-cta";
 import { EarlyAccessModal } from "./early-access-modal";
-import { ClickPulse } from "@/components/ui/click-pulse";
 
 export function LandingPage() {
   const [earlyAccessOpen, setEarlyAccessOpen] = useState(false);
@@ -18,7 +17,6 @@ export function LandingPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-full flex-1 flex-col overflow-x-clip bg-[var(--surface-cream)] text-[var(--ink-primary)]">
-        <ClickPulse />
         <Navbar onOpenEarlyAccess={() => setEarlyAccessOpen(true)} />
         <main className="flex-1">
           <Hero onOpenEarlyAccess={() => setEarlyAccessOpen(true)} />

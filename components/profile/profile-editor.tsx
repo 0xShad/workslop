@@ -287,17 +287,13 @@ export function ProfileEditor({
       {/* Profile Form Card */}
       <form
         onSubmit={handleSaveProfile}
-        className="rounded-[24px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6 sm:p-8"
-        style={{ boxShadow: "var(--shadow-card)" }}
+        className="rounded-[22px] bg-[var(--surface-cream)] p-6 sm:p-8"
       >
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--accent-primary)]">
-              Student Profile
-            </p>
-            <h1 className="text-2xl font-semibold tracking-[-0.03em] text-[var(--ink-primary)]">
-              Your source of truth
-            </h1>
+            <h2 className="text-xl font-semibold tracking-[-0.025em] text-[var(--ink-primary)]">
+              Student profile
+            </h2>
             {userEmail ? (
               <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
                 Signed in as {userEmail}
@@ -308,7 +304,7 @@ export function ProfileEditor({
           <button
             type="submit"
             disabled={isSavingProfile}
-            className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60 sm:self-auto"
+            className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-[12px] bg-[var(--ink-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90 disabled:opacity-60 sm:self-auto"
           >
             <span>{isSavingProfile ? "Saving…" : "Save changes"}</span>
           </button>
@@ -346,7 +342,7 @@ export function ProfileEditor({
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Juan Dela Cruz"
-                  className="h-11 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-cream)] px-3.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-primary)] focus:bg-[var(--surface-elevated)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
+                  className="h-11 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-3.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
                 />
               </div>
 
@@ -363,7 +359,7 @@ export function ProfileEditor({
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="Metro Manila, Philippines"
-                  className="h-11 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-cream)] px-3.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-primary)] focus:bg-[var(--surface-elevated)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
+                  className="h-11 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-3.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
                 />
               </div>
             </div>
@@ -383,8 +379,8 @@ export function ProfileEditor({
                       aria-pressed={selected}
                       className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition-colors ${
                         selected
-                          ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-                          : "border-[var(--border-hairline)] bg-[var(--surface-cream)] text-[var(--ink-secondary)] hover:bg-[var(--surface-stone)] hover:text-[var(--ink-primary)]"
+                          ? "border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--ink-inverse)]"
+                          : "border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)] hover:bg-[var(--surface-stone)] hover:text-[var(--ink-primary)]"
                       }`}
                     >
                       {option.label}
@@ -431,7 +427,7 @@ export function ProfileEditor({
                   value={university}
                   onChange={(e) => setUniversity(e.target.value)}
                   placeholder="De La Salle University"
-                  className="h-11 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-cream)] px-3.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-primary)] focus:bg-[var(--surface-elevated)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
+                  className="h-11 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-3.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
                 />
               </div>
 
@@ -450,7 +446,7 @@ export function ProfileEditor({
                   value={graduationYear}
                   onChange={(e) => setGraduationYear(e.target.value)}
                   placeholder="2026"
-                  className="h-11 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-cream)] px-3.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-primary)] focus:bg-[var(--surface-elevated)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
+                  className="h-11 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-3.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
                 />
               </div>
             </div>
@@ -468,7 +464,7 @@ export function ProfileEditor({
                 value={degree}
                 onChange={(e) => setDegree(e.target.value)}
                 placeholder="BS Information Systems"
-                className="h-11 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-cream)] px-3.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-primary)] focus:bg-[var(--surface-elevated)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
+                className="h-11 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-3.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
               />
             </div>
           </section>
@@ -507,7 +503,7 @@ export function ProfileEditor({
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Write a 2–3 sentence overview of your focus areas and projects."
-                className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-cream)] p-3.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-primary)] focus:bg-[var(--surface-elevated)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
+                className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-3.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
               />
             </div>
           </section>
@@ -517,14 +513,13 @@ export function ProfileEditor({
       {/* Experiences Section Card */}
       <section
         id="experiences"
-        className="scroll-mt-24 rounded-[24px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6 sm:p-8"
-        style={{ boxShadow: "var(--shadow-card)" }}
+        className="scroll-mt-24 rounded-[22px] bg-[var(--surface-cream)] p-6 sm:p-8"
       >
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-sm font-semibold text-[var(--ink-primary)]">
               <Suitcase
-                className="h-4 w-4 text-[var(--accent-primary)]"
+                className="h-4 w-4 text-[var(--ink-primary)]"
                 strokeWidth={2}
               />
               <h2>Projects, Internships &amp; Orgs</h2>
@@ -537,7 +532,7 @@ export function ProfileEditor({
           <button
             type="button"
             onClick={openNewExperience}
-            className="inline-flex h-10 items-center justify-center gap-1.5 self-start rounded-full bg-[var(--ink-primary)] px-4 text-xs font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90 sm:self-auto"
+            className="inline-flex h-10 items-center justify-center gap-1.5 self-start rounded-[12px] bg-[var(--ink-primary)] px-4 text-xs font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90 sm:self-auto"
           >
             <Plus className="h-4 w-4" strokeWidth={2.2} />
             <span>Add experience</span>
@@ -545,7 +540,7 @@ export function ProfileEditor({
         </div>
 
         {experiences.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-cream)] px-5 py-10 text-center">
+          <div className="rounded-[18px] border border-dashed border-[var(--border-strong)] bg-[var(--surface-elevated)] px-5 py-10 text-center">
             <p className="text-sm font-semibold text-[var(--ink-primary)]">
               No experiences added yet
             </p>
@@ -556,7 +551,7 @@ export function ProfileEditor({
             <button
               type="button"
               onClick={openNewExperience}
-              className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
+              className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-[12px] bg-[var(--ink-primary)] px-4 text-xs font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90"
             >
               <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
               <span>Add your first experience</span>
@@ -567,7 +562,7 @@ export function ProfileEditor({
             {experiences.map((exp) => (
               <div
                 key={exp.id}
-                className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-cream)] p-4 sm:p-5"
+                className="rounded-[18px] bg-[var(--surface-elevated)] p-4 sm:p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 space-y-1">
@@ -891,7 +886,7 @@ export function ProfileEditor({
                   <button
                     type="submit"
                     disabled={isSavingExp}
-                    className="inline-flex h-10 items-center justify-center rounded-full bg-[var(--accent-primary)] px-5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+                    className="inline-flex h-10 items-center justify-center rounded-full bg-[var(--accent-primary)] px-5 text-xs font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
                   >
                     {isSavingExp
                       ? "Saving…"
