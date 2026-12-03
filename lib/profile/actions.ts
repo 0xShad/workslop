@@ -6,6 +6,7 @@ import {
   experienceSchema,
   normalizeTagList,
   profileSchema,
+  updateSkillLevelSchema,
   type ExperienceInput,
   type ExperienceRecord,
   type ProfileInput,
@@ -275,4 +276,62 @@ export async function deleteExperienceAction(
   revalidatePath("/app/profile");
 
   return { ok: true };
+}
+
+export async function updateSkillLevelAction(input: {
+  skill: string;
+  level: number;
+}): Promise<
+  | { ok: true; skillLevels: Record<string, number> }
+  | { ok: false; error: string }
+> {
+  const parsed = updateSkillLevelSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Invalid skill level.",
+    };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false, error: "You must be signed in to update skills." };
+  }
+
+  const { data: existing } = await supabase
+    .from("profiles")
+    .select("skill_levels")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  const currentLevels =
+    existing &&
+    typeof existing.skill_levels === "object" &&
+    existing.skill_levels !== null
+      ? (existing.skill_levels as Record<string, number>)
+      : {};
+
+  const nextLevels: Record<string, number> = {
+    ...currentLevels,
+    [parsed.data.skill]: parsed.data.level,
+  };
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ skill_levels: nextLevels })
+    .eq("id", user.id);
+
+  if (error) {
+    return {
+      ok: false,
+      error: "We couldn't save your skill level right now. Please try again.",
+    };
+  }
+
+  revalidatePath("/app/profile");
+  return { ok: true, skillLevels: nextLevels };
 }

@@ -21,7 +21,7 @@ export async function getAuthenticatedProfileData(): Promise<{
   const { data: existingProfile } = await supabase
     .from("profiles")
     .select(
-      "id, full_name, career_stage, university, degree, graduation_year, location, target_roles, skills, bio, onboarding_completed, created_at, updated_at"
+      "id, full_name, career_stage, university, degree, graduation_year, location, target_roles, skills, skill_levels, bio, onboarding_completed, created_at, updated_at"
     )
     .eq("id", user.id)
     .maybeSingle();
@@ -41,6 +41,7 @@ export async function getAuthenticatedProfileData(): Promise<{
       location: "",
       target_roles: [],
       skills: [],
+      skill_levels: {},
       bio: "",
       onboarding_completed: false,
     };
@@ -55,7 +56,7 @@ export async function getAuthenticatedProfileData(): Promise<{
         { onConflict: "id" }
       )
       .select(
-        "id, full_name, career_stage, university, degree, graduation_year, location, target_roles, skills, bio, onboarding_completed, created_at, updated_at"
+        "id, full_name, career_stage, university, degree, graduation_year, location, target_roles, skills, skill_levels, bio, onboarding_completed, created_at, updated_at"
       )
       .maybeSingle();
 
@@ -78,5 +79,36 @@ export async function getAuthenticatedProfileData(): Promise<{
     },
     profile,
     experiences: (experiencesData as ExperienceRecord[] | null) ?? [],
+  };
+}
+
+export interface ProfileActivityMetrics {
+  totalApplications: number;
+  interviewCount: number;
+  activityTimestamps: string[];
+}
+
+export async function getProfileActivityMetrics(
+  userId: string
+): Promise<ProfileActivityMetrics> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("applications")
+    .select("status, applied_at, created_at")
+    .eq("user_id", userId);
+
+  const rows = (data ?? []) as Array<{
+    status: string;
+    applied_at: string | null;
+    created_at: string;
+  }>;
+
+  const interviewCount = rows.filter((r) => r.status === "interview").length;
+  const activityTimestamps = rows.map((r) => r.applied_at ?? r.created_at);
+
+  return {
+    totalApplications: rows.length,
+    interviewCount,
+    activityTimestamps,
   };
 }

@@ -160,6 +160,19 @@ export const experienceIdSchema = z.object({
   id: z.string().uuid("Invalid experience identifier."),
 });
 
+export const updateSkillLevelSchema = z.object({
+  skill: z
+    .string()
+    .trim()
+    .min(1, "Skill name is required.")
+    .max(60, "Skill name must be 60 characters or fewer."),
+  level: z
+    .number()
+    .int()
+    .min(10, "Level must be at least 10%.")
+    .max(100, "Level cannot exceed 100%."),
+});
+
 export interface ProfileRecord {
   id: string;
   full_name: string;
@@ -170,6 +183,7 @@ export interface ProfileRecord {
   location: string;
   target_roles: string[];
   skills: string[];
+  skill_levels?: Record<string, number>;
   bio: string;
   onboarding_completed: boolean;
   created_at?: string;
