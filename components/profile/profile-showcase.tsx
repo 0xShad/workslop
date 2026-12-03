@@ -4,14 +4,15 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
+  ArrowLeft,
   ArrowRight,
   Camera,
   ChatBubble,
   Code,
   Community,
   DesignPencil,
-  EditPencil,
   Eye,
+  NavArrowDown,
   Presentation,
   Search,
   Settings,
@@ -73,7 +74,6 @@ export function ProfileShowcase({
   initials,
   statusLabel,
   profile,
-  experiences,
   readiness,
   totalApplications,
   interviewCount,
@@ -81,6 +81,7 @@ export function ProfileShowcase({
 }: ProfileShowcaseProps) {
   const prefersReducedMotion = useReducedMotion();
   const [publicModalOpen, setPublicModalOpen] = useState(false);
+  const [showAllSkills, setShowAllSkills] = useState(false);
   const [skillLevels, setSkillLevels] = useState<Record<string, number>>(
     () => profile.skill_levels ?? {}
   );
@@ -114,6 +115,8 @@ export function ProfileShowcase({
   const displayName =
     profile.full_name.trim() || email.split("@")[0] || "Student";
   const skills = profile.skills ?? [];
+  const visibleSkills = showAllSkills ? skills : skills.slice(0, 10);
+  const hasMoreSkills = skills.length > 10;
 
   function handleSkillSegmentClick(skill: string, level: number) {
     const previous = skillLevels[skill];
@@ -145,22 +148,43 @@ export function ProfileShowcase({
   }`;
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="pb-12">
+      <motion.div
+        animate={
+          publicModalOpen
+            ? prefersReducedMotion
+              ? { opacity: 0.15 }
+              : { scale: 0.96, opacity: 0.14, filter: "blur(6px)" }
+            : prefersReducedMotion
+              ? { opacity: 1 }
+              : { scale: 1, opacity: 1, filter: "blur(0px)" }
+        }
+        transition={
+          prefersReducedMotion
+            ? { duration: 0.16 }
+            : { type: "spring", bounce: 0, duration: 0.44 }
+        }
+        className="space-y-8"
+      >
       {/* Top Hero Split: 3D Swinging Lanyard Pass (Left) + Identity & 4-Week Heatmap (Right) */}
       <section className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[296px_minmax(0,1fr)]">
         {/* Left: Interactive 3D Career Pass with Flip button */}
         <div className="flex justify-center lg:justify-start">
-          <LanyardPass
-            fullName={displayName}
-            email={email}
-            memberId={memberId}
-            statusLabel={statusLabel}
-            university={profile.university}
-            location={profile.location}
-            skills={skills}
-            applicationsCount={totalApplications}
-            interviewsCount={interviewCount}
-          />
+          {!publicModalOpen ? (
+            <LanyardPass
+              fullName={displayName}
+              email={email}
+              memberId={memberId}
+              statusLabel={statusLabel}
+              university={profile.university}
+              location={profile.location}
+              skills={skills}
+              applicationsCount={totalApplications}
+              interviewsCount={interviewCount}
+            />
+          ) : (
+            <div className="h-[460px] w-[296px]" aria-hidden="true" />
+          )}
         </div>
 
         {/* Right: Profile Identity + 4-Week Activity Heatmap */}
@@ -190,16 +214,8 @@ export function ProfileShowcase({
               </div>
             </div>
 
-            {/* Action pills (Edit pencil -> /app/settings, Public view, Settings -> /app/settings) */}
+            {/* Action pills (Public view spotlight + Settings) */}
             <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href="/app/settings"
-                aria-label="Edit profile details"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-cream)] hover:text-[var(--ink-primary)]"
-              >
-                <EditPencil className="h-4 w-4" strokeWidth={1.9} />
-              </Link>
-
               <button
                 type="button"
                 onClick={() => setPublicModalOpen(true)}
@@ -310,8 +326,9 @@ export function ProfileShowcase({
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
-            {skills.map((skill, index) => {
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
+              {visibleSkills.map((skill, index) => {
               const palette = SKILL_PALETTE[index % SKILL_PALETTE.length];
               const Icon = palette.icon;
               const level = resolveSkillLevel(skill, skillLevels);
@@ -361,6 +378,30 @@ export function ProfileShowcase({
                 </div>
               );
             })}
+            </div>
+
+            {hasMoreSkills ? (
+              <div className="flex justify-center pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowAllSkills((prev) => !prev)}
+                  aria-expanded={showAllSkills}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--surface-cream)] px-4 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
+                >
+                  <span>
+                    {showAllSkills
+                      ? "Show less"
+                      : `View all (${skills.length})`}
+                  </span>
+                  <NavArrowDown
+                    className={`h-3.5 w-3.5 transition-transform ${
+                      showAllSkills ? "rotate-180" : ""
+                    }`}
+                    strokeWidth={2.2}
+                  />
+                </button>
+              </div>
+            ) : null}
           </div>
         )}
       </section>
@@ -395,6 +436,7 @@ export function ProfileShowcase({
           </Link>
         </div>
       </section>
+      </motion.div>
 
       {/* Toast feedback */}
       <AnimatePresence>
@@ -415,84 +457,87 @@ export function ProfileShowcase({
         ) : null}
       </AnimatePresence>
 
-      {/* Public View Preview Modal */}
+      {/* Full-Screen Public View Zoom Spotlight on 3D Career Pass */}
       <AnimatePresence>
         {publicModalOpen ? (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
             role="dialog"
             aria-modal="true"
-            aria-label="Public profile preview"
+            aria-label="Public Career Pass zoom view"
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[var(--surface-canvas)]/92 p-6 backdrop-blur-xl"
           >
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setPublicModalOpen(false)}
-              className="fixed inset-0 bg-[var(--surface-scrim)] backdrop-blur-sm"
-            />
+            {/* Top Bar: Back to profile + Close */}
+            <div className="fixed inset-x-0 top-0 z-10 mx-auto flex max-w-[1320px] items-center justify-between px-6 py-5 sm:px-8">
+              <button
+                type="button"
+                onClick={() => setPublicModalOpen(false)}
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--surface-cream)] px-4 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
+              >
+                <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+                <span>Back to profile</span>
+              </button>
+
+              <div className="flex items-center gap-2">
+                <span className="hidden rounded-full bg-[var(--surface-cream)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--ink-muted)] sm:inline-flex">
+                  PUBLIC CAREER PASS · {memberId}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPublicModalOpen(false)}
+                  aria-label="Close public view"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--surface-cream)] text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
+                >
+                  <Xmark className="h-4 w-4" strokeWidth={2.2} />
+                </button>
+              </div>
+            </div>
+
+            {/* Zoomed-in Interactive 3D Career Pass */}
             <motion.div
               initial={
                 prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, scale: 0.96, y: 12 }
+                  : { opacity: 0, scale: 0.8, y: 24 }
               }
-              animate={{ opacity: 1, scale: 1, y: 0 }}
+              animate={
+                prefersReducedMotion
+                  ? { opacity: 1 }
+                  : { opacity: 1, scale: 1.12, y: 0 }
+              }
               exit={
                 prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, scale: 0.96, y: 12 }
+                  : { opacity: 0, scale: 0.82, y: 16 }
               }
-              transition={MODAL_SPRING}
-              className="relative z-10 w-full max-w-md rounded-[24px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6"
-              style={{ boxShadow: "var(--shadow-modal)" }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0.16 }
+                  : { type: "spring", bounce: 0, duration: 0.48 }
+              }
+              className="flex flex-col items-center justify-center"
             >
-              <button
-                type="button"
-                onClick={() => setPublicModalOpen(false)}
-                aria-label="Close public view"
-                className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-cream)] text-[var(--ink-primary)]"
-              >
-                <Xmark className="h-4 w-4" strokeWidth={2} />
-              </button>
-
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent-primary)]">
-                Public Career Pass Preview
-              </p>
-              <h2 className="mt-1 text-xl font-bold text-[var(--ink-primary)]">
-                {displayName}
-              </h2>
-              <p className="text-xs text-[var(--ink-muted)]">
-                {profile.degree ? `${profile.degree} · ` : ""}
-                {profile.university || statusLabel}
-              </p>
-
-              {profile.bio ? (
-                <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                  {profile.bio}
-                </p>
-              ) : null}
-
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {skills.slice(0, 8).map((skill) => (
-                  <span
-                    key={skill}
-                    className="rounded-full bg-[var(--surface-cream)] px-2.5 py-1 text-xs font-medium text-[var(--ink-primary)]"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-
-              <p className="mt-4 text-xs text-[var(--ink-muted)]">
-                {experiences.length}{" "}
-                {experiences.length === 1
-                  ? "verified project / experience"
-                  : "verified projects & experiences"}{" "}
-                · Private by default until you export or share.
-              </p>
+              <LanyardPass
+                fullName={displayName}
+                email={email}
+                memberId={memberId}
+                statusLabel={statusLabel}
+                university={profile.university}
+                location={profile.location}
+                skills={skills}
+                applicationsCount={totalApplications}
+                interviewsCount={interviewCount}
+              />
             </motion.div>
-          </div>
+
+            <p className="fixed bottom-6 text-center text-xs text-[var(--ink-muted)]">
+              Drag to swing · Click Flip pass to inspect the back · Press Esc to
+              zoom out
+            </p>
+          </motion.div>
         ) : null}
       </AnimatePresence>
     </div>
