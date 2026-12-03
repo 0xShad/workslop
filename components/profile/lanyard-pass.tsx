@@ -91,16 +91,31 @@ export function LanyardPass({
           className="pointer-events-none relative z-10 overflow-visible"
         >
           <defs>
-            <linearGradient id="lanyard-strap-grad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#161616" />
+            <linearGradient
+              id="lanyard-strap-grad"
+              gradientUnits="userSpaceOnUse"
+              x1={ANCHOR_X - 14}
+              y1="0"
+              x2={ANCHOR_X + 14}
+              y2="0"
+            >
+              <stop offset="0%" stopColor="#141414" />
               <stop offset="28%" stopColor="#2e2e2e" />
-              <stop offset="50%" stopColor="#1e1e1e" />
+              <stop offset="50%" stopColor="#1c1c1c" />
               <stop offset="78%" stopColor="#2b2b2b" />
-              <stop offset="100%" stopColor="#121212" />
+              <stop offset="100%" stopColor="#111111" />
             </linearGradient>
           </defs>
 
-          {/* Outer dark ribbed strap */}
+          {/* Solid base strap (always visible even on a 0-width vertical path) */}
+          <motion.path
+            d={strapPath}
+            fill="none"
+            stroke="#1b1b1b"
+            strokeWidth={28}
+            strokeLinecap="butt"
+          />
+          {/* Shaded 3D fabric gradient overlay */}
           <motion.path
             d={strapPath}
             fill="none"
@@ -112,7 +127,7 @@ export function LanyardPass({
           <motion.path
             d={strapPath}
             fill="none"
-            stroke="rgba(255,255,255,0.09)"
+            stroke="rgba(255,255,255,0.1)"
             strokeWidth={1.5}
             strokeDasharray="3 3"
           />
