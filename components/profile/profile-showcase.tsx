@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
@@ -80,8 +80,21 @@ export function ProfileShowcase({
   activityTimestamps,
 }: ProfileShowcaseProps) {
   const prefersReducedMotion = useReducedMotion();
+  const lanyardAnchorRef = useRef<HTMLDivElement | null>(null);
   const [publicModalOpen, setPublicModalOpen] = useState(false);
+  const [zoomTarget, setZoomTarget] = useState({ x: 0, y: 0, scale: 1.2 });
   const [showAllSkills, setShowAllSkills] = useState(false);
+
+  function openPublicZoom() {
+    if (lanyardAnchorRef.current) {
+      const rect = lanyardAnchorRef.current.getBoundingClientRect();
+      const dx = window.innerWidth / 2 - (rect.left + rect.width / 2);
+      const dy = window.innerHeight / 2 - (rect.top + rect.height / 2);
+      const nextScale = window.innerWidth < 640 ? 1.06 : 1.24;
+      setZoomTarget({ x: dx, y: dy, scale: nextScale });
+    }
+    setPublicModalOpen(true);
+  }
   const [skillLevels, setSkillLevels] = useState<Record<string, number>>(
     () => profile.skill_levels ?? {}
   );
@@ -148,29 +161,33 @@ export function ProfileShowcase({
   }`;
 
   return (
-    <div className="pb-12">
-      <motion.div
-        animate={
-          publicModalOpen
-            ? prefersReducedMotion
-              ? { opacity: 0.15 }
-              : { scale: 0.96, opacity: 0.14, filter: "blur(6px)" }
-            : prefersReducedMotion
-              ? { opacity: 1 }
-              : { scale: 1, opacity: 1, filter: "blur(0px)" }
-        }
-        transition={
-          prefersReducedMotion
-            ? { duration: 0.16 }
-            : { type: "spring", bounce: 0, duration: 0.44 }
-        }
-        className="space-y-8"
-      >
+    <div className="space-y-8 pb-12">
       {/* Top Hero Split: 3D Swinging Lanyard Pass (Left) + Identity & 4-Week Heatmap (Right) */}
       <section className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[296px_minmax(0,1fr)]">
-        {/* Left: Interactive 3D Career Pass with Flip button */}
-        <div className="flex justify-center lg:justify-start">
-          {!publicModalOpen ? (
+        {/* Left: Single Live Interactive 3D Career Pass — slowly glides & zooms in place on Public view */}
+        <div
+          ref={lanyardAnchorRef}
+          className="relative flex justify-center lg:justify-start"
+        >
+          <motion.div
+            animate={
+              publicModalOpen
+                ? prefersReducedMotion
+                  ? { x: zoomTarget.x, y: zoomTarget.y, scale: 1.08 }
+                  : {
+                      x: zoomTarget.x,
+                      y: zoomTarget.y,
+                      scale: zoomTarget.scale,
+                    }
+                : { x: 0, y: 0, scale: 1 }
+            }
+            transition={
+              prefersReducedMotion
+                ? { duration: 0.2 }
+                : { duration: 0.95, ease: [0.22, 1, 0.36, 1] }
+            }
+            className={publicModalOpen ? "relative z-50" : "relative z-10"}
+          >
             <LanyardPass
               fullName={displayName}
               email={email}
@@ -182,9 +199,7 @@ export function ProfileShowcase({
               applicationsCount={totalApplications}
               interviewsCount={interviewCount}
             />
-          ) : (
-            <div className="h-[460px] w-[296px]" aria-hidden="true" />
-          )}
+          </motion.div>
         </div>
 
         {/* Right: Profile Identity + 4-Week Activity Heatmap */}
@@ -218,7 +233,7 @@ export function ProfileShowcase({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => setPublicModalOpen(true)}
+                onClick={openPublicZoom}
                 className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--surface-cream)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
               >
                 <Eye className="h-3.5 w-3.5" strokeWidth={2} />
@@ -436,7 +451,6 @@ export function ProfileShowcase({
           </Link>
         </div>
       </section>
-      </motion.div>
 
       {/* Toast feedback */}
       <AnimatePresence>
@@ -457,31 +471,47 @@ export function ProfileShowcase({
         ) : null}
       </AnimatePresence>
 
-      {/* Full-Screen Public View Zoom Spotlight on 3D Career Pass */}
+      {/* Slow Cinematic Backdrop + Back/Close Controls (same live ID zooms over this) */}
       <AnimatePresence>
         {publicModalOpen ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Public Career Pass zoom view"
-            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[var(--surface-canvas)]/92 p-6 backdrop-blur-xl"
-          >
-            {/* Top Bar: Back to profile + Close */}
-            <div className="fixed inset-x-0 top-0 z-10 mx-auto flex max-w-[1320px] items-center justify-between px-6 py-5 sm:px-8">
+          <>
+            <motion.div
+              key="public-zoom-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0.16 }
+                  : { duration: 0.85, ease: [0.22, 1, 0.36, 1] }
+              }
+              onClick={() => setPublicModalOpen(false)}
+              aria-hidden="true"
+              className="fixed inset-0 z-40 bg-[var(--surface-canvas)]/90 backdrop-blur-md"
+            />
+
+            <motion.div
+              key="public-zoom-controls"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0.16 }
+                  : { duration: 0.6, delay: 0.18, ease: [0.22, 1, 0.36, 1] }
+              }
+              className="pointer-events-none fixed inset-x-0 top-0 z-50 mx-auto flex max-w-[1320px] items-center justify-between px-6 py-5 sm:px-8"
+            >
               <button
                 type="button"
                 onClick={() => setPublicModalOpen(false)}
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--surface-cream)] px-4 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
+                className="pointer-events-auto inline-flex h-10 items-center gap-2 rounded-full bg-[var(--surface-cream)] px-4 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
               >
                 <ArrowLeft className="h-4 w-4" strokeWidth={2} />
                 <span>Back to profile</span>
               </button>
 
-              <div className="flex items-center gap-2">
+              <div className="pointer-events-auto flex items-center gap-2">
                 <span className="hidden rounded-full bg-[var(--surface-cream)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--ink-muted)] sm:inline-flex">
                   PUBLIC CAREER PASS · {memberId}
                 </span>
@@ -494,50 +524,24 @@ export function ProfileShowcase({
                   <Xmark className="h-4 w-4" strokeWidth={2.2} />
                 </button>
               </div>
-            </div>
+            </motion.div>
 
-            {/* Zoomed-in Interactive 3D Career Pass */}
-            <motion.div
-              initial={
-                prefersReducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, scale: 0.8, y: 24 }
-              }
-              animate={
-                prefersReducedMotion
-                  ? { opacity: 1 }
-                  : { opacity: 1, scale: 1.12, y: 0 }
-              }
-              exit={
-                prefersReducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, scale: 0.82, y: 16 }
-              }
+            <motion.p
+              key="public-zoom-hint"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               transition={
                 prefersReducedMotion
                   ? { duration: 0.16 }
-                  : { type: "spring", bounce: 0, duration: 0.48 }
+                  : { duration: 0.6, delay: 0.25 }
               }
-              className="flex flex-col items-center justify-center"
+              className="pointer-events-none fixed inset-x-0 bottom-6 z-50 text-center text-xs text-[var(--ink-muted)]"
             >
-              <LanyardPass
-                fullName={displayName}
-                email={email}
-                memberId={memberId}
-                statusLabel={statusLabel}
-                university={profile.university}
-                location={profile.location}
-                skills={skills}
-                applicationsCount={totalApplications}
-                interviewsCount={interviewCount}
-              />
-            </motion.div>
-
-            <p className="fixed bottom-6 text-center text-xs text-[var(--ink-muted)]">
               Drag to swing · Click Flip pass to inspect the back · Press Esc to
               zoom out
-            </p>
-          </motion.div>
+            </motion.p>
+          </>
         ) : null}
       </AnimatePresence>
     </div>
