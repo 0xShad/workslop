@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { useReducedMotion } from "motion/react";
-import { CheckCircleSolid } from "iconoir-react";
+import { CheckCircleSolid, Refresh } from "iconoir-react";
 import {
   createBackPassTexture,
   createFrontPassTexture,
@@ -130,6 +130,9 @@ export function LanyardPass(props: LanyardPassProps) {
     email,
     memberId,
     statusLabel,
+    university,
+    location,
+    skills,
     applicationsCount,
     interviewsCount,
   } = props;
@@ -137,6 +140,14 @@ export function LanyardPass(props: LanyardPassProps) {
   const prefersReducedMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const [webglFailed, setWebglFailed] = useState(false);
+  const [flipped, setFlipped] = useState(false);
+  const flippedRef = useRef(false);
+
+  useEffect(() => {
+    flippedRef.current = flipped;
+  }, [flipped]);
+
+  const skillsKey = skills.join("|");
 
   useEffect(() => {
     const container = containerRef.current;
@@ -194,15 +205,19 @@ export function LanyardPass(props: LanyardPassProps) {
     scene.add(rimLight);
 
     // Textures
-    const frontTex = createFrontPassTexture({
+    const passData: PassTextureData = {
       fullName,
       email,
       memberId,
       statusLabel,
+      university,
+      location,
+      skills: skillsKey ? skillsKey.split("|") : [],
       applicationsCount,
       interviewsCount,
-    });
-    const backTex = createBackPassTexture(memberId);
+    };
+    const frontTex = createFrontPassTexture(passData);
+    const backTex = createBackPassTexture(passData);
     const strapTex = createStrapTexture();
 
     // 3D Thick Rounded Card Assembly
@@ -468,13 +483,18 @@ export function LanyardPass(props: LanyardPassProps) {
           }
         }
 
-        // Gentle spring returning Y-spin toward resting front-facing angle
-        const targetSpin = Math.sin(simTime * 0.6) * 0.08;
-        const spinError =
-          Math.atan2(Math.sin(spinY - targetSpin), Math.cos(spinY - targetSpin));
-        spinVel += -spinError * 0.032;
-        spinVel *= 0.935;
+        // Gentle spring returning Y-spin toward front (0) or back (PI) when flipped
+        const baseSpin = flippedRef.current ? Math.PI : 0;
+        const targetSpin = baseSpin + Math.sin(simTime * 0.6) * 0.08;
+        const spinError = Math.atan2(
+          Math.sin(spinY - targetSpin),
+          Math.cos(spinY - targetSpin)
+        );
+        spinVel += -spinError * 0.055;
+        spinVel *= 0.91;
         spinY += spinVel;
+      } else {
+        spinY = flippedRef.current ? Math.PI : 0;
       }
 
       // Sync card transform to rope end joint
@@ -536,6 +556,9 @@ export function LanyardPass(props: LanyardPassProps) {
     email,
     memberId,
     statusLabel,
+    university,
+    location,
+    skillsKey,
     applicationsCount,
     interviewsCount,
     prefersReducedMotion,
@@ -570,9 +593,20 @@ export function LanyardPass(props: LanyardPassProps) {
         aria-label="Interactive 3D workslop Career Pass lanyard — drag to swing and spin"
         className="h-[460px] w-[290px] sm:h-[490px] sm:w-[310px]"
       />
-      <p className="-mt-4 text-[11px] font-medium text-[var(--ink-muted)]">
-        Your potential, all in one place.
-      </p>
+      <div className="-mt-4 flex flex-col items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setFlipped((prev) => !prev)}
+          aria-pressed={flipped}
+          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--surface-cream)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
+        >
+          <Refresh className="h-3.5 w-3.5" strokeWidth={2} />
+          <span>{flipped ? "Show front" : "Flip pass"}</span>
+        </button>
+        <p className="text-[11px] font-medium text-[var(--ink-muted)]">
+          Your potential, all in one place.
+        </p>
+      </div>
     </div>
   );
 }

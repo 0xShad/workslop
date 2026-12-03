@@ -19,7 +19,6 @@ import {
   Xmark,
 } from "iconoir-react";
 import { LanyardPass } from "@/components/profile/lanyard-pass";
-import { ProfileEditor } from "@/components/profile/profile-editor";
 import { updateSkillLevelAction } from "@/lib/profile/actions";
 import {
   buildFourWeekHeatmap,
@@ -81,7 +80,6 @@ export function ProfileShowcase({
   activityTimestamps,
 }: ProfileShowcaseProps) {
   const prefersReducedMotion = useReducedMotion();
-  const [editModalOpen, setEditModalOpen] = useState(false);
   const [publicModalOpen, setPublicModalOpen] = useState(false);
   const [skillLevels, setSkillLevels] = useState<Record<string, number>>(
     () => profile.skill_levels ?? {}
@@ -90,7 +88,6 @@ export function ProfileShowcase({
   const [toast, setToast] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
-  // Compute 4-week heatmap on client after mount to stay Next.js 16 Cache-Components safe
   const [nowMs, setNowMs] = useState<number | null>(null);
   useEffect(() => {
     const frame = requestAnimationFrame(() => setNowMs(Date.now()));
@@ -98,16 +95,15 @@ export function ProfileShowcase({
   }, []);
 
   useEffect(() => {
-    if (!editModalOpen && !publicModalOpen) return;
+    if (!publicModalOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setEditModalOpen(false);
         setPublicModalOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [editModalOpen, publicModalOpen]);
+  }, [publicModalOpen]);
 
   const heatmap =
     nowMs !== null
@@ -115,7 +111,8 @@ export function ProfileShowcase({
       : { cells: [], totalInWindow: 0, activeDays: 0 };
 
   const memberId = formatMemberId(userId);
-  const displayName = profile.full_name.trim() || email.split("@")[0] || "Student";
+  const displayName =
+    profile.full_name.trim() || email.split("@")[0] || "Student";
   const skills = profile.skills ?? [];
 
   function handleSkillSegmentClick(skill: string, level: number) {
@@ -149,15 +146,18 @@ export function ProfileShowcase({
 
   return (
     <div className="space-y-8 pb-12">
-      {/* Top Hero Split: Swinging Lanyard Pass (Left) + Identity & 4-Week Heatmap (Right) */}
-      <section className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[276px_minmax(0,1fr)]">
-        {/* Left: Interactive Swinging Career Pass */}
+      {/* Top Hero Split: 3D Swinging Lanyard Pass (Left) + Identity & 4-Week Heatmap (Right) */}
+      <section className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[296px_minmax(0,1fr)]">
+        {/* Left: Interactive 3D Career Pass with Flip button */}
         <div className="flex justify-center lg:justify-start">
           <LanyardPass
             fullName={displayName}
             email={email}
             memberId={memberId}
             statusLabel={statusLabel}
+            university={profile.university}
+            location={profile.location}
+            skills={skills}
             applicationsCount={totalApplications}
             interviewsCount={interviewCount}
           />
@@ -165,21 +165,19 @@ export function ProfileShowcase({
 
         {/* Right: Profile Identity + 4-Week Activity Heatmap */}
         <div className="min-w-0 space-y-6 pt-2">
-          {/* Identity header row */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               <div className="relative shrink-0">
                 <div className="flex h-[76px] w-[76px] items-center justify-center rounded-full bg-[var(--accent-soft)] text-2xl font-bold text-[var(--accent-ink)]">
                   {initials}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setEditModalOpen(true)}
-                  aria-label="Edit profile"
+                <Link
+                  href="/app/settings"
+                  aria-label="Edit profile in settings"
                   className="absolute -bottom-0.5 -right-0.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#0b0c0b] text-white shadow-sm transition-transform hover:scale-105 dark:bg-white dark:text-[#0b0c0b]"
                 >
                   <Camera className="h-3.5 w-3.5" strokeWidth={2} />
-                </button>
+                </Link>
               </div>
 
               <div className="min-w-0">
@@ -192,16 +190,15 @@ export function ProfileShowcase({
               </div>
             </div>
 
-            {/* Action pills (Edit pencil, Public view, Settings) */}
+            {/* Action pills (Edit pencil -> /app/settings, Public view, Settings -> /app/settings) */}
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setEditModalOpen(true)}
+              <Link
+                href="/app/settings"
                 aria-label="Edit profile details"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-cream)] hover:text-[var(--ink-primary)]"
               >
                 <EditPencil className="h-4 w-4" strokeWidth={1.9} />
-              </button>
+              </Link>
 
               <button
                 type="button"
@@ -212,14 +209,13 @@ export function ProfileShowcase({
                 <span>Public view</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => setEditModalOpen(true)}
+              <Link
+                href="/app/settings"
                 className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--surface-cream)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
               >
                 <Settings className="h-3.5 w-3.5" strokeWidth={2} />
                 <span>Settings</span>
-              </button>
+              </Link>
             </div>
           </div>
 
@@ -270,7 +266,7 @@ export function ProfileShowcase({
         </div>
       </section>
 
-      {/* Middle: CAREER SKILLS (10-segment interactive proficiency bars) */}
+      {/* Middle: CAREER SKILLS */}
       <section id="skills" className="scroll-mt-24 space-y-5">
         <div className="flex items-center justify-between gap-4">
           <div>
@@ -282,9 +278,8 @@ export function ProfileShowcase({
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setEditModalOpen(true)}
+          <Link
+            href="/app/settings#skills"
             className="inline-flex items-baseline gap-1.5 rounded-full bg-[var(--surface-cream)] px-4 py-2 transition-colors hover:bg-[var(--surface-stone)]"
           >
             <span className="text-lg font-bold leading-none text-[var(--ink-primary)]">
@@ -293,7 +288,7 @@ export function ProfileShowcase({
             <span className="text-xs text-[var(--ink-muted)]">
               {skills.length === 1 ? "skill" : "skills"}
             </span>
-          </button>
+          </Link>
         </div>
 
         {skills.length === 0 ? (
@@ -307,13 +302,12 @@ export function ProfileShowcase({
                 match scores.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setEditModalOpen(true)}
+            <Link
+              href="/app/settings#skills"
               className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#0b0c0b] px-4 text-xs font-semibold text-white transition-opacity hover:opacity-90 dark:bg-white dark:text-[#0b0c0b]"
             >
-              Add skills
-            </button>
+              Add skills in Settings
+            </Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
@@ -324,10 +318,7 @@ export function ProfileShowcase({
               const filledSegments = Math.round(level / 10);
 
               return (
-                <div
-                  key={skill}
-                  className="flex items-center gap-3.5"
-                >
+                <div key={skill} className="flex items-center gap-3.5">
                   <Icon
                     className="h-4 w-4 shrink-0"
                     style={{ color: palette.active }}
@@ -374,7 +365,7 @@ export function ProfileShowcase({
         )}
       </section>
 
-      {/* Bottom: Your next career step (matches Figma banner) */}
+      {/* Bottom: Your next career step */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-[21px] font-semibold tracking-[-0.025em] text-[var(--ink-primary)] sm:text-[23px]">
@@ -409,78 +400,18 @@ export function ProfileShowcase({
       <AnimatePresence>
         {toast ? (
           <motion.div
-            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            initial={
+              prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }
+            }
             animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            exit={
+              prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }
+            }
             transition={MODAL_SPRING}
             className="fixed bottom-5 right-5 z-50 rounded-full bg-[#0b0c0b] px-4 py-2 text-xs font-semibold text-white shadow-lg dark:bg-white dark:text-[#0b0c0b]"
           >
             {toast}
           </motion.div>
-        ) : null}
-      </AnimatePresence>
-
-      {/* Modern Centered Frosted-Glass Edit Profile Modal (no slide-over drawer) */}
-      <AnimatePresence>
-        {editModalOpen ? (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Edit profile and experiences"
-          >
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setEditModalOpen(false)}
-              className="fixed inset-0 bg-[var(--surface-scrim)] backdrop-blur-sm"
-            />
-            <motion.div
-              initial={
-                prefersReducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, scale: 0.96, y: 12 }
-              }
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={
-                prefersReducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, scale: 0.96, y: 12 }
-              }
-              transition={MODAL_SPRING}
-              className="relative z-10 flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-[24px] border border-[var(--border-hairline)] bg-[var(--surface-cream)]"
-              style={{ boxShadow: "var(--shadow-modal)" }}
-            >
-              <div className="flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-5 py-4">
-                <div>
-                  <h2 className="text-base font-semibold text-[var(--ink-primary)]">
-                    Edit Career Profile
-                  </h2>
-                  <p className="text-xs text-[var(--ink-muted)]">
-                    Changes sync live to your Career Pass, Job Match, and AI
-                    Resume Studio.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setEditModalOpen(false)}
-                  aria-label="Close edit profile modal"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-cream)] text-[var(--ink-primary)] hover:bg-[var(--surface-stone)]"
-                >
-                  <Xmark className="h-4 w-4" strokeWidth={2} />
-                </button>
-              </div>
-
-              <div className="overflow-y-auto p-4 sm:p-6">
-                <ProfileEditor
-                  initialProfile={profile}
-                  initialExperiences={experiences}
-                  userEmail={email}
-                />
-              </div>
-            </motion.div>
-          </div>
         ) : null}
       </AnimatePresence>
 

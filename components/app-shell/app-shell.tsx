@@ -23,6 +23,7 @@ import {
   Page,
   PageEdit,
   Search,
+  Settings,
   Spark,
   Suitcase,
   User,
@@ -389,7 +390,15 @@ export function AppShell({ children, userInfo }: AppShellProps) {
                         className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-cream)]"
                       >
                         <User className="h-4 w-4 text-[var(--ink-muted)]" strokeWidth={1.8} />
-                        <span>Profile &amp; skills</span>
+                        <span>My profile</span>
+                      </Link>
+                      <Link
+                        href="/app/settings"
+                        onClick={() => setAccountMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-cream)]"
+                      >
+                        <Settings className="h-4 w-4 text-[var(--ink-muted)]" strokeWidth={1.8} />
+                        <span>Settings</span>
                       </Link>
 
                       <div className="my-1.5 flex items-center justify-between rounded-xl px-3 py-1.5">
@@ -502,6 +511,14 @@ export function AppShell({ children, userInfo }: AppShellProps) {
                     >
                       <PageEdit className="h-5 w-5" strokeWidth={1.8} />
                       <span>Resume builder</span>
+                    </Link>
+                    <Link
+                      href="/app/settings"
+                      onClick={() => setDrawerOpen(false)}
+                      className="flex h-11 items-center gap-3 rounded-full px-4 text-[15px] text-[var(--ink-muted)] hover:bg-[var(--surface-cream)]/60"
+                    >
+                      <Settings className="h-5 w-5" strokeWidth={1.8} />
+                      <span>Settings</span>
                     </Link>
                   </nav>
                 </div>
