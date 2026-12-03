@@ -1,84 +1,64 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { motion } from "motion/react";
 import { ArrowRight } from "iconoir-react";
 
 interface FooterCtaProps {
   onOpenEarlyAccess: () => void;
 }
 
+const REVEAL_SPRING = {
+  type: "spring" as const,
+  bounce: 0,
+  duration: 0.5,
+};
+
 export function FooterCta({ onOpenEarlyAccess }: FooterCtaProps) {
   return (
-    <footer className="px-4 pb-12 pt-8 sm:px-6 sm:pb-16">
-      <div className="mx-auto max-w-[1200px] space-y-10">
-        {/* Figma Spotlight Purple CTA Card (#3b34a4) */}
-        <section className="flex flex-col items-start justify-between gap-6 rounded-[28px] bg-[#3b34a4] p-8 text-white sm:flex-row sm:items-center sm:p-12">
-          <div className="max-w-xl space-y-3">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold">
-              <span
-                className="h-1.5 w-1.5 rounded-full bg-[#6ab760]"
-                aria-hidden="true"
-              />
-              <span>Free for students &amp; fresh graduates</span>
+    <footer className="pb-14 pt-6">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20, scale: 0.98 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={REVEAL_SPRING}
+          className="flex flex-col items-start justify-between gap-6 rounded-[24px] bg-[var(--surface-night)] p-6 text-white sm:flex-row sm:items-center sm:rounded-[28px] sm:p-12"
+        >
+          <div className="max-w-lg space-y-2.5">
+            <span className="inline-flex rounded-full bg-white/10 px-3.5 py-1 text-sm font-semibold text-[#bfdbfe]">
+              Early Access
             </span>
-            <h2 className="text-3xl font-bold leading-[1.08] tracking-[-0.035em] sm:text-4xl">
-              Ready for your first big step?
+            <h2 className="text-2xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
+              Ready for a calmer job search?
             </h2>
-            <p className="text-sm leading-relaxed text-white/80 sm:text-base">
-              Create your free account in seconds, import your CV, and organize
-              every application in one calm place.
+            <p className="text-base text-white/75 sm:text-lg">
+              Built for students, interns, and fresh graduates.
             </p>
           </div>
 
-          <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
-            <Link
-              href="/signup"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-[14px] bg-[#0b0c0b] px-6 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-            >
-              <span>Create free account</span>
-              <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
-            </Link>
-            <button
-              type="button"
-              onClick={onOpenEarlyAccess}
-              className="inline-flex h-12 items-center justify-center rounded-[14px] bg-white/15 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/25"
-            >
-              Join waitlist
-            </button>
-          </div>
-        </section>
+          <button
+            type="button"
+            onClick={onOpenEarlyAccess}
+            className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-white px-7 text-base font-semibold text-[#0a0a0a] transition-opacity hover:opacity-90 sm:h-13 sm:w-auto"
+          >
+            Join Early Access
+            <ArrowRight className="h-4 w-4" strokeWidth={2} />
+          </button>
+        </motion.div>
 
-        {/* Minimal Footer Bar */}
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-[var(--border-hairline)] pt-6 text-xs text-[var(--ink-muted)] sm:flex-row">
-          <div className="flex items-center gap-2 font-semibold text-[var(--ink-primary)]">
+        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[var(--border-hairline)] pt-6 text-sm text-[var(--ink-muted)] sm:flex-row sm:items-center">
+          <div className="inline-flex items-center gap-2 font-semibold text-[var(--ink-primary)]">
             <Image
               src="/logo.png"
               alt="workslop logo"
-              width={18}
-              height={18}
-              className="h-4.5 w-4.5 object-contain dark:invert"
+              width={20}
+              height={20}
+              className="h-5 w-5 object-contain"
             />
-            <span>workslop</span>
+            workslop
           </div>
-          <p>
-            Built for students, interns, and fresh graduates · Philippines &amp;
-            beyond.
-          </p>
-          <div className="flex items-center gap-4">
-            <Link
-              href="/login"
-              className="transition-colors hover:text-[var(--ink-primary)]"
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/signup"
-              className="transition-colors hover:text-[var(--ink-primary)]"
-            >
-              Sign up
-            </Link>
-          </div>
+          <p>Truthful AI job search &amp; application workspace.</p>
         </div>
       </div>
     </footer>
