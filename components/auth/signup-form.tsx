@@ -12,6 +12,7 @@ import {
   User,
   WarningCircle,
 } from "iconoir-react";
+import { ActionButton, useActionFeedback } from "@/components/ui/action-button";
 import { signUpAction } from "@/lib/auth/actions";
 
 export function SignupForm() {
@@ -26,11 +27,13 @@ export function SignupForm() {
     null
   );
   const [isPending, startTransition] = useTransition();
+  const submitFeedback = useActionFeedback();
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setFieldErrors({});
+    submitFeedback.setLoading();
 
     startTransition(async () => {
       const result = await signUpAction({
@@ -43,6 +46,7 @@ export function SignupForm() {
       if (!result) return;
 
       if (result.ok && result.requiresEmailConfirmation) {
+        submitFeedback.setSuccess();
         setConfirmationMessage(
           result.message ??
             "Check your email to confirm your account, then sign in."
@@ -53,6 +57,7 @@ export function SignupForm() {
       if (!result.ok) {
         setError(result.error ?? "Unable to create account. Please try again.");
         setFieldErrors(result.fieldErrors ?? {});
+        submitFeedback.setError();
       }
     });
   }
@@ -196,6 +201,7 @@ export function SignupForm() {
           />
           <button
             type="button"
+            data-cuelume-toggle=""
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Hide password" : "Show password"}
             className="absolute right-2.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-stone)] hover:text-[var(--ink-primary)]"
@@ -250,14 +256,19 @@ export function SignupForm() {
         ) : null}
       </div>
 
-      <button
+      <ActionButton
         type="submit"
-        disabled={isPending}
-        className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+        status={submitFeedback.status}
+        loading={isPending}
+        idleIcon={<ArrowRight className="h-4 w-4 shrink-0" strokeWidth={2} />}
+        loadingLabel="Creating account…"
+        successLabel="Created"
+        errorLabel="Try again"
+        emphasis="strong"
+        className="mt-2 h-11 w-full rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
       >
-        <span>{isPending ? "Creating account…" : "Create account"}</span>
-        {!isPending ? <ArrowRight className="h-4 w-4" strokeWidth={2} /> : null}
-      </button>
+        Create account
+      </ActionButton>
     </form>
   );
 }

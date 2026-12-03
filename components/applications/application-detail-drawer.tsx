@@ -37,6 +37,7 @@ import {
   toDateInputValue,
   toDateTimeLocalValue,
 } from "@/components/applications/date-utils";
+import { ActionButton, useActionFeedback } from "@/components/ui/action-button";
 
 interface ApplicationDetailDrawerProps {
   application: ApplicationRecord | null;
@@ -131,6 +132,9 @@ function ApplicationDetailDrawerContent({
   const [isSaving, startSaveTransition] = useTransition();
   const [isLogging, startLogTransition] = useTransition();
   const [isDeleting, startDeleteTransition] = useTransition();
+  const saveFeedback = useActionFeedback();
+  const logFeedback = useActionFeedback();
+  const deleteFeedback = useActionFeedback();
 
   const isBusy = isSaving || isLogging || isDeleting;
 
@@ -200,9 +204,11 @@ function ApplicationDetailDrawerContent({
       setSaveError(
         parsed.error.issues[0]?.message ?? "Please fix the highlighted fields."
       );
+      saveFeedback.setError();
       return;
     }
 
+    saveFeedback.setLoading();
     startSaveTransition(async () => {
       const result = await updateApplicationAction(application.id, payload);
       if (!result.ok) {
@@ -210,11 +216,13 @@ function ApplicationDetailDrawerContent({
         if (result.fieldErrors) {
           setFieldErrors(result.fieldErrors);
         }
+        saveFeedback.setError();
         return;
       }
 
       onUpdated(result.application, result.activity);
       setSaveSuccess("Changes saved.");
+      saveFeedback.setSuccess();
     });
   };
 
@@ -233,32 +241,41 @@ function ApplicationDetailDrawerContent({
       setActivityError(
         parsed.error.issues[0]?.message ?? "Please write a short note."
       );
+      logFeedback.setError();
       return;
     }
 
+    logFeedback.setLoading();
     startLogTransition(async () => {
       const result = await addApplicationActivityAction(payload);
       if (!result.ok) {
         setActivityError(result.error);
+        logFeedback.setError();
         return;
       }
 
       setActivityNote("");
       onActivityAdded(result.activity);
+      logFeedback.setSuccess();
     });
   };
 
   const handleDelete = () => {
     setDeleteError(null);
+    deleteFeedback.setLoading();
 
     startDeleteTransition(async () => {
       const result = await deleteApplicationAction(application.id);
       if (!result.ok) {
         setDeleteError(result.error);
+        deleteFeedback.setError();
         return;
       }
-      onDeleted(application.id);
-      onClose();
+      deleteFeedback.setSuccess(500);
+      window.setTimeout(() => {
+        onDeleted(application.id);
+        onClose();
+      }, 450);
     });
   };
 
@@ -586,14 +603,18 @@ function ApplicationDetailDrawerContent({
             </div>
 
             <div className="flex justify-end">
-              <button
+              <ActionButton
                 type="submit"
-                disabled={isSaving}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-5 py-2 text-xs font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+                status={saveFeedback.status}
+                loading={isSaving}
+                idleIcon={<Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />}
+                loadingLabel="Saving..."
+                successLabel="Saved"
+                errorLabel="Failed"
+                className="rounded-full bg-[var(--accent-primary)] px-5 py-2 text-xs font-semibold text-[var(--ink-inverse)] hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
               >
-                <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-                <span>{isSaving ? "Saving..." : "Save changes"}</span>
-              </button>
+                Save changes
+              </ActionButton>
             </div>
           </form>
 
@@ -632,6 +653,7 @@ function ApplicationDetailDrawerContent({
                     <button
                       key={type}
                       type="button"
+                      data-cuelume-select=""
                       onClick={() => setActivityType(type)}
                       className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                         active
@@ -656,14 +678,18 @@ function ApplicationDetailDrawerContent({
                   placeholder="Log an interview round, follow-up email, or recruiter update..."
                   className="min-w-0 flex-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-3 py-2 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] focus:border-[var(--accent-primary)] focus:outline-none"
                 />
-                <button
+                <ActionButton
                   type="submit"
-                  disabled={isLogging}
-                  className="inline-flex shrink-0 items-center justify-center gap-1 rounded-xl bg-[var(--ink-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90 disabled:opacity-50"
+                  status={logFeedback.status}
+                  loading={isLogging}
+                  idleIcon={<Plus className="h-3.5 w-3.5 shrink-0" strokeWidth={2.4} />}
+                  loadingLabel="Adding..."
+                  successLabel="Logged"
+                  errorLabel="Failed"
+                  className="shrink-0 rounded-xl bg-[var(--ink-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--ink-inverse)] hover:opacity-90 disabled:opacity-50"
                 >
-                  <Plus className="h-3.5 w-3.5" strokeWidth={2.4} />
-                  <span>{isLogging ? "Adding..." : "Log note"}</span>
-                </button>
+                  Log note
+                </ActionButton>
               </div>
 
               {activityError ? (
@@ -730,20 +756,26 @@ function ApplicationDetailDrawerContent({
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
+                    data-cuelume-close=""
                     onClick={() => setConfirmingDelete(false)}
                     disabled={isDeleting}
                     className="rounded-full border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-secondary)]"
                   >
                     Cancel
                   </button>
-                  <button
+                  <ActionButton
                     type="button"
                     onClick={handleDelete}
-                    disabled={isDeleting}
+                    status={deleteFeedback.status}
+                    loading={isDeleting}
+                    idleIcon={<Trash className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />}
+                    loadingLabel="Deleting..."
+                    successLabel="Deleted"
+                    errorLabel="Failed"
                     className="rounded-full bg-[var(--status-danger)] px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
                   >
-                    {isDeleting ? "Deleting..." : "Confirm delete"}
-                  </button>
+                    Confirm delete
+                  </ActionButton>
                 </div>
               </div>
             ) : (

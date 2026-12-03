@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { ArrowRight, Eye, EyeClosed, Lock, Mail, WarningCircle } from "iconoir-react";
+import { ActionButton, useActionFeedback } from "@/components/ui/action-button";
 import { signInAction } from "@/lib/auth/actions";
 
 interface LoginFormProps {
@@ -16,11 +17,13 @@ export function LoginForm({ nextPath, initialError }: LoginFormProps) {
   const [error, setError] = useState<string | null>(initialError ?? null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isPending, startTransition] = useTransition();
+  const submitFeedback = useActionFeedback();
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setFieldErrors({});
+    submitFeedback.setLoading();
 
     startTransition(async () => {
       const result = await signInAction({
@@ -32,6 +35,7 @@ export function LoginForm({ nextPath, initialError }: LoginFormProps) {
       if (result && !result.ok) {
         setError(result.error ?? "Unable to sign in. Please try again.");
         setFieldErrors(result.fieldErrors ?? {});
+        submitFeedback.setError();
       }
     });
   }
@@ -114,6 +118,7 @@ export function LoginForm({ nextPath, initialError }: LoginFormProps) {
           />
           <button
             type="button"
+            data-cuelume-toggle=""
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Hide password" : "Show password"}
             className="absolute right-2.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-stone)] hover:text-[var(--ink-primary)]"
@@ -132,14 +137,19 @@ export function LoginForm({ nextPath, initialError }: LoginFormProps) {
         ) : null}
       </div>
 
-      <button
+      <ActionButton
         type="submit"
-        disabled={isPending}
-        className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+        status={submitFeedback.status}
+        loading={isPending}
+        idleIcon={<ArrowRight className="h-4 w-4 shrink-0" strokeWidth={2} />}
+        loadingLabel="Signing in…"
+        successLabel="Signed in"
+        errorLabel="Try again"
+        emphasis="strong"
+        className="mt-2 h-11 w-full rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
       >
-        <span>{isPending ? "Signing in…" : "Sign in"}</span>
-        {!isPending ? <ArrowRight className="h-4 w-4" strokeWidth={2} /> : null}
-      </button>
+        Sign in
+      </ActionButton>
     </form>
   );
 }

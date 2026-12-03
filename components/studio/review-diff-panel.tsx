@@ -13,6 +13,7 @@ import {
   WarningTriangle,
   Xmark,
 } from "iconoir-react";
+import { ActionButton } from "@/components/ui/action-button";
 import type {
   AiAnalysisResponse,
   ApplySuggestionsMode,
@@ -281,6 +282,7 @@ export function ReviewDiffPanel({
 
                     <button
                       type="button"
+                      data-cuelume-select=""
                       onClick={() => {
                         if (isApproved) onToggleApprove(suggestion.id);
                       }}
@@ -452,35 +454,40 @@ export function ReviewDiffPanel({
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <button
+            <ActionButton
               type="button"
               onClick={() => onApply("save_as_copy")}
+              loading={isApplying && applyingMode === "save_as_copy"}
+              status={
+                appliedResult?.mode === "save_as_copy" ? "success" : "idle"
+              }
               disabled={isApplying || approvedCount === 0}
-              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 py-2.5 text-xs font-semibold text-[var(--ink-primary)] transition hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+              idleIcon={<Copy className="h-4 w-4 shrink-0" strokeWidth={1.9} />}
+              loadingLabel="Saving copy…"
+              successLabel="Copy saved!"
+              className="rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 py-2.5 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] disabled:opacity-50"
             >
-              <Copy className="h-4 w-4" strokeWidth={1.9} />
-              <span>
-                {isApplying && applyingMode === "save_as_copy"
-                  ? "Saving copy…"
-                  : "Save as Tailored Copy"}
-              </span>
-            </button>
+              Save as Tailored Copy
+            </ActionButton>
 
-            <button
+            <ActionButton
               type="button"
               onClick={() => onApply("update_existing")}
+              loading={isApplying && applyingMode === "update_existing"}
+              status={
+                appliedResult?.mode === "update_existing" ? "success" : "idle"
+              }
               disabled={isApplying || approvedCount === 0}
-              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-semibold text-[var(--ink-inverse)] transition hover:bg-[var(--accent-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+              idleIcon={<CheckCircle className="h-4 w-4 shrink-0" strokeWidth={1.9} />}
+              loadingLabel="Applying changes…"
+              successLabel="Applied!"
+              emphasis="strong"
+              className="rounded-full bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-semibold text-[var(--ink-inverse)] hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
             >
-              <CheckCircle className="h-4 w-4" strokeWidth={1.9} />
-              <span>
-                {isApplying && applyingMode === "update_existing"
-                  ? "Applying changes…"
-                  : `Apply ${approvedCount} Approved ${
-                      approvedCount === 1 ? "Change" : "Changes"
-                    } to Resume`}
-              </span>
-            </button>
+              {`Apply ${approvedCount} Approved ${
+                approvedCount === 1 ? "Change" : "Changes"
+              } to Resume`}
+            </ActionButton>
           </div>
         </div>
       ) : null}

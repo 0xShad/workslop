@@ -30,6 +30,8 @@ import { ReviewDiffPanel } from "@/components/studio/review-diff-panel";
 import { RecentSessionsList } from "@/components/studio/recent-sessions-list";
 import { ResumeHubTabs } from "@/components/studio/resume-hub-tabs";
 import { UploadCvModal } from "@/components/resumes/upload-cv-modal";
+import { ActionButton, useActionFeedback } from "@/components/ui/action-button";
+import { playCue } from "@/lib/sound/cuelume";
 
 interface StudioWorkspaceProps {
   initialResumes: ResumeRecord[];
@@ -133,6 +135,7 @@ export function StudioWorkspace({
 
   const [isAnalyzing, startAnalyzeTransition] = useTransition();
   const [isApplying, startApplyTransition] = useTransition();
+  const analyzeFeedback = useActionFeedback();
 
   const resumeTitleById = useMemo(() => {
     const map = new Map<string, string>();
@@ -177,6 +180,7 @@ export function StudioWorkspace({
     setAnalyzeError(null);
     setApplyError(null);
     setAppliedResult(null);
+    analyzeFeedback.setLoading();
 
     const payload = {
       resumeId: selectedResume.id,
@@ -190,9 +194,12 @@ export function StudioWorkspace({
 
       if (!result.ok) {
         setAnalyzeError(result.error);
+        analyzeFeedback.setError();
         return;
       }
 
+      analyzeFeedback.setSuccess();
+      playCue("ready");
       setActiveAnalysis(result.analysis);
       setActiveResumeIdForReview(selectedResume.id);
       setActiveJobTitleForReview(activeJobTitle || "Target Role");
@@ -264,6 +271,7 @@ export function StudioWorkspace({
 
       if (!result.ok) {
         setApplyError(result.error);
+        playCue("error");
         return;
       }
 
@@ -656,17 +664,22 @@ export function StudioWorkspace({
                 from your verified profile data.
               </p>
 
-              <button
+              <ActionButton
                 type="button"
                 onClick={handleAnalyze}
+                status={analyzeFeedback.status}
+                loading={isAnalyzing}
                 disabled={!canAnalyze}
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[12px] bg-[var(--ink-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                playLoadingSound
+                idleIcon={<Spark className="h-4 w-4 shrink-0" strokeWidth={2} />}
+                loadingLabel="Analyzing with Gemini…"
+                successLabel="Analysis ready"
+                errorLabel="Failed"
+                emphasis="strong"
+                className="h-11 shrink-0 rounded-[12px] bg-[var(--ink-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] hover:opacity-90 disabled:opacity-50"
               >
-                <Spark className="h-4 w-4" strokeWidth={2} />
-                <span>
-                  {isAnalyzing ? "Analyzing with Gemini…" : "Analyze with Gemini"}
-                </span>
-              </button>
+                Analyze with Gemini
+              </ActionButton>
             </div>
           </div>
         )}

@@ -30,6 +30,8 @@ import {
 } from "@/lib/resumes/schema";
 import { ResumeHubTabs } from "@/components/studio/resume-hub-tabs";
 import { UploadCvModal } from "@/components/resumes/upload-cv-modal";
+import { ActionButton, useActionFeedback } from "@/components/ui/action-button";
+import { playCue } from "@/lib/sound/cuelume";
 
 interface ResumesLibraryProps {
   initialResumes: ResumeRecord[];
@@ -72,8 +74,10 @@ export function ResumesLibrary({
   const [uploadCvOpen, setUploadCvOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<ResumeRecord | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [pendingAction, setPendingAction] = useState<"duplicate" | "primary" | null>(null);
   const [isCreating, startCreateTransition] = useTransition();
   const [isMutating, startMutateTransition] = useTransition();
+  const deleteFeedback = useActionFeedback();
 
   const suggestedTitle = defaultTargetRole
     ? `${defaultTargetRole} Resume`
@@ -142,15 +146,19 @@ export function ResumesLibrary({
 
   const handleDuplicate = (resume: ResumeRecord) => {
     setPendingId(resume.id);
+    setPendingAction("duplicate");
     startMutateTransition(async () => {
       const result = await duplicateResumeAction(resume.id);
       setPendingId(null);
+      setPendingAction(null);
 
       if (!result.ok) {
+        playCue("error");
         setToast({ kind: "error", message: result.error });
         return;
       }
 
+      playCue("success");
       setResumes((prev) => [result.resume, ...prev]);
       setToast({
         kind: "success",
@@ -161,15 +169,19 @@ export function ResumesLibrary({
 
   const handleSetPrimary = (resume: ResumeRecord) => {
     setPendingId(resume.id);
+    setPendingAction("primary");
     startMutateTransition(async () => {
       const result = await setPrimaryResumeAction(resume.id);
       setPendingId(null);
+      setPendingAction(null);
 
       if (!result.ok) {
+        playCue("error");
         setToast({ kind: "error", message: result.error });
         return;
       }
 
+      playCue("success");
       setResumes((prev) =>
         prev
           .map((item) => ({
@@ -189,22 +201,27 @@ export function ResumesLibrary({
     if (!deleteTarget) return;
     const target = deleteTarget;
     setPendingId(target.id);
+    deleteFeedback.setLoading();
 
     startMutateTransition(async () => {
       const result = await deleteResumeAction(target.id);
       setPendingId(null);
-      setDeleteTarget(null);
 
       if (!result.ok) {
+        deleteFeedback.setError();
         setToast({ kind: "error", message: result.error });
         return;
       }
 
-      setResumes((prev) => prev.filter((item) => item.id !== target.id));
-      setToast({
-        kind: "success",
-        message: `Deleted "${target.title}".`,
-      });
+      deleteFeedback.setSuccess(500);
+      window.setTimeout(() => {
+        setDeleteTarget(null);
+        setResumes((prev) => prev.filter((item) => item.id !== target.id));
+        setToast({
+          kind: "success",
+          message: `Deleted "${target.title}".`,
+        });
+      }, 450);
     });
   };
 
@@ -228,6 +245,7 @@ export function ResumesLibrary({
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
+            data-cuelume-open=""
             onClick={() => setUploadCvOpen(true)}
             className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[12px] bg-[var(--surface-cream)] px-4 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
           >
@@ -236,6 +254,7 @@ export function ResumesLibrary({
           </button>
           <button
             type="button"
+            data-cuelume-open=""
             onClick={openCreateModal}
             className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[12px] bg-[var(--ink-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90"
           >
@@ -361,28 +380,30 @@ export function ResumesLibrary({
                     <span>Open Editor</span>
                   </Link>
 
-                  <button
+                  <ActionButton
                     type="button"
-                    onClick={() => handleDuplicate(resume)}
+                    iconOnly
+                    loading={busy && pendingAction === "duplicate"}
                     disabled={busy}
+                    onClick={() => handleDuplicate(resume)}
+                    idleIcon={<Copy className="h-3.5 w-3.5" strokeWidth={2} />}
                     title="Duplicate resume"
                     aria-label={`Duplicate ${resume.title}`}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface-cream)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] disabled:opacity-50"
-                  >
-                    <Copy className="h-3.5 w-3.5" strokeWidth={2} />
-                  </button>
+                    className="h-8 w-8 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-cream)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] disabled:opacity-50"
+                  />
 
                   {!resume.is_primary ? (
-                    <button
+                    <ActionButton
                       type="button"
-                      onClick={() => handleSetPrimary(resume)}
+                      iconOnly
+                      loading={busy && pendingAction === "primary"}
                       disabled={busy}
+                      onClick={() => handleSetPrimary(resume)}
+                      idleIcon={<Star className="h-3.5 w-3.5" strokeWidth={2} />}
                       title="Set as primary resume"
                       aria-label={`Set ${resume.title} as primary`}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface-cream)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent-primary)] disabled:opacity-50"
-                    >
-                      <Star className="h-3.5 w-3.5" strokeWidth={2} />
-                    </button>
+                      className="h-8 w-8 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-cream)] text-[var(--ink-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--accent-primary)] disabled:opacity-50"
+                    />
                   ) : null}
                 </div>
               </article>
@@ -602,19 +623,25 @@ export function ResumesLibrary({
               <div className="mt-5 flex items-center justify-end gap-2">
                 <button
                   type="button"
+                  data-cuelume-close=""
                   onClick={() => setDeleteTarget(null)}
                   className="rounded-full border border-[var(--border-hairline)] px-4 py-2 text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-cream)]"
                 >
                   Cancel
                 </button>
-                <button
+                <ActionButton
                   type="button"
                   onClick={handleConfirmDelete}
-                  disabled={isMutating}
-                  className="rounded-full bg-[var(--status-danger)] px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+                  status={deleteFeedback.status}
+                  loading={isMutating}
+                  idleIcon={<Trash className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />}
+                  loadingLabel="Deleting…"
+                  successLabel="Deleted"
+                  errorLabel="Failed"
+                  className="rounded-full bg-[var(--status-danger)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
                 >
-                  {isMutating ? "Deleting…" : "Delete"}
-                </button>
+                  Delete
+                </ActionButton>
               </div>
             </motion.div>
           </div>

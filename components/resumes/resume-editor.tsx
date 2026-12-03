@@ -33,6 +33,7 @@ import {
   type ResumeTemplateKey,
 } from "@/lib/resumes/schema";
 import { ResumePreviewSheet } from "@/components/resumes/resume-preview-sheet";
+import { ActionButton, useActionFeedback } from "@/components/ui/action-button";
 
 interface ResumeEditorProps {
   initialResume: ResumeRecord;
@@ -60,6 +61,8 @@ const LABEL_CLASS =
 export function ResumeEditor({ initialResume }: ResumeEditorProps) {
   const prefersReducedMotion = useReducedMotion();
   const [isSaving, startSaveTransition] = useTransition();
+  const saveFeedback = useActionFeedback();
+  const exportFeedback = useActionFeedback({ successDurationMs: 1400 });
 
   const [title, setTitle] = useState(initialResume.title);
   const [targetRole, setTargetRole] = useState(initialResume.target_role);
@@ -111,6 +114,7 @@ export function ResumeEditor({ initialResume }: ResumeEditorProps) {
   }, [toast]);
 
   const handleSave = useCallback(() => {
+    saveFeedback.setLoading();
     startSaveTransition(async () => {
       const result = await updateResumeAction(initialResume.id, {
         title,
@@ -120,6 +124,7 @@ export function ResumeEditor({ initialResume }: ResumeEditorProps) {
       });
 
       if (!result.ok) {
+        saveFeedback.setError();
         showToast("error", result.error);
         return;
       }
@@ -136,9 +141,10 @@ export function ResumeEditor({ initialResume }: ResumeEditorProps) {
           content: result.resume.content,
         })
       );
+      saveFeedback.setSuccess();
       showToast("success", "Resume saved.");
     });
-  }, [initialResume.id, title, targetRole, templateKey, content, showToast]);
+  }, [initialResume.id, title, targetRole, templateKey, content, showToast, saveFeedback]);
 
   // Ctrl/Cmd + S shortcut to save cleanly
   useEffect(() => {
@@ -156,6 +162,7 @@ export function ResumeEditor({ initialResume }: ResumeEditorProps) {
 
   const handleExportPdf = () => {
     if (typeof window !== "undefined") {
+      exportFeedback.setSuccess();
       window.print();
     }
   };
@@ -411,6 +418,7 @@ export function ResumeEditor({ initialResume }: ResumeEditorProps) {
                     key={tpl.id}
                     type="button"
                     role="radio"
+                    data-cuelume-select=""
                     aria-checked={active}
                     onClick={() => setTemplateKey(tpl.id)}
                     className={`relative rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
@@ -436,25 +444,32 @@ export function ResumeEditor({ initialResume }: ResumeEditorProps) {
               })}
             </div>
 
-            <button
+            <ActionButton
               type="button"
               onClick={handleSave}
-              disabled={isSaving}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-4 py-2 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-cream)] disabled:opacity-60"
+              status={saveFeedback.status}
+              loading={isSaving}
+              idleIcon={<FloppyDisk className="h-4 w-4 shrink-0" strokeWidth={2} />}
+              loadingLabel="Saving…"
+              successLabel="Saved"
+              errorLabel="Failed"
+              emphasis="strong"
+              className="rounded-full border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-4 py-2 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-cream)] disabled:opacity-60"
             >
-              <FloppyDisk className="h-4 w-4" strokeWidth={2} />
-              <span>{isSaving ? "Saving…" : "Save"}</span>
-            </button>
+              Save
+            </ActionButton>
 
-            <button
+            <ActionButton
               type="button"
               onClick={handleExportPdf}
+              status={exportFeedback.status}
+              idleIcon={<Download className="h-4 w-4 shrink-0" strokeWidth={2} />}
+              successLabel="Ready"
               title="Opens your browser print dialog — choose 'Save as PDF' for a crisp, selectable ATS PDF."
-              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)]"
+              className="rounded-full bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--ink-inverse)] hover:bg-[var(--accent-primary-hover)]"
             >
-              <Download className="h-4 w-4" strokeWidth={2} />
-              <span>Export PDF</span>
-            </button>
+              Export PDF
+            </ActionButton>
           </div>
         </div>
       </div>
