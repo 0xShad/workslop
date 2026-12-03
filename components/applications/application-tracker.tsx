@@ -291,7 +291,7 @@ export function ApplicationTracker({
           <button
             type="button"
             onClick={() => setAddModalOpen(true)}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)]"
           >
             <Plus className="h-4 w-4" strokeWidth={2.4} />
             <span>Add Application</span>
@@ -490,7 +490,7 @@ export function ApplicationTracker({
           <button
             type="button"
             onClick={() => setAddModalOpen(true)}
-            className="mt-5 inline-flex items-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)]"
           >
             <Plus className="h-4 w-4" strokeWidth={2.4} />
             <span>Add your first application</span>

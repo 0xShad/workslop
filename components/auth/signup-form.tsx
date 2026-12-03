@@ -253,7 +253,7 @@ export function SignupForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+        className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
       >
         <span>{isPending ? "Creating account…" : "Create account"}</span>
         {!isPending ? <ArrowRight className="h-4 w-4" strokeWidth={2} /> : null}

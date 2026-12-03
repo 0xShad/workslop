@@ -139,7 +139,7 @@ export function JobDetailPanel({
             type="button"
             disabled={savingTracker}
             onClick={() => onSaveToTracker(job.id)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
           >
             <KanbanBoard className="h-4 w-4" strokeWidth={2.1} />
             <span>{savingTracker ? "Saving..." : "Save to Tracker"}</span>

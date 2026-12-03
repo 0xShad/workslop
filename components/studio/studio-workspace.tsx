@@ -379,7 +379,7 @@ export function StudioWorkspace({
             </p>
             <Link
               href="/app/resumes"
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-primary-hover)]"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--ink-inverse)] transition hover:bg-[var(--accent-primary-hover)]"
             >
               <span>Go to Resume Builder</span>
               <ArrowRight className="h-4 w-4" strokeWidth={2} />
@@ -656,7 +656,7 @@ export function StudioWorkspace({
                 type="button"
                 onClick={handleAnalyze}
                 disabled={!canAnalyze}
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--ink-inverse)] transition hover:bg-[var(--accent-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Spark className="h-4 w-4" strokeWidth={2} />
                 <span>

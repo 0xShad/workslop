@@ -450,7 +450,7 @@ export function ResumeEditor({ initialResume }: ResumeEditorProps) {
               type="button"
               onClick={handleExportPdf}
               title="Opens your browser print dialog — choose 'Save as PDF' for a crisp, selectable ATS PDF."
-              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)]"
             >
               <Download className="h-4 w-4" strokeWidth={2} />
               <span>Export PDF</span>
@@ -1122,7 +1122,7 @@ export function ResumeEditor({ initialResume }: ResumeEditorProps) {
                 type="button"
                 onClick={() => commitSkills(skillDraft)}
                 disabled={!skillDraft.trim() || content.skills.length >= 40}
-                className="shrink-0 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                className="shrink-0 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
               >
                 Add
               </button>
