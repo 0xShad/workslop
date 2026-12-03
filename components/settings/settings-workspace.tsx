@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
   CheckCircle,
+  Compass,
   LogOut,
   Settings,
   Spark,
@@ -57,9 +58,42 @@ export function SettingsWorkspace({
   const initialTab: SettingsTabId =
     searchParams.get("tab") === "preferences" ? "preferences" : "profile";
   const [activeTab, setActiveTab] = useState<SettingsTabId>(initialTab);
+  const [tourToast, setTourToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!tourToast) return;
+    const timer = window.setTimeout(() => setTourToast(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [tourToast]);
+
+  function handleShowTourAgain() {
+    try {
+      window.localStorage.setItem("workslop_show_tour", "1");
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
+    setTourToast("Guided tour queued — coming soon!");
+  }
 
   return (
     <div className="space-y-6 pb-12">
+      {/* Floating feedback toast */}
+      <AnimatePresence>
+        {tourToast ? (
+          <motion.div
+            role="status"
+            aria-live="polite"
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            transition={TAB_SPRING}
+            className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-[var(--ink-primary)] px-4 py-2.5 text-xs font-semibold text-[var(--ink-inverse)] shadow-lg"
+          >
+            <CheckCircle className="h-4 w-4 text-[#4cd07d]" strokeWidth={2.2} />
+            <span>{tourToast}</span>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
       {/* Page Header matching Figma Home & Profile editorial typography */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
@@ -179,31 +213,52 @@ export function SettingsWorkspace({
             transition={TAB_SPRING}
             className="grid grid-cols-1 gap-4 lg:grid-cols-2"
           >
-            {/* Appearance card */}
+            {/* Appearance & Workspace Preferences card */}
             <div className="flex flex-col justify-between gap-5 rounded-[22px] bg-[var(--surface-cream)] p-6">
               <div className="space-y-1.5">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                  APPEARANCE
+                  PREFERENCES
                 </p>
                 <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
-                  Theme &amp; display
+                  Display &amp; walkthrough
                 </h2>
                 <p className="text-sm text-[var(--ink-muted)]">
-                  Switch between crisp light mode and obsidian dark mode across
-                  workslop.
+                  Switch themes or queue the guided workspace tour whenever you
+                  want a refresher.
                 </p>
               </div>
 
-              <div className="flex items-center justify-between rounded-[18px] bg-[var(--surface-elevated)] px-4 py-3.5">
-                <div>
-                  <p className="text-sm font-semibold text-[var(--ink-primary)]">
-                    Color theme
-                  </p>
-                  <p className="text-xs text-[var(--ink-muted)]">
-                    Saved locally on this device
-                  </p>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between rounded-[18px] bg-[var(--surface-elevated)] px-4 py-3.5">
+                  <div>
+                    <p className="text-sm font-semibold text-[var(--ink-primary)]">
+                      Color theme
+                    </p>
+                    <p className="text-xs text-[var(--ink-muted)]">
+                      Saved locally on this device
+                    </p>
+                  </div>
+                  <ThemeToggle />
                 </div>
-                <ThemeToggle />
+
+                <div className="flex items-center justify-between gap-3 rounded-[18px] bg-[var(--surface-elevated)] px-4 py-3.5">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[var(--ink-primary)]">
+                      Workspace tour
+                    </p>
+                    <p className="text-xs text-[var(--ink-muted)]">
+                      Replay the guided intro across workslop
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleShowTourAgain}
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[12px] bg-[var(--surface-cream)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
+                  >
+                    <Compass className="h-3.5 w-3.5" strokeWidth={2} />
+                    <span>Show tour again</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -256,8 +311,7 @@ export function SettingsWorkspace({
                   <span>Truthful AI Guarantee</span>
                 </div>
                 <p className="text-base font-semibold">
-                  Your profile is the single source of truth for Job Matching
-                  and AI Resume Studio.
+                  Your profile powers Job Matching and AI Resume Studio.
                 </p>
                 <p className="text-xs text-[#e3f4e7]">
                   workslop never fabricates skills or experience, and always

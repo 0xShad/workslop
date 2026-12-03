@@ -93,13 +93,13 @@ export function TagInput({
               ? `Maximum of ${maxItems} reached`
               : placeholder
           }
-          className="h-11 flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-cream)] px-3.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-primary)] focus:bg-[var(--surface-elevated)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] disabled:opacity-60"
+          className="h-11 flex-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-3.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] disabled:opacity-60"
         />
         <button
           type="button"
           onClick={() => addTag(draft)}
           disabled={!draft.trim() || values.length >= maxItems}
-          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-cream)] disabled:opacity-45"
+          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)] disabled:opacity-45"
         >
           <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
           <span>Add</span>
@@ -127,14 +127,14 @@ export function TagInput({
                     ? { duration: 0.14 }
                     : { type: "spring", bounce: 0, duration: 0.24 }
                 }
-                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] py-1 pl-3 pr-2 text-xs font-semibold text-[var(--accent-ink)]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-elevated)] py-1 pl-3 pr-2 text-xs font-semibold text-[var(--ink-primary)]"
               >
                 <span>{item}</span>
                 <button
                   type="button"
                   onClick={() => removeTag(item)}
                   aria-label={`Remove ${item}`}
-                  className="inline-flex h-4 w-4 items-center justify-center rounded-full transition-colors hover:bg-[var(--accent-primary)] hover:text-white"
+                  className="inline-flex h-4 w-4 items-center justify-center rounded-full transition-colors hover:bg-[var(--accent-primary)] hover:text-[var(--ink-inverse)]"
                 >
                   <Xmark className="h-3 w-3" strokeWidth={2.2} />
                 </button>
@@ -154,7 +154,7 @@ export function TagInput({
               key={item}
               type="button"
               onClick={() => addTag(item)}
-              className="rounded-full border border-[var(--border-hairline)] bg-[var(--surface-cream)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-ink)]"
+              className="rounded-full border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-border)] hover:bg-[var(--surface-stone)] hover:text-[var(--ink-primary)]"
             >
               + {item}
             </button>
