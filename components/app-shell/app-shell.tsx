@@ -3,7 +3,7 @@
 import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   AnimatePresence,
   MotionConfig,
@@ -12,9 +12,7 @@ import {
 } from "motion/react";
 import {
   Bell,
-  Bookmark,
   ChatBubble,
-  Community,
   HomeSimple,
   LogOut,
   Megaphone,
@@ -37,7 +35,7 @@ interface NavItem {
   href: string;
   label: string;
   icon: ComponentType<{ className?: string; strokeWidth?: number }>;
-  match: (pathname: string, savedParam: boolean) => boolean;
+  match: (pathname: string) => boolean;
   showAppCount?: boolean;
 }
 
@@ -52,7 +50,7 @@ const NAV_ITEMS: NavItem[] = [
     href: "/app/jobs",
     label: "Find jobs",
     icon: Search,
-    match: (pathname, saved) => pathname.startsWith("/app/jobs") && !saved,
+    match: (pathname) => pathname.startsWith("/app/jobs"),
   },
   {
     href: "/app/applications",
@@ -67,18 +65,6 @@ const NAV_ITEMS: NavItem[] = [
     icon: Page,
     match: (pathname) =>
       pathname.startsWith("/app/studio") || pathname.startsWith("/app/resumes"),
-  },
-  {
-    href: "/app/jobs?saved=1",
-    label: "Saved jobs",
-    icon: Bookmark,
-    match: (pathname, saved) => pathname.startsWith("/app/jobs") && saved,
-  },
-  {
-    href: "/app/community",
-    label: "Community",
-    icon: Community,
-    match: (pathname) => pathname.startsWith("/app/community"),
   },
 ];
 
@@ -101,7 +87,6 @@ interface AppShellProps {
 
 export function AppShell({ children, userInfo }: AppShellProps) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const prefersReducedMotion = useReducedMotion();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -114,7 +99,6 @@ export function AppShell({ children, userInfo }: AppShellProps) {
   const [feedbackSent, setFeedbackSent] = useState(false);
 
   const isOnboardingRoute = pathname.startsWith("/app/onboarding");
-  const isSavedFilter = searchParams.get("saved") === "1";
 
   useEffect(() => {
     if (!drawerOpen && !accountMenuOpen && !notifOpen && !infoModal) return;
@@ -211,7 +195,7 @@ export function AppShell({ children, userInfo }: AppShellProps) {
               <nav className="flex flex-col gap-1.5">
                 {NAV_ITEMS.map((item) => {
                   const Icon = item.icon;
-                  const active = item.match(pathname, isSavedFilter);
+                  const active = item.match(pathname);
                   return (
                     <Link
                       key={item.label}
@@ -482,7 +466,7 @@ export function AppShell({ children, userInfo }: AppShellProps) {
                   <nav className="flex flex-col gap-1">
                     {NAV_ITEMS.map((item) => {
                       const Icon = item.icon;
-                      const active = item.match(pathname, isSavedFilter);
+                      const active = item.match(pathname);
                       return (
                         <Link
                           key={item.label}
