@@ -183,3 +183,99 @@ export async function getDashboardRecommendedJobs(
       match.reasons[0] ?? "Explore this opportunity based on your profile",
   }));
 }
+
+export interface DashboardJobCategoriesSummary {
+  totalActiveJobs: number;
+  savedJobsCount: number;
+  resumesCount: number;
+  tailoredSessionsCount: number;
+  categoryCounts: {
+    technology: number;
+    design: number;
+    marketing: number;
+    business: number;
+    data: number;
+    support: number;
+    remote: number;
+  };
+}
+
+export async function getDashboardHomeMetrics(
+  userId: string
+): Promise<DashboardJobCategoriesSummary> {
+  const supabase = await createClient();
+
+  const [listingsResult, savedResult, resumesResult, sessionsResult] =
+    await Promise.all([
+      supabase
+        .from("job_listings")
+        .select("title, work_mode, required_skills, description")
+        .eq("is_active", true),
+      supabase
+        .from("saved_jobs")
+        .select("job_id", { count: "exact", head: true })
+        .eq("user_id", userId),
+      supabase
+        .from("resumes")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId),
+      supabase
+        .from("ai_tailoring_sessions")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId),
+    ]);
+
+  const rows = (listingsResult.data ?? []) as Array<{
+    title: string;
+    work_mode: string;
+    required_skills: string[] | null;
+    description: string | null;
+  }>;
+
+  const categoryCounts = {
+    technology: 0,
+    design: 0,
+    marketing: 0,
+    business: 0,
+    data: 0,
+    support: 0,
+    remote: 0,
+  };
+
+  for (const row of rows) {
+    const haystack = `${row.title} ${(row.required_skills ?? []).join(" ")} ${row.description ?? ""}`.toLowerCase();
+    if (
+      /engineer|developer|frontend|backend|full[- ]?stack|react|node|mobile|qa|devops|software|python|typescript/.test(
+        haystack
+      )
+    ) {
+      categoryCounts.technology += 1;
+    }
+    if (/design|ui\/?ux|figma|product design|graphic/.test(haystack)) {
+      categoryCounts.design += 1;
+    }
+    if (/marketing|content|social media|growth|seo|brand/.test(haystack)) {
+      categoryCounts.marketing += 1;
+    }
+    if (/business|operations|finance|hr|account|sales|analyst/.test(haystack)) {
+      categoryCounts.business += 1;
+    }
+    if (/data|analytics|sql|bi|tableau|power bi|machine learning/.test(haystack)) {
+      categoryCounts.data += 1;
+    }
+    if (/support|customer|care|success|service/.test(haystack)) {
+      categoryCounts.support += 1;
+    }
+    if (row.work_mode === "remote") {
+      categoryCounts.remote += 1;
+    }
+  }
+
+  return {
+    totalActiveJobs: rows.length,
+    savedJobsCount: savedResult.count ?? 0,
+    resumesCount: resumesResult.count ?? 0,
+    tailoredSessionsCount: sessionsResult.count ?? 0,
+    categoryCounts,
+  };
+}

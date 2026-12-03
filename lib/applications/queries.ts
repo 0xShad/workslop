@@ -84,25 +84,35 @@ export async function getAuthenticatedApplicationsData(): Promise<ApplicationsPa
 export async function getDashboardApplicationsSummary(userId: string): Promise<{
   stats: ApplicationStatsSummary;
   upcomingReminders: UpcomingReminderItem[];
+  sentThisWeek: number;
+  totalApplications: number;
 }> {
   const supabase = await createClient();
 
   const { data, error } = await supabase
     .from("applications")
-    .select("id, company, role_title, status, next_reminder_at")
+    .select("id, company, role_title, status, next_reminder_at, applied_at, created_at")
     .eq("user_id", userId);
 
   if (error || !data) {
     return {
       stats: summarizeApplicationStats(),
       upcomingReminders: [],
+      sentThisWeek: 0,
+      totalApplications: 0,
     };
   }
 
   const rows = data as Array<
     Pick<
       ApplicationRecord,
-      "id" | "company" | "role_title" | "status" | "next_reminder_at"
+      | "id"
+      | "company"
+      | "role_title"
+      | "status"
+      | "next_reminder_at"
+      | "applied_at"
+      | "created_at"
     >
   >;
 
@@ -114,10 +124,20 @@ export async function getDashboardApplicationsSummary(userId: string): Promise<{
     offer: summary.offer,
   });
 
+  const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const sentThisWeek = rows.filter((row) => {
+    if (row.status === "saved") return false;
+    const stamp = row.applied_at ?? row.created_at;
+    const ms = Date.parse(stamp);
+    return !Number.isNaN(ms) && ms >= sevenDaysAgo;
+  }).length;
+
   const upcomingReminders = getUpcomingReminders(rows, { limit: 4 });
 
   return {
     stats,
     upcomingReminders,
+    sentThisWeek,
+    totalApplications: rows.length,
   };
 }
