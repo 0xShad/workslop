@@ -5,6 +5,9 @@ export interface PassTextureData {
   email: string;
   memberId: string;
   statusLabel: string;
+  university: string;
+  location: string;
+  skills: string[];
   applicationsCount: number;
   interviewsCount: number;
 }
@@ -39,6 +42,13 @@ function drawTruncatedText(
   ctx.fillText(`${clipped}…`, x, y);
 }
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "WS";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export function createFrontPassTexture(
   data: PassTextureData
 ): THREE.CanvasTexture {
@@ -48,117 +58,163 @@ export function createFrontPassTexture(
   const ctx = canvas.getContext("2d");
 
   if (ctx) {
-    // Off-white paper base (#faf9f6)
+    // Crisp off-white paper card (#faf9f6)
     ctx.fillStyle = "#faf9f6";
     ctx.fillRect(0, 0, TEX_W, TEX_H);
 
-    // Subtle dot-grid paper texture
-    ctx.fillStyle = "rgba(11, 12, 11, 0.065)";
-    for (let y = 26; y < TEX_H - 150; y += 28) {
+    // Subtle editorial dot-grid pattern
+    ctx.fillStyle = "rgba(11, 12, 11, 0.055)";
+    for (let y = 26; y < TEX_H - 160; y += 28) {
       for (let x = 26; x < TEX_W - 26; x += 28) {
         ctx.beginPath();
-        ctx.arc(x, y, 2, 0, Math.PI * 2);
+        ctx.arc(x, y, 1.8, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    // Top punch slot visual inset
+    // Top punch slot
     const slotW = 128;
     const slotH = 26;
-    const slotX = (TEX_W - slotW) / 2;
-    const slotY = 44;
     ctx.fillStyle = "#e6e4df";
     ctx.beginPath();
-    ctx.roundRect(slotX, slotY, slotW, slotH, 13);
+    ctx.roundRect((TEX_W - slotW) / 2, 42, slotW, slotH, 13);
     ctx.fill();
     ctx.strokeStyle = "rgba(0,0,0,0.12)";
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    const padX = 62;
+    const padX = 58;
 
-    // Brand header: workslop + CAREER PASS
-    ctx.fillStyle = "#0b0c0b";
-    ctx.font = `700 68px ${FONT_FAMILY}`;
+    // Top Header Row: workslop left + ACTIVE green pill right
     ctx.textBaseline = "top";
-    ctx.fillText("workslop", padX, 134);
-
-    ctx.fillStyle = "#8a8b8a";
-    ctx.font = `600 22px ${FONT_FAMILY}`;
-    ctx.fillText("C A R E E R   P A S S", padX + 2, 214);
-
-    // Candidate Name + green verified check circle
     ctx.fillStyle = "#0b0c0b";
     ctx.font = `700 44px ${FONT_FAMILY}`;
-    const nameMaxW = TEX_W - padX * 2 - 58;
-    const measuredNameW = Math.min(ctx.measureText(data.fullName).width, nameMaxW);
-    drawTruncatedText(ctx, data.fullName, padX, 392, nameMaxW);
+    ctx.fillText("workslop", padX, 112);
 
-    // Verified green circle badge
-    const badgeCx = padX + measuredNameW + 26;
-    const badgeCy = 416;
-    ctx.fillStyle = "#22c55e";
+    // Active green status pill
+    const pillW = 148;
+    const pillH = 40;
+    const pillX = TEX_W - padX - pillW;
+    const pillY = 114;
+    ctx.fillStyle = "#dff3e7";
     ctx.beginPath();
-    ctx.arc(badgeCx, badgeCy, 17, 0, Math.PI * 2);
+    ctx.roundRect(pillX, pillY, pillW, pillH, 20);
     ctx.fill();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 4;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    ctx.moveTo(badgeCx - 7, badgeCy);
-    ctx.lineTo(badgeCx - 2, badgeCy + 6);
-    ctx.lineTo(badgeCx + 8, badgeCy - 6);
-    ctx.stroke();
 
-    // Email
+    ctx.fillStyle = "#22a055";
+    ctx.beginPath();
+    ctx.arc(pillX + 24, pillY + 20, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#17643a";
+    ctx.font = `700 18px ${FONT_FAMILY}`;
+    ctx.fillText("ACTIVE", pillX + 42, pillY + 11);
+
+    // Oversized Editorial Identity Block: Initials Crest + 2-Line Bold Name
+    const crestSize = 96;
+    const crestY = 216;
+    ctx.fillStyle = "#3b34a4";
+    ctx.beginPath();
+    ctx.roundRect(padX, crestY, crestSize, crestSize, 26);
+    ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `700 38px ${FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(
+      getInitials(data.fullName),
+      padX + crestSize / 2,
+      crestY + crestSize / 2 + 2
+    );
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+
+    // Role / Pass eyebrow next to crest
+    ctx.fillStyle = "#8a8b8a";
+    ctx.font = `600 18px ${FONT_FAMILY}`;
+    ctx.fillText("CAREER PASS  ·  2026", padX + crestSize + 24, crestY + 12);
+
+    // Status pill next to crest
+    ctx.fillStyle = "#0b0c0b";
+    ctx.font = `600 28px ${FONT_FAMILY}`;
+    drawTruncatedText(
+      ctx,
+      data.statusLabel,
+      padX + crestSize + 24,
+      crestY + 42,
+      TEX_W - (padX + crestSize + 24) - padX
+    );
+
+    // Oversized 2-line editorial name
+    const nameParts = data.fullName.trim().split(/\s+/).filter(Boolean);
+    const firstLine = nameParts[0] ?? "Student";
+    const secondLine = nameParts.slice(1).join(" ");
+
+    ctx.fillStyle = "#0b0c0b";
+    ctx.font = `700 72px ${FONT_FAMILY}`;
+    drawTruncatedText(ctx, firstLine, padX, 360, TEX_W - padX * 2);
+
+    if (secondLine) {
+      ctx.fillStyle = "#0b0c0b";
+      ctx.font = `700 58px ${FONT_FAMILY}`;
+      drawTruncatedText(ctx, secondLine, padX, 444, TEX_W - padX * 2);
+    }
+
+    // University / Email subtitle
+    const subLine = data.university.trim() || data.email;
     ctx.fillStyle = "#747574";
-    ctx.font = `400 28px ${FONT_FAMILY}`;
-    drawTruncatedText(ctx, data.email, padX, 452, TEX_W - padX * 2);
+    ctx.font = `500 26px ${FONT_FAMILY}`;
+    drawTruncatedText(
+      ctx,
+      subLine,
+      padX,
+      secondLine ? 524 : 454,
+      TEX_W - padX * 2
+    );
 
-    // Hairline divider
-    ctx.strokeStyle = "rgba(11, 12, 11, 0.08)";
-    ctx.lineWidth = 2;
+    // Clean warm-cream 3-column metrics strip
+    const stripY = 636;
+    const stripH = 156;
+    ctx.fillStyle = "#f2f1ee";
     ctx.beginPath();
-    ctx.moveTo(padX, 536);
-    ctx.lineTo(TEX_W - padX, 536);
-    ctx.stroke();
+    ctx.roundRect(padX, stripY, TEX_W - padX * 2, stripH, 24);
+    ctx.fill();
 
-    // 2x2 Metadata grid
-    const col2X = TEX_W / 2 + 12;
+    const innerW = TEX_W - padX * 2;
+    const colW = innerW / 3;
 
-    // Row 1 labels
-    ctx.fillStyle = "#8a8b8a";
-    ctx.font = `600 20px ${FONT_FAMILY}`;
-    ctx.fillText("MEMBER ID", padX, 578);
-    ctx.fillText("STATUS", col2X, 578);
+    const metrics = [
+      { label: "MEMBER ID", value: data.memberId.replace("WKS-", "#") },
+      { label: "APPLIED", value: String(data.applicationsCount) },
+      { label: "INTERVIEWS", value: String(data.interviewsCount) },
+    ];
 
-    // Row 1 values
-    ctx.fillStyle = "#0b0c0b";
-    ctx.font = `600 32px ${MONO_FAMILY}`;
-    ctx.fillText(data.memberId, padX, 610);
-    ctx.font = `600 32px ${FONT_FAMILY}`;
-    drawTruncatedText(ctx, data.statusLabel, col2X, 610, TEX_W - col2X - padX);
+    metrics.forEach((m, idx) => {
+      const cx = padX + idx * colW + 26;
+      if (idx > 0) {
+        ctx.strokeStyle = "#ddddd7";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padX + idx * colW, stripY + 28);
+        ctx.lineTo(padX + idx * colW, stripY + stripH - 28);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#8a8b8a";
+      ctx.font = `600 17px ${FONT_FAMILY}`;
+      ctx.fillText(m.label, cx, stripY + 34);
 
-    // Row 2 labels
-    ctx.fillStyle = "#8a8b8a";
-    ctx.font = `600 20px ${FONT_FAMILY}`;
-    ctx.fillText("APPLICATIONS", padX, 696);
-    ctx.fillText("INTERVIEWS", col2X, 696);
+      ctx.fillStyle = "#0b0c0b";
+      ctx.font = `700 38px ${MONO_FAMILY}`;
+      ctx.fillText(m.value, cx, stripY + 72);
+    });
 
-    // Row 2 values
-    ctx.fillStyle = "#0b0c0b";
-    ctx.font = `600 36px ${MONO_FAMILY}`;
-    ctx.fillText(String(data.applicationsCount), padX, 728);
-    ctx.fillText(String(data.interviewsCount), col2X, 728);
-
-    // Bottom dark barcode footer strip
+    // Bottom dark barcode footer
     const footerH = 152;
     const footerY = TEX_H - footerH;
-    ctx.fillStyle = "#18181a";
+    ctx.fillStyle = "#16171a";
     ctx.fillRect(0, footerY, TEX_W, footerH);
 
-    // Barcode bars
     let bx = padX;
     const barTop = footerY + 38;
     const barH = 74;
@@ -169,14 +225,13 @@ export function createFrontPassTexture(
       bx += barW + 5;
     }
 
-    // Right-aligned workslop stamp in footer
     ctx.textAlign = "right";
     ctx.fillStyle = "#ffffff";
-    ctx.font = `700 28px ${FONT_FAMILY}`;
+    ctx.font = `700 26px ${FONT_FAMILY}`;
     ctx.fillText("workslop", TEX_W - padX, footerY + 46);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.52)";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
     ctx.font = `500 18px ${MONO_FAMILY}`;
-    ctx.fillText(data.memberId, TEX_W - padX, footerY + 84);
+    ctx.fillText(data.memberId, TEX_W - padX, footerY + 82);
     ctx.textAlign = "left";
   }
 
@@ -187,48 +242,144 @@ export function createFrontPassTexture(
   return texture;
 }
 
-export function createBackPassTexture(memberId: string): THREE.CanvasTexture {
+export function createBackPassTexture(
+  data: PassTextureData
+): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = TEX_W;
   canvas.height = TEX_H;
   const ctx = canvas.getContext("2d");
 
   if (ctx) {
-    // Sleek dark obsidian back face
+    // Sleek dark obsidian back face (#141518)
     ctx.fillStyle = "#141518";
     ctx.fillRect(0, 0, TEX_W, TEX_H);
 
-    // Subtle dark grid
+    // Subtle dot grid
     ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
-    for (let y = 32; y < TEX_H - 32; y += 32) {
-      for (let x = 32; x < TEX_W - 32; x += 32) {
+    for (let y = 32; y < TEX_H - 32; y += 30) {
+      for (let x = 32; x < TEX_W - 32; x += 30) {
         ctx.beginPath();
         ctx.arc(x, y, 1.8, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    // Top slot
+    // Top punch slot
     ctx.fillStyle = "#0b0c0d";
     ctx.beginPath();
-    ctx.roundRect((TEX_W - 128) / 2, 44, 128, 26, 13);
+    ctx.roundRect((TEX_W - 128) / 2, 42, 128, 26, 13);
     ctx.fill();
 
-    // Centered branding
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+    const padX = 58;
+    ctx.textBaseline = "top";
+
+    // Header
+    ctx.fillStyle = "rgba(255, 255, 255, 0.48)";
+    ctx.font = `600 18px ${FONT_FAMILY}`;
+    ctx.fillText("VERIFIED CANDIDATE PROFILE", padX, 118);
+
     ctx.fillStyle = "#ffffff";
-    ctx.font = `700 64px ${FONT_FAMILY}`;
-    ctx.fillText("workslop", TEX_W / 2, TEX_H / 2 - 44);
+    ctx.font = `700 40px ${FONT_FAMILY}`;
+    drawTruncatedText(ctx, data.fullName, padX, 152, TEX_W - padX * 2);
 
     ctx.fillStyle = "rgba(255, 255, 255, 0.62)";
     ctx.font = `500 24px ${FONT_FAMILY}`;
-    ctx.fillText("Your potential, all in one place.", TEX_W / 2, TEX_H / 2 + 22);
+    const locLine = `${data.statusLabel}  ·  ${data.location.trim() || "Philippines"}`;
+    drawTruncatedText(ctx, locLine, padX, 208, TEX_W - padX * 2);
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.38)";
-    ctx.font = `500 20px ${MONO_FAMILY}`;
-    ctx.fillText(memberId, TEX_W / 2, TEX_H - 96);
-    ctx.textAlign = "left";
+    // Divider
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(padX, 272);
+    ctx.lineTo(TEX_W - padX, 272);
+    ctx.stroke();
+
+    // Top Skills section
+    ctx.fillStyle = "rgba(255, 255, 255, 0.48)";
+    ctx.font = `600 18px ${FONT_FAMILY}`;
+    ctx.fillText("CORE SKILLS", padX, 308);
+
+    const displaySkills =
+      data.skills.length > 0
+        ? data.skills.slice(0, 8)
+        : ["Add skills in Settings"];
+
+    let pillX = padX;
+    let pillY = 350;
+    ctx.font = `600 22px ${FONT_FAMILY}`;
+
+    for (const skill of displaySkills) {
+      const label = skill.length > 18 ? `${skill.slice(0, 17)}…` : skill;
+      const textW = ctx.measureText(label).width;
+      const boxW = textW + 36;
+      const boxH = 48;
+
+      if (pillX + boxW > TEX_W - padX) {
+        pillX = padX;
+        pillY += 62;
+      }
+      if (pillY > 560) break;
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+      ctx.beginPath();
+      ctx.roundRect(pillX, pillY, boxW, boxH, 24);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(label, pillX + 18, pillY + 12);
+      pillX += boxW + 14;
+    }
+
+    // Bottom QR-style verification block + slogan
+    const cardY = 668;
+    const cardH = 264;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+    ctx.beginPath();
+    ctx.roundRect(padX, cardY, TEX_W - padX * 2, cardH, 26);
+    ctx.fill();
+
+    // Deterministic 7x7 QR-style verification matrix
+    const qrSize = 156;
+    const qrX = padX + 34;
+    const qrY = cardY + (cardH - qrSize) / 2;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.roundRect(qrX - 12, qrY - 12, qrSize + 24, qrSize + 24, 16);
+    ctx.fill();
+
+    let seed = 0;
+    for (let i = 0; i < data.memberId.length; i += 1) {
+      seed = (seed * 33 + data.memberId.charCodeAt(i)) % 9973;
+    }
+    const cell = qrSize / 7;
+    ctx.fillStyle = "#141518";
+    for (let row = 0; row < 7; row += 1) {
+      for (let col = 0; col < 7; col += 1) {
+        const isCorner =
+          (row < 2 && col < 2) || (row < 2 && col > 4) || (row > 4 && col < 2);
+        const bit = ((seed + row * 13 + col * 29) % 3) !== 0;
+        if (isCorner || bit) {
+          ctx.fillRect(qrX + col * cell + 2, qrY + row * cell + 2, cell - 4, cell - 4);
+        }
+      }
+    }
+
+    // Right side of QR card
+    const infoX = qrX + qrSize + 44;
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `700 32px ${FONT_FAMILY}`;
+    ctx.fillText("workslop", infoX, cardY + 54);
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+    ctx.font = `500 22px ${FONT_FAMILY}`;
+    ctx.fillText("Your potential,", infoX, cardY + 104);
+    ctx.fillText("all in one place.", infoX, cardY + 134);
+
+    ctx.fillStyle = "#6ab760";
+    ctx.font = `600 20px ${MONO_FAMILY}`;
+    ctx.fillText(data.memberId, infoX, cardY + 186);
   }
 
   const texture = new THREE.CanvasTexture(canvas);
@@ -248,7 +399,6 @@ export function createStrapTexture(): THREE.CanvasTexture {
     ctx.fillStyle = "#191a1d";
     ctx.fillRect(0, 0, 256, 1024);
 
-    // Woven ribbed fabric texture
     ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
     for (let y = 0; y < 1024; y += 6) {
       ctx.fillRect(0, y, 256, 2);
@@ -258,7 +408,6 @@ export function createStrapTexture(): THREE.CanvasTexture {
       ctx.fillRect(x, 0, 3, 1024);
     }
 
-    // Edge stitching
     ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
     ctx.lineWidth = 3;
     ctx.setLineDash([10, 8]);
@@ -270,7 +419,6 @@ export function createStrapTexture(): THREE.CanvasTexture {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Subtle vertical "WORKSLOP" woven lettering
     ctx.save();
     ctx.translate(128, 512);
     ctx.rotate(-Math.PI / 2);
