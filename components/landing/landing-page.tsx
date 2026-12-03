@@ -4,8 +4,6 @@ import { useState } from "react";
 import { MotionConfig } from "motion/react";
 import { Navbar } from "./navbar";
 import { Hero } from "./hero";
-import { ProductPreview } from "./product-preview";
-import { ReviewArc } from "./review-arc";
 import { FeaturesGrid } from "./features-grid";
 import { HowItWorks } from "./how-it-works";
 import { FooterCta } from "./footer-cta";
@@ -16,16 +14,12 @@ export function LandingPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-full flex-1 flex-col overflow-x-clip bg-[var(--surface-cream)] text-[var(--ink-primary)]">
+      <div className="flex min-h-full flex-1 flex-col overflow-x-clip bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
         <Navbar onOpenEarlyAccess={() => setEarlyAccessOpen(true)} />
         <main className="flex-1">
           <Hero onOpenEarlyAccess={() => setEarlyAccessOpen(true)} />
-          <div className="py-4 sm:py-6">
-            <ProductPreview />
-            <ReviewArc />
-            <FeaturesGrid />
-            <HowItWorks />
-          </div>
+          <FeaturesGrid />
+          <HowItWorks />
         </main>
         <FooterCta onOpenEarlyAccess={() => setEarlyAccessOpen(true)} />
         <EarlyAccessModal
