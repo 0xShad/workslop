@@ -53,7 +53,7 @@ export async function signUpAction(input: {
       data: {
         full_name: parsed.data.fullName,
       },
-      emailRedirectTo: `${origin}/auth/callback?next=/app/onboarding`,
+      emailRedirectTo: `${origin}/auth/callback?next=/app?tour=1`,
     },
   });
 
@@ -87,7 +87,7 @@ export async function signUpAction(input: {
   }
 
   revalidatePath("/", "layout");
-  redirect("/app/onboarding");
+  redirect("/app?tour=1");
 }
 
 export async function signInAction(input: {
@@ -134,7 +134,7 @@ export async function signInAction(input: {
       .maybeSingle();
 
     if (profile && !profile.onboarding_completed) {
-      destination = "/app/onboarding";
+      destination = "/app?tour=1";
     }
   }
 
