@@ -163,7 +163,7 @@ export function ProfileShowcase({
   return (
     <div className="space-y-8 pb-12">
       {/* Top Hero Split: 3D Swinging Lanyard Pass (Left) + Identity & 4-Week Heatmap (Right) */}
-      <section className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[296px_minmax(0,1fr)]">
+      <section className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[336px_minmax(0,1fr)]">
         {/* Left: Single Live Interactive 3D Career Pass — slowly glides & zooms in place on Public view */}
         <div
           ref={lanyardAnchorRef}

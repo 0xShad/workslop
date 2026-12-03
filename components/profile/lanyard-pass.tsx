@@ -13,18 +13,18 @@ import {
 
 export type LanyardPassProps = PassTextureData;
 
-// Physics constants mirroring Kern_LanyardPass
+// Physics constants mirroring Kern_LanyardPass (shorter lace, larger ID card)
 const JOINTS = 4;
-const SEG_LEN = 0.62;
-const CARD_W = 1.66;
-const CARD_H = 2.22;
-const CARD_D = 0.055;
+const SEG_LEN = 0.36;
+const CARD_W = 1.98;
+const CARD_H = 2.64;
+const CARD_D = 0.06;
 const ROPE_ITERS = 18;
 const GRAVITY = -22;
 const AIR_DAMP = 0.985;
 const DT = 1 / 60;
 const STRAP_SEGS = 32;
-const STRAP_HALF_W = 0.11;
+const STRAP_HALF_W = 0.125;
 const CLIP_Y = 2.55;
 
 interface RopeJoint {
@@ -185,8 +185,8 @@ export function LanyardPass(props: LanyardPassProps) {
     renderer.setSize(width, height, false);
 
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 40);
-    camera.position.set(0, -0.45, 7.6);
-    camera.lookAt(0, -0.55, 0);
+    camera.position.set(0, 0.05, 6.75);
+    camera.lookAt(0, -0.05, 0);
 
     // Studio 3-point lighting for realistic card gloss + brushed metal clasp
     const hemi = new THREE.HemisphereLight(0xffffff, 0xe8e6e1, 1.15);
@@ -591,7 +591,7 @@ export function LanyardPass(props: LanyardPassProps) {
       <div
         ref={containerRef}
         aria-label="Interactive 3D workslop Career Pass lanyard — drag to swing and spin"
-        className="h-[460px] w-[290px] sm:h-[490px] sm:w-[310px]"
+        className="h-[480px] w-[320px] sm:h-[510px] sm:w-[340px]"
       />
       <div className="-mt-4 flex flex-col items-center gap-2">
         <button
