@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme/theme-provider";
+import { SoundProvider } from "@/components/sound/sound-provider";
 import { ClickPulse } from "@/components/ui/click-pulse";
 import "./globals.css";
 
@@ -42,8 +43,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col selection:bg-[var(--accent-soft)] selection:text-[var(--ink-primary)]">
         <ThemeProvider>
-          <ClickPulse />
-          {children}
+          <SoundProvider>
+            <ClickPulse />
+            {children}
+          </SoundProvider>
         </ThemeProvider>
       </body>
     </html>
