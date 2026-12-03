@@ -130,7 +130,7 @@ All authenticated `/app/*` screens MUST follow the unified **workslop** visual l
   - Interactive Focus / Active Accent: Monochrome Editorial Ink `#0b0c0b` (`--accent-primary`, inverted `#f5f5f5` in `.dark`) with warm stone soft tint `#e8e7e2` (`--accent-soft`). Avoid applying cobalt blue/teal globally across buttons and section highlights.
   - Category / Skill Multi-Tone Accents: Blue `#3b82f6`, Orange `#f97316`, Red `#ef4444`, Yellow `#eab308`, Green `#22c55e`, Purple `#9333ea`.
 - **Navigation & Editing Pattern:**
-  - Keep the 6-item Figma sidebar clean (`Home`, `Find jobs`, `Applications`, `AI resume`, `Saved jobs`, `Community`).
+  - Keep the 4-item Figma sidebar clean (`Home`, `Find jobs`, `Applications`, `AI resume`).
   - Prefer dedicated pages with segmented `layoutId` tab bars (like `/app/settings`) over large form popup modals or slide-over edit drawers.
   - Use Tailwind v4 `@custom-variant dark (&:where(.dark, .dark *));` so `dark:` utilities strictly follow the user's theme toggle.
 

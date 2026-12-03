@@ -27,6 +27,7 @@ import {
 } from "@/lib/ai/schemas";
 import { ReviewDiffPanel } from "@/components/studio/review-diff-panel";
 import { RecentSessionsList } from "@/components/studio/recent-sessions-list";
+import { ResumeHubTabs } from "@/components/studio/resume-hub-tabs";
 
 interface StudioWorkspaceProps {
   initialResumes: ResumeRecord[];
@@ -303,70 +304,61 @@ export function StudioWorkspace({
     "Selected Resume";
 
   return (
-    <div className="space-y-6 pb-8">
-      {/* Page Header */}
-      <motion.section
-        initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={SPRING_SOFT}
-        className="rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6 sm:p-7"
-        style={{ boxShadow: "var(--shadow-card)" }}
-      >
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-ink)]">
-              <Spark className="h-3.5 w-3.5" strokeWidth={2} />
-              AI Resume Studio · Powered by Gemini
-            </span>
-            <h1 className="text-2xl font-bold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[28px]">
-              Tailor your resume truthfully for every role
-            </h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
-              Compare your real resume against any job description. Gemini
-              suggests sharper phrasing grounded strictly in your actual work
-              and flags missing skills honestly—never fabricating experience.
-            </p>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-xs text-[var(--ink-secondary)]">
-            <ShieldCheck
-              className="h-4 w-4 shrink-0 text-[var(--status-positive)]"
-              strokeWidth={2}
-            />
-            <span>Human-in-the-loop approval required</span>
-          </div>
+    <div className="space-y-6 pb-12">
+      {/* Editorial Header matching Home & Profile */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-bold leading-[1.12] tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[38px]">
+            AI resume
+          </h1>
+          <p className="max-w-xl text-sm text-[var(--ink-muted)]">
+            Tailor your real resume for every role with Gemini — grounded
+            strictly in your verified work and always requiring your approval.
+          </p>
         </div>
 
-        {!hasGeminiConfigured ? (
-          <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-4 py-3 text-xs text-[var(--ink-secondary)]">
-            <WarningTriangle
-              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]"
-              strokeWidth={2}
-            />
-            <span>
-              <strong className="font-semibold text-[var(--ink-primary)]">
-                Server API key needed:{" "}
-              </strong>
-              Set <code className="font-mono">GEMINI_API_KEY</code> in{" "}
-              <code className="font-mono">.env.local</code> on the server to run
-              live Gemini analyses. Your key is never exposed to the browser.
-            </span>
-          </div>
-        ) : null}
-      </motion.section>
+        <div className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-[var(--surface-cream)] px-4 py-2 text-xs font-semibold text-[var(--ink-secondary)] sm:self-auto">
+          <ShieldCheck
+            className="h-4 w-4 shrink-0 text-[#34a45d]"
+            strokeWidth={2}
+          />
+          <span>Human approval required</span>
+        </div>
+      </div>
 
-      {/* Stage 1: Setup Card */}
+      {/* Unified AI Tailor | My Resumes Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <ResumeHubTabs active="studio" />
+      </div>
+
+      {!hasGeminiConfigured ? (
+        <div className="flex items-start gap-2.5 rounded-[20px] bg-[var(--surface-cream)] px-5 py-3.5 text-xs text-[var(--ink-secondary)]">
+          <WarningTriangle
+            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ink-primary)]"
+            strokeWidth={2}
+          />
+          <span>
+            <strong className="font-semibold text-[var(--ink-primary)]">
+              Server API key needed:{" "}
+            </strong>
+            Set <code className="font-mono">GEMINI_API_KEY</code> in{" "}
+            <code className="font-mono">.env.local</code> on the server to run
+            live Gemini analyses. Your key is never exposed to the browser.
+          </span>
+        </div>
+      ) : null}
+
+      {/* Stage 1: Warm Cream Setup Bento Card */}
       <motion.section
         initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ ...SPRING_SOFT, delay: prefersReducedMotion ? 0 : 0.04 }}
         aria-label="Tailoring Setup"
-        className="rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-5 sm:p-6"
-        style={{ boxShadow: "var(--shadow-card)" }}
+        className="rounded-[22px] bg-[var(--surface-cream)] p-5 sm:p-6"
       >
         {resumes.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-10 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-primary)]">
+          <div className="flex flex-col items-center justify-center rounded-[18px] bg-[var(--surface-elevated)] px-6 py-12 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--surface-cream)] text-[var(--ink-primary)]">
               <Page className="h-6 w-6" strokeWidth={1.8} />
             </div>
             <h2 className="mt-4 text-base font-semibold text-[var(--ink-primary)]">
@@ -379,28 +371,28 @@ export function StudioWorkspace({
             </p>
             <Link
               href="/app/resumes"
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--ink-inverse)] transition hover:bg-[var(--accent-primary-hover)]"
+              className="mt-5 inline-flex h-11 items-center gap-2 rounded-[12px] bg-[var(--ink-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90"
             >
-              <span>Go to Resume Builder</span>
+              <span>Go to My Resumes</span>
               <ArrowRight className="h-4 w-4" strokeWidth={2} />
             </Link>
           </div>
         ) : (
           <div className="space-y-6">
             {/* Step 1: Pick Resume */}
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="studio-resume-select"
-                  className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--ink-muted)]"
+                  className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[var(--ink-muted)]"
                 >
                   1. Choose your resume
                 </label>
                 <Link
                   href="/app/resumes"
-                  className="text-xs font-semibold text-[var(--accent-primary)] hover:text-[var(--accent-primary-hover)]"
+                  className="text-xs font-semibold text-[var(--ink-primary)] underline-offset-2 hover:underline"
                 >
-                  Manage resumes
+                  Manage resumes →
                 </Link>
               </div>
 
@@ -415,10 +407,10 @@ export function StudioWorkspace({
                         setSelectedResumeId(resume.id);
                         setAnalyzeError(null);
                       }}
-                      className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
+                      className={`flex flex-col items-start rounded-[18px] bg-[var(--surface-elevated)] p-4 text-left transition-all ${
                         isSelected
-                          ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/45 ring-1 ring-[var(--accent-primary)]"
-                          : "border-[var(--border-hairline)] bg-[var(--surface-subtle)]/55 hover:border-[var(--border-strong)]"
+                          ? "ring-2 ring-[var(--ink-primary)]"
+                          : "hover:ring-1 hover:ring-[var(--border-strong)]"
                       }`}
                     >
                       <div className="flex w-full items-center justify-between gap-2">
@@ -426,7 +418,7 @@ export function StudioWorkspace({
                           {resume.title}
                         </span>
                         {resume.is_primary ? (
-                          <span className="shrink-0 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-ink)]">
+                          <span className="shrink-0 rounded-full bg-[#dff3e7] px-2 py-0.5 text-[10px] font-semibold text-[#17643a]">
                             Primary
                           </span>
                         ) : null}
@@ -434,8 +426,8 @@ export function StudioWorkspace({
                       <p className="mt-0.5 line-clamp-1 text-xs text-[var(--ink-muted)]">
                         {resume.target_role || "General role"}
                       </p>
-                      <p className="mt-2 text-[11px] font-medium text-[var(--ink-secondary)]">
-                        {resume.content.experience.length} experience ·{" "}
+                      <p className="mt-2 font-mono text-[11px] font-medium text-[var(--ink-secondary)]">
+                        {resume.content.experience.length} exp ·{" "}
                         {resume.content.skills.length} skills
                       </p>
                     </button>
@@ -447,14 +439,14 @@ export function StudioWorkspace({
             {/* Step 2: Job Source Toggle */}
             <div className="space-y-3 border-t border-[var(--border-hairline)] pt-5">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[var(--ink-muted)]">
                   2. Target job description
                 </span>
 
                 <div
                   role="tablist"
                   aria-label="Job description source"
-                  className="inline-flex w-full items-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-1 sm:w-auto"
+                  className="inline-flex w-full items-center rounded-full bg-[var(--surface-elevated)] p-1 sm:w-auto"
                 >
                   <button
                     type="button"
@@ -466,7 +458,7 @@ export function StudioWorkspace({
                     }}
                     className={`relative flex-1 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:flex-none ${
                       sourceMode === "discovery"
-                        ? "text-white"
+                        ? "text-[var(--ink-inverse)]"
                         : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                     }`}
                   >
@@ -474,7 +466,7 @@ export function StudioWorkspace({
                       <motion.span
                         layoutId="studio-source-tab"
                         transition={PILL_SPRING}
-                        className="absolute inset-0 rounded-full bg-[var(--accent-primary)]"
+                        className="absolute inset-0 rounded-full bg-[var(--ink-primary)]"
                       />
                     ) : null}
                     <span className="relative z-10 inline-flex items-center justify-center gap-1.5">
@@ -493,7 +485,7 @@ export function StudioWorkspace({
                     }}
                     className={`relative flex-1 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:flex-none ${
                       sourceMode === "paste"
-                        ? "text-white"
+                        ? "text-[var(--ink-inverse)]"
                         : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                     }`}
                   >
@@ -501,7 +493,7 @@ export function StudioWorkspace({
                       <motion.span
                         layoutId="studio-source-tab"
                         transition={PILL_SPRING}
-                        className="absolute inset-0 rounded-full bg-[var(--accent-primary)]"
+                        className="absolute inset-0 rounded-full bg-[var(--ink-primary)]"
                       />
                     ) : null}
                     <span className="relative z-10 inline-flex items-center justify-center gap-1.5">
@@ -514,7 +506,7 @@ export function StudioWorkspace({
 
               {sourceMode === "discovery" ? (
                 jobs.length === 0 ? (
-                  <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-4 text-xs text-[var(--ink-muted)]">
+                  <div className="rounded-[18px] bg-[var(--surface-elevated)] p-4 text-xs text-[var(--ink-muted)]">
                     No active listings found in Job Discovery right now. Switch
                     to &ldquo;Paste a Job Description&rdquo; to tailor for any
                     posting.
@@ -529,7 +521,7 @@ export function StudioWorkspace({
                         setSelectedJobId(e.target.value);
                         setAnalyzeError(null);
                       }}
-                      className="w-full rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-4 py-3 text-sm font-medium text-[var(--ink-primary)] outline-none transition focus:border-[var(--accent-primary)]"
+                      className="w-full rounded-[16px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-4 py-3 text-sm font-medium text-[var(--ink-primary)] outline-none transition focus:border-[var(--ink-primary)]"
                     >
                       {jobs.map((job) => (
                         <option key={job.id} value={job.id}>
@@ -539,7 +531,7 @@ export function StudioWorkspace({
                     </select>
 
                     {selectedJob ? (
-                      <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)]/70 p-4">
+                      <div className="rounded-[18px] bg-[var(--surface-elevated)] p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
                             <p className="text-sm font-semibold text-[var(--ink-primary)]">
@@ -552,7 +544,7 @@ export function StudioWorkspace({
                           </div>
                           <Link
                             href={`/app/jobs?selected=${selectedJob.id}`}
-                            className="text-xs font-semibold text-[var(--accent-primary)] hover:text-[var(--accent-primary-hover)]"
+                            className="text-xs font-semibold text-[var(--ink-primary)] underline-offset-2 hover:underline"
                           >
                             View listing →
                           </Link>
@@ -565,7 +557,7 @@ export function StudioWorkspace({
                               .map((skill) => (
                                 <span
                                   key={skill}
-                                  className="rounded-full bg-[var(--surface-elevated)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)]"
+                                  className="rounded-full bg-[var(--surface-cream)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)]"
                                 >
                                   {skill}
                                 </span>
@@ -596,7 +588,7 @@ export function StudioWorkspace({
                       onChange={(e) => setPastedJobTitle(e.target.value)}
                       maxLength={160}
                       placeholder="e.g., Frontend Engineering Intern — Maya"
-                      className="w-full rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-4 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] outline-none transition focus:border-[var(--accent-primary)]"
+                      className="w-full rounded-[16px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-4 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] outline-none transition focus:border-[var(--ink-primary)]"
                     />
                   </div>
 
@@ -608,9 +600,9 @@ export function StudioWorkspace({
                       >
                         Job Description
                       </label>
-                      <span className="text-[11px] text-[var(--ink-muted)]">
+                      <span className="font-mono text-[11px] text-[var(--ink-muted)]">
                         {pastedJobDescription.length.toLocaleString()} /{" "}
-                        {MAX_JOB_DESCRIPTION_LENGTH.toLocaleString()} chars
+                        {MAX_JOB_DESCRIPTION_LENGTH.toLocaleString()}
                       </span>
                     </div>
                     <textarea
@@ -624,7 +616,7 @@ export function StudioWorkspace({
                         setAnalyzeError(null);
                       }}
                       placeholder="Paste the job responsibilities, requirements, and qualifications here (at least 30 characters)…"
-                      className="w-full resize-y rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-4 py-3 text-sm leading-relaxed text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] outline-none transition focus:border-[var(--accent-primary)]"
+                      className="w-full resize-y rounded-[16px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-4 py-3 text-sm leading-relaxed text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] outline-none transition focus:border-[var(--ink-primary)]"
                     />
                   </div>
                 </div>
@@ -635,7 +627,7 @@ export function StudioWorkspace({
             {analyzeError ? (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-2xl border border-[var(--status-danger-border)] bg-[var(--status-danger-soft)]/75 px-4 py-3 text-xs font-medium text-[var(--status-danger)]"
+                className="flex items-start gap-2.5 rounded-[16px] border border-[var(--status-danger-border)] bg-[var(--status-danger-soft)]/75 px-4 py-3 text-xs font-medium text-[var(--status-danger)]"
               >
                 <WarningTriangle
                   className="mt-0.5 h-4 w-4 shrink-0"
@@ -656,7 +648,7 @@ export function StudioWorkspace({
                 type="button"
                 onClick={handleAnalyze}
                 disabled={!canAnalyze}
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--ink-inverse)] transition hover:bg-[var(--accent-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[12px] bg-[var(--ink-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Spark className="h-4 w-4" strokeWidth={2} />
                 <span>

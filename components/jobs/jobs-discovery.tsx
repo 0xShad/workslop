@@ -8,7 +8,6 @@ import {
   ArrowRight,
   Bookmark,
   CheckCircle,
-  Compass,
   MapPin,
   Search,
   Spark,
@@ -42,22 +41,10 @@ interface JobsDiscoveryProps {
   initialLoadError: string | null;
 }
 
-const CARD_SPRING = {
-  type: "spring" as const,
-  bounce: 0,
-  duration: 0.36,
-};
-
-const PILL_SPRING = {
-  type: "spring" as const,
-  bounce: 0,
-  duration: 0.32,
-};
-
 const SHEET_SPRING = {
   type: "spring" as const,
   bounce: 0,
-  duration: 0.38,
+  duration: 0.36,
 };
 
 const WORK_MODE_OPTIONS: ReadonlyArray<{
@@ -86,6 +73,13 @@ const SORT_OPTIONS: ReadonlyArray<{
   { id: "best_match", label: "Best Match" },
   { id: "newest", label: "Newest" },
 ];
+
+function getCompanyInitials(company: string): string {
+  const parts = company.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "CO";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+}
 
 export function JobsDiscovery({
   initialListings,
@@ -146,6 +140,12 @@ export function JobsDiscovery({
   const [renderedAt] = useState<number>(() => Date.now());
   const [, startTransition] = useTransition();
 
+  useEffect(() => {
+    if (!bannerSuccess) return;
+    const timer = window.setTimeout(() => setBannerSuccess(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [bannerSuccess]);
+
   const savedSet = useMemo(() => new Set(savedJobIds), [savedJobIds]);
 
   const filteredListings = useMemo(
@@ -172,7 +172,6 @@ export function JobsDiscovery({
     jobType !== "all" ||
     savedOnly;
 
-  // Close mobile detail sheet on Escape
   useEffect(() => {
     if (!mobileDetailOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -241,73 +240,191 @@ export function JobsDiscovery({
       setBannerSuccess(
         result.alreadyTracked
           ? "This role is already in your Application Tracker."
-          : "Saved to your Application Tracker as Saved."
+          : "Added to your Applications Kanban board under Saved."
       );
     });
   };
 
   return (
-    <div className="space-y-5">
-      {/* Header Card */}
-      <motion.section
-        initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-        animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-        transition={prefersReducedMotion ? { duration: 0.16 } : CARD_SPRING}
-        className="rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-5 sm:p-6"
-        style={{ boxShadow: "var(--shadow-card)" }}
-      >
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div className="min-w-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-ink)]">
-              <Compass
-                className="h-3.5 w-3.5 text-[var(--accent-primary)]"
-                strokeWidth={2}
-              />
-              <span>Job Discovery · PH Early-Career</span>
-            </span>
-            <h1 className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-3xl">
-              Roles matched to your real skills
-            </h1>
-            <p className="mt-1 max-w-2xl text-sm text-[var(--ink-secondary)]">
-              Every match score is transparent and grounded in your profile.
-              Save roles to your tracker or apply directly on the employer&apos;s
-              site.
-            </p>
-          </div>
-
-          <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--surface-cream)] px-3 py-1.5 font-semibold text-[var(--ink-secondary)]">
-              {filteredListings.length}{" "}
-              {filteredListings.length === 1 ? "role" : "roles"}
-            </span>
-            <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--surface-cream)] px-3 py-1.5 font-semibold text-[var(--ink-secondary)]">
-              {Object.keys(trackedJobMap).length} in tracker
-            </span>
-          </div>
+    <div className="space-y-6 pb-12">
+      {/* Editorial Header matching Home & Profile */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-bold leading-[1.12] tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[38px]">
+            Find jobs
+          </h1>
+          <p className="text-sm text-[var(--ink-muted)]">
+            Early-career roles matched transparently against your real skills.
+          </p>
         </div>
 
-        {/* Profile skills nudge if user has 0 skills */}
-        {profileSkillsCount === 0 ? (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-soft)]/60 px-4 py-3">
-            <div className="flex min-w-0 items-center gap-2.5 text-xs text-[var(--accent-ink)]">
-              <Spark className="h-4 w-4 shrink-0" strokeWidth={2.1} />
-              <span>
-                Add your skills and projects in your Profile to unlock accurate
-                skill-by-skill match scores.
-              </span>
-            </div>
-            <Link
-              href="/app/profile"
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)]"
-            >
-              <span>Update Profile</span>
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
-            </Link>
-          </div>
-        ) : null}
-      </motion.section>
+        <div className="inline-flex items-center gap-3 self-start rounded-full bg-[var(--surface-cream)] px-4 py-2 text-xs font-medium text-[var(--ink-muted)] sm:self-auto">
+          <span>
+            <strong className="font-mono font-semibold text-[var(--ink-primary)]">
+              {filteredListings.length}
+            </strong>{" "}
+            {filteredListings.length === 1 ? "role" : "roles"}
+          </span>
+          <span className="h-3 w-px bg-[var(--border-hairline)]" />
+          <span>
+            <strong className="font-mono font-semibold text-[var(--ink-primary)]">
+              {Object.keys(trackedJobMap).length}
+            </strong>{" "}
+            tracked
+          </span>
+        </div>
+      </div>
 
-      {/* Banners */}
+      {/* Figma Spotlight Indigo Search & Filter Hero (#3b34a4 + #6ab760) */}
+      <section className="rounded-[22px] bg-[#3b34a4] p-5 text-white sm:p-6">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center">
+            {/* White Search Pill */}
+            <div className="relative flex-1">
+              <Search
+                className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#747574]"
+                strokeWidth={2}
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search roles, companies, or skills (e.g. React, UI/UX, Manila)..."
+                aria-label="Search jobs"
+                className="h-12 w-full rounded-full bg-white pl-11 pr-10 text-sm font-medium text-[#0b0c0b] placeholder:text-[#747574] focus:outline-none focus:ring-2 focus:ring-white/60"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#747574] hover:text-[#0b0c0b]"
+                >
+                  <Xmark className="h-4 w-4" strokeWidth={2.2} />
+                </button>
+              ) : null}
+            </div>
+
+            {/* Sort Segmented Pill */}
+            <div className="inline-flex shrink-0 rounded-full bg-white/15 p-1 backdrop-blur-xs">
+              {SORT_OPTIONS.map((option) => {
+                const active = sortBy === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => setSortBy(option.id)}
+                    className={`rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
+                      active
+                        ? "bg-white text-[#0b0c0b]"
+                        : "text-white/85 hover:text-white"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Filter Pills Row */}
+          <div className="flex flex-wrap items-center gap-2">
+            {WORK_MODE_OPTIONS.map((option) => {
+              const active = workMode === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setWorkMode(option.id)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    active
+                      ? "bg-[#6ab760] text-white"
+                      : "bg-white/15 text-white/90 hover:bg-white/25"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+
+            <span
+              className="mx-0.5 hidden h-4 w-px bg-white/25 sm:inline-block"
+              aria-hidden="true"
+            />
+
+            {JOB_TYPE_OPTIONS.map((option) => {
+              const active = jobType === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setJobType(option.id)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    active
+                      ? "bg-white text-[#0b0c0b]"
+                      : "bg-white/15 text-white/90 hover:bg-white/25"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => setSavedOnly((prev) => !prev)}
+              aria-pressed={savedOnly}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                savedOnly
+                  ? "bg-[#0b0c0b] text-white"
+                  : "bg-white/15 text-white/90 hover:bg-white/25"
+              }`}
+            >
+              <Bookmark
+                className="h-3.5 w-3.5"
+                strokeWidth={2}
+                fill={savedOnly ? "currentColor" : "none"}
+              />
+              <span>Saved</span>
+              <span className="font-mono text-[11px] opacity-80">
+                {savedJobIds.length}
+              </span>
+            </button>
+
+            {hasActiveFilters ? (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="ml-auto text-xs font-semibold text-white/85 underline-offset-2 hover:text-white hover:underline"
+              >
+                Reset filters
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      {/* Profile skills nudge if user has 0 skills */}
+      {profileSkillsCount === 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-[var(--surface-cream)] px-5 py-3.5">
+          <div className="flex min-w-0 items-center gap-2.5 text-xs font-medium text-[var(--ink-secondary)]">
+            <Spark className="h-4 w-4 shrink-0 text-[#34a45d]" strokeWidth={2.1} />
+            <span>
+              Add your skills in Settings to unlock accurate skill-by-skill
+              match scores.
+            </span>
+          </div>
+          <Link
+            href="/app/settings"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-[12px] bg-[var(--ink-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90"
+          >
+            <span>Update profile</span>
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+          </Link>
+        </div>
+      ) : null}
+
+      {/* Feedback Banners */}
       <AnimatePresence initial={false}>
         {bannerError ? (
           <motion.div
@@ -316,7 +433,7 @@ export function JobsDiscovery({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             role="alert"
-            className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--status-danger-border)] bg-[var(--status-danger-soft)] px-4 py-3 text-xs font-medium text-[var(--status-danger)]"
+            className="flex items-center justify-between gap-3 rounded-[18px] border border-[var(--status-danger-border)] bg-[var(--status-danger-soft)] px-4 py-3 text-xs font-medium text-[var(--status-danger)]"
           >
             <div className="flex items-center gap-2">
               <WarningTriangle className="h-4 w-4 shrink-0" strokeWidth={2} />
@@ -336,232 +453,43 @@ export function JobsDiscovery({
         {bannerSuccess ? (
           <motion.div
             key="jobs-success"
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
             role="status"
-            className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--status-positive)]/30 bg-[var(--tone-green-pale)] px-4 py-3 text-xs font-semibold text-[var(--status-positive)]"
+            aria-live="polite"
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-[var(--ink-primary)] px-4 py-2.5 text-xs font-semibold text-[var(--ink-inverse)] shadow-lg"
           >
-            <div className="flex items-center gap-2">
-              <CheckCircle className="h-4 w-4 shrink-0" strokeWidth={2.2} />
-              <span>{bannerSuccess}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setBannerSuccess(null)}
-              aria-label="Dismiss notice"
-              className="rounded-full p-1 hover:bg-black/5"
-            >
-              <Xmark className="h-3.5 w-3.5" strokeWidth={2.2} />
-            </button>
+            <CheckCircle className="h-4 w-4 text-[#4cd07d]" strokeWidth={2.2} />
+            <span>{bannerSuccess}</span>
           </motion.div>
         ) : null}
       </AnimatePresence>
 
-      {/* Filter & Search Bar */}
-      <section
-        aria-label="Filter job listings"
-        className="rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-4 sm:p-5"
-        style={{ boxShadow: "var(--shadow-card)" }}
-      >
-        <div className="flex flex-col gap-3.5">
-          {/* Search + Sort Row */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex-1">
-              <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]"
-                strokeWidth={2}
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search role, company, skill, or city..."
-                aria-label="Search jobs"
-                className="w-full rounded-full border border-[var(--border-hairline)] bg-[var(--surface-cream)] py-2.5 pl-10 pr-9 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
-              />
-              {query ? (
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-                >
-                  <Xmark className="h-3.5 w-3.5" strokeWidth={2.2} />
-                </button>
-              ) : null}
-            </div>
-
-            {/* Sort Segmented Control */}
-            <div
-              role="group"
-              aria-label="Sort jobs"
-              className="inline-flex shrink-0 self-start rounded-full border border-[var(--border-hairline)] bg-[var(--surface-cream)] p-1 sm:self-auto"
-            >
-              {SORT_OPTIONS.map((option) => {
-                const active = sortBy === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => setSortBy(option.id)}
-                    className={`relative rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-                      active
-                        ? "text-[var(--ink-primary)]"
-                        : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-                    }`}
-                  >
-                    {active ? (
-                      <motion.span
-                        layoutId="jobs-sort-pill"
-                        transition={
-                          prefersReducedMotion ? { duration: 0.12 } : PILL_SPRING
-                        }
-                        className="absolute inset-0 rounded-full bg-[var(--surface-elevated)] shadow-xs"
-                      />
-                    ) : null}
-                    <span className="relative z-10">{option.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Filter Pills Row */}
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Work Mode Pills */}
-            <div
-              role="group"
-              aria-label="Filter by work mode"
-              className="inline-flex flex-wrap items-center gap-1 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-cream)] p-1"
-            >
-              {WORK_MODE_OPTIONS.map((option) => {
-                const active = workMode === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => setWorkMode(option.id)}
-                    className={`relative rounded-xl px-2.5 py-1 text-xs font-semibold transition-colors ${
-                      active
-                        ? "text-[var(--ink-primary)]"
-                        : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-                    }`}
-                  >
-                    {active ? (
-                      <motion.span
-                        layoutId="jobs-work-mode-pill"
-                        transition={
-                          prefersReducedMotion ? { duration: 0.12 } : PILL_SPRING
-                        }
-                        className="absolute inset-0 rounded-xl bg-[var(--surface-elevated)] shadow-xs"
-                      />
-                    ) : null}
-                    <span className="relative z-10">{option.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Job Type Pills */}
-            <div
-              role="group"
-              aria-label="Filter by role type"
-              className="inline-flex flex-wrap items-center gap-1 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-cream)] p-1"
-            >
-              {JOB_TYPE_OPTIONS.map((option) => {
-                const active = jobType === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => setJobType(option.id)}
-                    className={`relative rounded-xl px-2.5 py-1 text-xs font-semibold transition-colors ${
-                      active
-                        ? "text-[var(--ink-primary)]"
-                        : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-                    }`}
-                  >
-                    {active ? (
-                      <motion.span
-                        layoutId="jobs-type-pill"
-                        transition={
-                          prefersReducedMotion ? { duration: 0.12 } : PILL_SPRING
-                        }
-                        className="absolute inset-0 rounded-xl bg-[var(--surface-elevated)] shadow-xs"
-                      />
-                    ) : null}
-                    <span className="relative z-10">{option.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Saved Only Toggle */}
-            <button
-              type="button"
-              onClick={() => setSavedOnly((prev) => !prev)}
-              aria-pressed={savedOnly}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                savedOnly
-                  ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-                  : "border-[var(--border-hairline)] bg-[var(--surface-cream)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]"
-              }`}
-            >
-              <Bookmark
-                className="h-3.5 w-3.5"
-                strokeWidth={2}
-                fill={savedOnly ? "currentColor" : "none"}
-              />
-              <span>Saved ({savedJobIds.length})</span>
-            </button>
-
-            {hasActiveFilters ? (
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="ml-auto text-xs font-semibold text-[var(--accent-primary)] hover:underline"
-              >
-                Reset filters
-              </button>
-            ) : null}
-          </div>
-        </div>
-      </section>
-
-      {/* Main Split Workspace: List + Sticky Detail Panel */}
+      {/* Main Master-Detail Content */}
       {filteredListings.length === 0 ? (
-        <section
-          className="rounded-[22px] border border-dashed border-[var(--border-strong)] bg-[var(--surface-elevated)] p-10 text-center"
-          style={{ boxShadow: "var(--shadow-card)" }}
-        >
-          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--surface-cream)] text-[var(--ink-muted)]">
-            <Suitcase className="h-6 w-6" strokeWidth={1.8} />
+        <div className="rounded-[22px] bg-[var(--surface-cream)] px-6 py-14 text-center">
+          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--surface-elevated)] text-[var(--ink-primary)]">
+            <Suitcase className="h-5 w-5" strokeWidth={1.9} />
           </div>
-          <h2 className="mt-4 text-base font-semibold text-[var(--ink-primary)]">
-            {savedOnly
-              ? "No saved roles yet"
-              : "No roles match your current filters"}
+          <h2 className="mt-4 text-lg font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
+            No roles match these filters
           </h2>
-          <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-[var(--ink-muted)]">
-            {savedOnly
-              ? "Tap the Save button on any listing to bookmark roles you want to revisit later."
-              : "Try broadening your work mode, role type, or search terms to see more early-career roles."}
+          <p className="mx-auto mt-1 max-w-sm text-sm text-[var(--ink-muted)]">
+            Try clearing one of your filters or broadening your search term.
           </p>
-          {hasActiveFilters ? (
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)]"
-            >
-              <span>Clear all filters</span>
-            </button>
-          ) : null}
-        </section>
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="mt-5 inline-flex h-10 items-center gap-2 rounded-[12px] bg-[var(--ink-primary)] px-5 text-xs font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90"
+          >
+            Reset all filters
+          </button>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
-          {/* Left Column: Job Cards List */}
-          <div className="space-y-3 lg:col-span-5">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+          {/* Left Column: Warm Cream Container with White Job Cards */}
+          <div className="space-y-2.5 rounded-[22px] bg-[var(--surface-cream)] p-3.5 lg:col-span-5">
             {filteredListings.map((item) => {
               const { job, match } = item;
               const isSelected = activeSelectedItem?.job.id === job.id;
@@ -585,80 +513,66 @@ export function JobsDiscovery({
                       handleSelectJob(job.id);
                     }
                   }}
-                  aria-current={isSelected ? "true" : undefined}
-                  className={`group rounded-[22px] border p-4 transition-colors sm:p-5 ${
+                  className={`cursor-pointer rounded-[18px] bg-[var(--surface-elevated)] p-4 text-left transition-all ${
                     isSelected
-                      ? "border-[var(--accent-primary)] bg-[var(--surface-elevated)] ring-1 ring-[var(--accent-border)]"
-                      : "border-[var(--border-hairline)] bg-[var(--surface-elevated)] hover:border-[var(--accent-border)]"
+                      ? "ring-2 ring-[var(--ink-primary)]"
+                      : "hover:ring-1 hover:ring-[var(--border-strong)]"
                   }`}
-                  style={{ boxShadow: "var(--shadow-card)" }}
                 >
-                  <div className="flex items-start justify-between gap-2.5">
-                    <div className="min-w-0">
-                      <h2 className="text-sm font-semibold leading-snug tracking-[-0.015em] text-[var(--ink-primary)] group-hover:text-[var(--accent-primary)] sm:text-base">
-                        {job.title}
-                      </h2>
-                      <p className="mt-0.5 truncate text-xs font-medium text-[var(--ink-secondary)]">
-                        {job.company}
-                      </p>
-                    </div>
-                    <MatchScoreBadge score={match.score} />
-                  </div>
-
-                  <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[var(--ink-muted)]">
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="h-3 w-3 shrink-0" strokeWidth={2} />
-                      <span className="truncate">{job.location}</span>
-                    </span>
-                    <span>·</span>
-                    <span>{formatWorkModeLabel(job.work_mode)}</span>
-                    <span>·</span>
-                    <span>{formatEmploymentTypeLabel(job.employment_type)}</span>
-                  </div>
-
-                  {salaryText ? (
-                    <p className="mt-2 text-xs font-semibold text-[var(--ink-primary)]">
-                      {salaryText}
-                    </p>
-                  ) : null}
-
-                  {/* Preview of Matched / Required Skills */}
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {match.matchedSkills.slice(0, 3).map((skill) => (
-                      <span
-                        key={skill}
-                        className="rounded-full border border-[var(--status-positive)]/25 bg-[var(--tone-green-pale)] px-2 py-0.5 text-[10px] font-semibold text-[var(--status-positive)]"
-                      >
-                        {skill}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--surface-cream)] text-xs font-bold tracking-tight text-[var(--ink-primary)]">
+                        {getCompanyInitials(job.company)}
                       </span>
-                    ))}
-                    {match.matchedSkills.length < 3
-                      ? match.missingSkills
-                          .slice(0, 3 - match.matchedSkills.length)
-                          .map((skill) => (
-                            <span
-                              key={skill}
-                              className="rounded-full border border-[var(--border-hairline)] bg-[var(--surface-cream)] px-2 py-0.5 text-[10px] font-medium text-[var(--ink-muted)]"
-                            >
-                              {skill}
-                            </span>
-                          ))
-                      : null}
+                      <div className="min-w-0">
+                        <h2 className="line-clamp-2 text-[15px] font-semibold leading-snug tracking-[-0.015em] text-[var(--ink-primary)]">
+                          {job.title}
+                        </h2>
+                        <p className="mt-0.5 truncate text-xs font-medium text-[var(--ink-muted)]">
+                          {job.company}
+                        </p>
+                      </div>
+                    </div>
+
+                    <MatchScoreBadge score={match.score} size="sm" />
                   </div>
 
-                  {/* Card Footer */}
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-[var(--ink-secondary)]">
+                    <span className="rounded-full bg-[var(--surface-cream)] px-2.5 py-0.5">
+                      {formatWorkModeLabel(job.work_mode)}
+                    </span>
+                    <span className="rounded-full bg-[var(--surface-cream)] px-2.5 py-0.5">
+                      {formatEmploymentTypeLabel(job.employment_type)}
+                    </span>
+                    {salaryText ? (
+                      <span className="font-mono text-[11px] font-semibold text-[var(--ink-primary)]">
+                        {salaryText}
+                      </span>
+                    ) : null}
+                  </div>
+
                   <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-2.5 text-[11px] text-[var(--ink-muted)]">
-                    <span>{formatPostedRelative(job.posted_at, renderedAt)}</span>
-                    <div className="flex items-center gap-2">
+                    <span className="inline-flex min-w-0 items-center gap-1 truncate">
+                      <MapPin className="h-3 w-3 shrink-0" strokeWidth={1.9} />
+                      <span className="truncate">
+                        {job.location || "Philippines"}
+                      </span>
+                      <span>·</span>
+                      <span className="shrink-0">
+                        {formatPostedRelative(job.posted_at, renderedAt)}
+                      </span>
+                    </span>
+
+                    <div className="flex shrink-0 items-center gap-2">
                       {isTracked ? (
-                        <span className="inline-flex items-center gap-1 font-semibold text-[var(--status-positive)]">
-                          <CheckCircle className="h-3.5 w-3.5" strokeWidth={2.2} />
-                          <span>In Tracker</span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#dff3e7] px-2 py-0.5 text-[10px] font-semibold text-[#17643a]">
+                          <CheckCircle className="h-3 w-3" strokeWidth={2.2} />
+                          <span>Tracked</span>
                         </span>
                       ) : null}
                       {isSaved ? (
                         <Bookmark
-                          className="h-3.5 w-3.5 text-[var(--accent-primary)]"
+                          className="h-3.5 w-3.5 text-[var(--ink-primary)]"
                           strokeWidth={2}
                           fill="currentColor"
                         />
@@ -670,12 +584,11 @@ export function JobsDiscovery({
             })}
           </div>
 
-          {/* Right Column: Desktop Sticky Detail Panel */}
+          {/* Right Column: Sticky Warm Cream Detail Panel */}
           {activeSelectedItem ? (
             <aside
               aria-label="Selected job details"
-              className="hidden rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6 lg:sticky lg:top-6 lg:col-span-7 lg:block"
-              style={{ boxShadow: "var(--shadow-card)" }}
+              className="hidden rounded-[22px] bg-[var(--surface-cream)] p-5 lg:sticky lg:top-6 lg:col-span-7 lg:block"
             >
               <motion.div
                 key={activeSelectedItem.job.id}
@@ -736,7 +649,7 @@ export function JobsDiscovery({
               transition={
                 prefersReducedMotion ? { duration: 0.16 } : SHEET_SPRING
               }
-              className="relative z-10 max-h-[88vh] w-full overflow-y-auto rounded-t-[26px] border-t border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-5 pb-8"
+              className="relative z-10 max-h-[88vh] w-full overflow-y-auto rounded-t-[26px] bg-[var(--surface-cream)] p-5 pb-8"
               style={{ boxShadow: "var(--shadow-modal)" }}
             >
               <div
