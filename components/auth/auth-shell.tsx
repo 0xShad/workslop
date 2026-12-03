@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
+import { RetroGrid } from "@/components/ui/retro-grid";
 
 interface AuthShellProps {
   eyebrow: string;
@@ -22,8 +23,18 @@ export function AuthShell({
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--surface-cream)] px-4 py-10 sm:px-6">
-      <div className="w-full max-w-[440px]">
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[var(--surface-cream)] px-4 py-10 sm:px-6">
+      <RetroGrid
+        angle={65}
+        cellSize={56}
+        opacity={0.48}
+        lineColor="rgba(11, 12, 11, 0.16)"
+        fadeColor="var(--surface-cream)"
+        fadeHeight={82}
+        animationSpeed={13}
+      />
+
+      <div className="relative z-10 w-full max-w-[440px]">
         <div className="mb-6 flex items-center justify-center">
           <Link
             href="/"
