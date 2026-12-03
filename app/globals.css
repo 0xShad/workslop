@@ -94,11 +94,17 @@
   --accent-ink: #f5f5f5;
   --accent-border: rgba(245, 245, 245, 0.24);
 
+  --tone-cobalt: #93c5fd;
   --tone-cobalt-pale: #172554;
+  --tone-indigo: #a5b4fc;
   --tone-indigo-pale: #1e1b4b;
+  --tone-green: #4cd07d;
   --tone-green-pale: #143322;
+  --tone-purple: #c4b5fd;
   --tone-purple-pale: #2e1065;
+  --tone-teal: #5eead4;
   --tone-teal-pale: #134e4a;
+  --tone-rose: #fda4af;
   --tone-rose-pale: #4c0519;
 
   --status-positive: #4cd07d;

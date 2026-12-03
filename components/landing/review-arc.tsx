@@ -45,7 +45,7 @@ export const STUDENT_REVIEWS: StudentReview[] = [
     quote:
       "Other AI tools kept inventing experience I didn't have. workslop only sharpens what I actually built—and asks before changing a word.",
     toneBg: "var(--tone-green-pale)",
-    toneInk: "#17643a",
+    toneInk: "var(--status-positive)",
   },
   {
     id: "claire",

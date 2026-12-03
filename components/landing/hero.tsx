@@ -91,7 +91,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 20, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ ...HERO_SPRING, delay: 0.08 }}
-            className="min-w-0 rounded-[24px] border border-[var(--border-hairline)] bg-white/80 p-3.5 backdrop-blur-md sm:rounded-[28px] sm:p-5"
+            className="min-w-0 rounded-[24px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)]/85 p-3.5 backdrop-blur-md sm:rounded-[28px] sm:p-5"
           >
             <div className="space-y-3.5">
               <div
@@ -100,7 +100,7 @@ export function Hero() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <span className="inline-flex items-center rounded-full bg-[var(--tone-green-pale)] px-3 py-1 text-xs font-semibold text-[#17643a]">
+                    <span className="inline-flex items-center rounded-full bg-[var(--tone-green-pale)] px-3 py-1 text-xs font-semibold text-[var(--status-positive)]">
                       94% Fit
                     </span>
                     <p className="mt-2.5 text-lg font-semibold tracking-[-0.025em] text-[var(--ink-primary)]">
