@@ -73,7 +73,7 @@ const SHOW_TOUR_KEY = "workslop_show_tour";
 const BUBBLE_SPRING = {
   type: "spring" as const,
   bounce: 0,
-  duration: 0.42,
+  duration: 0.44,
 };
 
 export function ShadrackWalkthrough({
@@ -89,7 +89,6 @@ export function ShadrackWalkthrough({
   const [targetRect, setTargetRect] = useState<TargetRect | null>(null);
   const [viewport, setViewport] = useState({ width: 1280, height: 800 });
 
-  // Decide whether to launch the walkthrough on mount
   useEffect(() => {
     const tourParam = searchParams.get("tour") === "1";
     let showFlag = false;
@@ -117,7 +116,6 @@ export function ShadrackWalkthrough({
   const currentStep = WALKTHROUGH_STEPS[stepIndex] ?? WALKTHROUGH_STEPS[0];
   const isLastStep = stepIndex === WALKTHROUGH_STEPS.length - 1;
 
-  // Measure the active highlighted target element cleanly
   const measureTarget = useCallback(() => {
     if (typeof window === "undefined") return;
     setViewport({ width: window.innerWidth, height: window.innerHeight });
@@ -191,7 +189,7 @@ export function ShadrackWalkthrough({
       window.setTimeout(() => {
         setStepIndex(nextIndex);
         setIsTyping(false);
-      }, 260);
+      }, 240);
     },
     [prefersReducedMotion]
   );
@@ -204,7 +202,14 @@ export function ShadrackWalkthrough({
       return;
     }
     goToStep(stepIndex + 1);
-  }, [isLastStep, markTourSeen, onboardingCompleted, router, goToStep, stepIndex]);
+  }, [
+    isLastStep,
+    markTourSeen,
+    onboardingCompleted,
+    router,
+    goToStep,
+    stepIndex,
+  ]);
 
   const handleBack = useCallback(() => {
     if (stepIndex > 0) {
@@ -212,7 +217,6 @@ export function ShadrackWalkthrough({
     }
   }, [stepIndex, goToStep]);
 
-  // Keyboard shortcuts (Escape to skip, ArrowRight/Enter to advance)
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -228,31 +232,36 @@ export function ShadrackWalkthrough({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, handleClose, handleNext, handleBack, stepIndex]);
 
-  // Compute smart chat card position near the spotlight target (or centered on welcome/mobile)
-  const cardWidth = Math.min(390, viewport.width - 32);
-  let cardStyle: React.CSSProperties;
+  // Cutout polygon for frosted blur backdrop so the highlighted sidebar target stays sharp
+  const backdropClipPath = targetRect
+    ? `polygon(evenodd, 0px 0px, 100% 0px, 100% 100%, 0px 100%, 0px 0px, ${targetRect.left}px ${targetRect.top}px, ${targetRect.left}px ${targetRect.top + targetRect.height}px, ${targetRect.left + targetRect.width}px ${targetRect.top + targetRect.height}px, ${targetRect.left + targetRect.width}px ${targetRect.top}px, ${targetRect.left}px ${targetRect.top}px)`
+    : undefined;
+
+  // Step 1 (Welcome): dead-center; Steps 2–5: float beside the highlighted target on desktop, centered on mobile
+  const bubbleWidth = Math.min(390, viewport.width - 32);
+  let floatingStyle: React.CSSProperties;
 
   if (targetRect && viewport.width >= 1024) {
-    const preferredLeft = targetRect.left + targetRect.width + 24;
-    const left = Math.min(preferredLeft, viewport.width - cardWidth - 24);
-    const preferredTop = targetRect.top - 24;
+    const preferredLeft = targetRect.left + targetRect.width + 26;
+    const left = Math.min(preferredLeft, viewport.width - bubbleWidth - 24);
+    const preferredTop = targetRect.top - 22;
     const top = Math.max(
-      24,
-      Math.min(preferredTop, viewport.height - 290)
+      28,
+      Math.min(preferredTop, viewport.height - 230)
     );
-    cardStyle = {
+    floatingStyle = {
       position: "fixed",
       left,
       top,
-      width: cardWidth,
+      width: bubbleWidth,
     };
   } else {
-    cardStyle = {
+    floatingStyle = {
       position: "fixed",
       left: "50%",
-      bottom: 28,
-      transform: "translateX(-50%)",
-      width: cardWidth,
+      top: "50%",
+      transform: "translate(-50%, -50%)",
+      width: bubbleWidth,
     };
   }
 
@@ -265,50 +274,27 @@ export function ShadrackWalkthrough({
           aria-modal="true"
           aria-label="Shadrack guided walkthrough"
         >
-          {/* Dimmed Scrim with Dynamic Spotlight Cutout */}
+          {/* Frosted Blur Backdrop with Sharp Cutout around Highlighted Target */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.28 }}
-            className="fixed inset-0"
+            transition={{ duration: 0.3 }}
+            style={{ clipPath: backdropClipPath }}
+            className="fixed inset-0 bg-black/45 backdrop-blur-md"
+            aria-hidden="true"
+          />
+
+          {/* Top-right quiet close button */}
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label="Skip walkthrough"
+            className="fixed right-5 top-5 z-[76] inline-flex h-9 items-center gap-1.5 rounded-full bg-white/15 px-3.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/25"
           >
-            <svg
-              className="h-full w-full"
-              viewBox={`0 0 ${viewport.width} ${viewport.height}`}
-              preserveAspectRatio="none"
-            >
-              <defs>
-                <mask id="shadrack-tour-spotlight-mask">
-                  <rect
-                    x="0"
-                    y="0"
-                    width={viewport.width}
-                    height={viewport.height}
-                    fill="white"
-                  />
-                  {targetRect ? (
-                    <rect
-                      x={targetRect.left}
-                      y={targetRect.top}
-                      width={targetRect.width}
-                      height={targetRect.height}
-                      rx="22"
-                      fill="black"
-                    />
-                  ) : null}
-                </mask>
-              </defs>
-              <rect
-                x="0"
-                y="0"
-                width={viewport.width}
-                height={viewport.height}
-                fill="rgba(10, 10, 12, 0.56)"
-                mask="url(#shadrack-tour-spotlight-mask)"
-              />
-            </svg>
-          </motion.div>
+            <span>Skip</span>
+            <Xmark className="h-3.5 w-3.5" strokeWidth={2.2} />
+          </button>
 
           {/* Clickable Apple-Blue Spotlight Ring around the Highlighted UI Target */}
           {targetRect ? (
@@ -324,7 +310,7 @@ export function ShadrackWalkthrough({
                 height: targetRect.height,
               }}
               transition={BUBBLE_SPRING}
-              className="fixed z-[72] cursor-pointer rounded-[22px] border-2 border-[#007AFF] bg-transparent shadow-[0_0_0_4px_rgba(0,122,255,0.22)] focus:outline-none"
+              className="fixed z-[72] cursor-pointer rounded-[22px] border-2 border-[#007AFF] bg-transparent shadow-[0_0_0_5px_rgba(0,122,255,0.24)] focus:outline-none"
             >
               <span className="absolute -right-2 -top-2 flex h-5 w-5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#007AFF] opacity-65" />
@@ -335,76 +321,57 @@ export function ShadrackWalkthrough({
             </motion.button>
           ) : null}
 
-          {/* Floating Apple / iMessage Guide Card */}
+          {/* Seamless Floating Shadrack Avatar + Name + iMessage Bubble + Controls (No Outer Box) */}
           <motion.div
+            key={targetRect ? "anchored" : "centered"}
             initial={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { opacity: 0, scale: 0.94, y: 14 }
+                : { opacity: 0, scale: 0.94 }
             }
             animate={
               prefersReducedMotion
                 ? { opacity: 1 }
-                : { opacity: 1, scale: 1, y: 0 }
+                : { opacity: 1, scale: 1 }
             }
             exit={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { opacity: 0, scale: 0.94, y: 10 }
+                : { opacity: 0, scale: 0.94 }
             }
             transition={BUBBLE_SPRING}
-            style={{
-              ...cardStyle,
-              boxShadow: "0 20px 50px -12px rgba(0, 0, 0, 0.28)",
-            }}
-            className="z-[75] rounded-[26px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-5"
+            style={floatingStyle}
+            className="z-[75] flex flex-col gap-3"
           >
-            {/* Header: Circular Shadrack Avatar + Name + Close */}
-            <div className="mb-3.5 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="relative h-11 w-11 shrink-0">
-                  <Image
-                    src="/avatar.jpg"
-                    alt="Shadrack"
-                    width={44}
-                    height={44}
-                    className="h-11 w-11 rounded-full object-cover ring-2 ring-[#007AFF]/25"
-                    priority
-                  />
-                  <span
-                    className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[var(--surface-elevated)] bg-[#34c759]"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <p className="text-sm font-bold tracking-[-0.015em] text-[var(--ink-primary)]">
-                      Shadrack
-                    </p>
-                    <span className="rounded-full bg-[#007AFF]/12 px-2 py-0.5 text-[10px] font-semibold text-[#007AFF]">
-                      Guide
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-[var(--ink-muted)]">
-                    workslop walkthrough · Step {stepIndex + 1} of{" "}
-                    {WALKTHROUGH_STEPS.length}
-                  </p>
-                </div>
+            {/* Avatar + Name row floating cleanly */}
+            <div className="flex items-center gap-3">
+              <div className="relative h-12 w-12 shrink-0">
+                <Image
+                  src="/avatar.jpg"
+                  alt="Shadrack"
+                  width={48}
+                  height={48}
+                  className="h-12 w-12 rounded-full object-cover ring-2 ring-white/80 shadow-md"
+                  priority
+                />
+                <span
+                  className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-black/40 bg-[#34c759]"
+                  aria-hidden="true"
+                />
               </div>
-
-              <button
-                type="button"
-                onClick={handleClose}
-                aria-label="Skip walkthrough"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-cream)] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)]"
-              >
-                <Xmark className="h-4 w-4" strokeWidth={2} />
-              </button>
+              <div className="drop-shadow-sm">
+                <p className="text-[15px] font-bold tracking-[-0.015em] text-white">
+                  Shadrack
+                </p>
+                <p className="font-mono text-[11px] font-medium text-white/75">
+                  {stepIndex + 1} / {WALKTHROUGH_STEPS.length}
+                </p>
+              </div>
             </div>
 
-            {/* Apple iMessage Blue Chat Bubble */}
-            <div className="relative pl-1">
-              <div className="relative rounded-[20px] rounded-bl-[6px] bg-gradient-to-b from-[#1a8cff] to-[#007AFF] px-4 py-3.5 text-white shadow-sm">
+            {/* Pure Floating Apple iMessage Blue Bubble */}
+            <div className="relative pl-1.5">
+              <div className="relative rounded-[22px] rounded-bl-[6px] bg-gradient-to-b from-[#1a8cff] to-[#007AFF] px-5 py-4 text-white shadow-[0_18px_40px_-10px_rgba(0,122,255,0.48)]">
                 {isTyping ? (
                   <div
                     className="flex h-6 items-center gap-1.5 px-1"
@@ -420,11 +387,11 @@ export function ShadrackWalkthrough({
                     stepKey={currentStep.id}
                     blurPx={7}
                     staggerSec={0.024}
-                    className="text-[14px] font-medium leading-relaxed text-white"
+                    className="text-[15px] font-medium leading-relaxed text-white"
                   />
                 )}
 
-                {/* Authentic iOS Message Tail */}
+                {/* Authentic iOS Speech Tail */}
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 12 16"
@@ -433,23 +400,20 @@ export function ShadrackWalkthrough({
                   <path d="M12 0C12 9 7 14 0 16C5 16 10 15 12 12V0Z" />
                 </svg>
               </div>
-              <p className="mt-1.5 pl-1 text-[10px] font-medium text-[var(--ink-muted)]">
-                Delivered · Just now
-              </p>
             </div>
 
-            {/* Footer Controls: Progress Dots + Back / Next CTA */}
-            <div className="mt-4 flex items-center justify-between gap-2 pt-1">
+            {/* Seamless Floating Previous / Next Controls */}
+            <div className="flex items-center justify-between gap-2 pl-1.5 pt-0.5">
               <div className="flex items-center gap-1.5">
                 {WALKTHROUGH_STEPS.map((s, idx) => (
                   <span
                     key={s.id}
                     className={`h-1.5 rounded-full transition-all ${
                       idx === stepIndex
-                        ? "w-5 bg-[#007AFF]"
+                        ? "w-5 bg-white"
                         : idx < stepIndex
-                          ? "w-1.5 bg-[#007AFF]/50"
-                          : "w-1.5 bg-[var(--border-strong)]"
+                          ? "w-1.5 bg-white/60"
+                          : "w-1.5 bg-white/25"
                     }`}
                   />
                 ))}
@@ -461,24 +425,17 @@ export function ShadrackWalkthrough({
                     type="button"
                     onClick={handleBack}
                     aria-label="Previous step"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-cream)] text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white/15 px-3.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/25"
                   >
-                    <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+                    <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} />
+                    <span>Previous</span>
                   </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleClose}
-                    className="inline-flex h-9 items-center rounded-full px-3 text-xs font-semibold text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)]"
-                  >
-                    Skip
-                  </button>
-                )}
+                ) : null}
 
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#007AFF] px-4 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-semibold text-[#0b0c0b] shadow-md transition-opacity hover:opacity-90"
                 >
                   <span>
                     {isLastStep
