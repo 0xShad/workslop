@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import Link from "next/link";
 import {
   motion,
   useMotionValue,
@@ -18,17 +19,13 @@ import {
 } from "iconoir-react";
 import { HeroGridBackground } from "@/components/ui/background-snippets";
 
-interface HeroProps {
-  onOpenEarlyAccess: () => void;
-}
-
 const HERO_SPRING = {
   type: "spring" as const,
   bounce: 0,
   duration: 0.5,
 };
 
-export function Hero({ onOpenEarlyAccess }: HeroProps) {
+export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -87,14 +84,13 @@ export function Hero({ onOpenEarlyAccess }: HeroProps) {
             </p>
 
             <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5 sm:pt-2">
-              <button
-                type="button"
-                onClick={onOpenEarlyAccess}
+              <Link
+                href="/login"
                 className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--ink-primary)] px-7 text-base font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90 sm:h-13 sm:w-auto"
               >
-                Join Early Access
+                Try now
                 <ArrowRight className="h-4 w-4" strokeWidth={2} />
-              </button>
+              </Link>
 
               <a
                 href="#preview"

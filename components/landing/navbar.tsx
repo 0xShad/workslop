@@ -11,11 +11,6 @@ import {
   useSpring,
 } from "motion/react";
 import { ArrowRight, Menu, Xmark } from "iconoir-react";
-import { ThemeToggle } from "@/components/theme/theme-toggle";
-
-interface NavbarProps {
-  onOpenEarlyAccess: () => void;
-}
 
 const NAV_LINKS = [
   { href: "#preview", label: "Preview" },
@@ -30,7 +25,7 @@ const ISLAND_SPRING = {
   duration: 0.34,
 };
 
-export function Navbar({ onOpenEarlyAccess }: NavbarProps) {
+export function Navbar() {
   const { scrollY, scrollYProgress } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -136,27 +131,18 @@ export function Navbar({ onOpenEarlyAccess }: NavbarProps) {
             </nav>
 
             {/* Desktop CTA */}
-            <div className="hidden items-center gap-1.5 md:flex">
-              <ThemeToggle className="border-transparent bg-transparent hover:bg-[var(--surface-cream)]" />
+            <div className="hidden items-center md:flex">
               <Link
                 href="/login"
-                className="inline-flex h-9 items-center rounded-full px-3.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-cream)] hover:text-[var(--ink-primary)]"
-              >
-                Sign in
-              </Link>
-              <button
-                type="button"
-                onClick={onOpenEarlyAccess}
                 className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--ink-primary)] px-4 text-sm font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90"
               >
-                <span>Early Access</span>
+                <span>Try now</span>
                 <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
-              </button>
+              </Link>
             </div>
 
             {/* Mobile actions */}
-            <div className="flex items-center gap-1 md:hidden">
-              <ThemeToggle className="border-transparent bg-transparent hover:bg-[var(--surface-cream)]" />
+            <div className="flex items-center md:hidden">
               <button
                 type="button"
                 onClick={() => setMobileOpen((prev) => !prev)}
@@ -203,22 +189,11 @@ export function Navbar({ onOpenEarlyAccess }: NavbarProps) {
                   <Link
                     href="/login"
                     onClick={() => setMobileOpen(false)}
-                    className="rounded-xl px-3.5 py-2.5 text-base font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-cream)]"
-                  >
-                    Sign in
-                  </Link>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      onOpenEarlyAccess();
-                    }}
                     className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--ink-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90"
                   >
-                    <span>Join Early Access</span>
+                    <span>Try now</span>
                     <ArrowRight className="h-4 w-4" strokeWidth={2} />
-                  </button>
+                  </Link>
                 </nav>
               </motion.div>
             ) : null}
