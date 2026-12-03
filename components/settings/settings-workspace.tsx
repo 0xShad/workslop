@@ -15,6 +15,7 @@ import {
   User,
 } from "iconoir-react";
 import { ProfileEditor } from "@/components/profile/profile-editor";
+import { SoundToggle } from "@/components/sound/sound-toggle";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { signOutAction } from "@/lib/auth/actions";
 import type { ProfileReadinessSummary } from "@/lib/dashboard/readiness";
@@ -216,6 +217,18 @@ export function SettingsWorkspace({
                     </p>
                   </div>
                   <ThemeToggle />
+                </div>
+
+                <div className="flex items-center justify-between rounded-[18px] bg-[var(--surface-elevated)] px-4 py-3.5">
+                  <div>
+                    <p className="text-sm font-semibold text-[var(--ink-primary)]">
+                      Interaction sounds
+                    </p>
+                    <p className="text-xs text-[var(--ink-muted)]">
+                      Subtle audio feedback on buttons, navigation &amp; saves
+                    </p>
+                  </div>
+                  <SoundToggle />
                 </div>
 
                 <div className="flex items-center justify-between gap-3 rounded-[18px] bg-[var(--surface-elevated)] px-4 py-3.5">

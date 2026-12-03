@@ -23,6 +23,8 @@ import {
   type ExtractedCvData,
 } from "@/lib/ai/cv-schemas";
 import type { ResumeRecord } from "@/lib/resumes/schema";
+import { ActionButton, useActionFeedback } from "@/components/ui/action-button";
+import { playCue } from "@/lib/sound/cuelume";
 
 interface UploadCvModalProps {
   open: boolean;
@@ -67,6 +69,8 @@ export function UploadCvModal({
 
   const [isExtracting, startExtracting] = useTransition();
   const [isApplying, startApplying] = useTransition();
+  const extractFeedback = useActionFeedback();
+  const applyFeedback = useActionFeedback();
 
   useEffect(() => {
     if (!open) return;
@@ -120,6 +124,7 @@ export function UploadCvModal({
   function handleAnalyzePdf() {
     if (!file) return;
     setError(null);
+    extractFeedback.setLoading();
 
     const formData = new FormData();
     formData.set("file", file);
@@ -128,9 +133,12 @@ export function UploadCvModal({
       const result = await extractCvFromPdfAction(formData);
       if (!result.ok) {
         setError(result.error);
+        extractFeedback.setError();
         return;
       }
 
+      extractFeedback.setSuccess(500);
+      playCue("ready");
       setExtracted(result.extracted);
       setResumeTitle(
         result.extracted.suggestedResumeTitle ||
@@ -145,9 +153,11 @@ export function UploadCvModal({
     if (!extracted) return;
     if (!updateProfile && !createResume) {
       setError("Select at least one destination (Profile or New Resume).");
+      applyFeedback.setError();
       return;
     }
     setError(null);
+    applyFeedback.setLoading();
 
     startApplying(async () => {
       const result = await applyExtractedCvAction({
@@ -159,19 +169,23 @@ export function UploadCvModal({
 
       if (!result.ok) {
         setError(result.error);
+        applyFeedback.setError();
         return;
       }
 
-      if (result.createdResume && onResumeCreated) {
-        onResumeCreated(result.createdResume);
-      }
+      applyFeedback.setSuccess(500);
+      window.setTimeout(() => {
+        if (result.createdResume && onResumeCreated) {
+          onResumeCreated(result.createdResume);
+        }
 
-      setAppliedSummary({
-        updatedProfile: result.updatedProfile,
-        addedExperiencesCount: result.addedExperiencesCount,
-        createdResume: result.createdResume,
-      });
-      router.refresh();
+        setAppliedSummary({
+          updatedProfile: result.updatedProfile,
+          addedExperiencesCount: result.addedExperiencesCount,
+          createdResume: result.createdResume,
+        });
+        router.refresh();
+      }, 450);
     });
   }
 
@@ -232,6 +246,7 @@ export function UploadCvModal({
           >
             <button
               type="button"
+              data-cuelume-close=""
               onClick={handleClose}
               aria-label="Close upload CV dialog"
               className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-elevated)] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)]"
@@ -522,19 +537,20 @@ export function UploadCvModal({
                   >
                     Choose another PDF
                   </button>
-                  <button
+                  <ActionButton
                     type="button"
-                    disabled={isApplying}
+                    status={applyFeedback.status}
+                    loading={isApplying}
                     onClick={handleApply}
-                    className="inline-flex h-10 items-center gap-2 rounded-[12px] bg-[var(--ink-primary)] px-5 text-xs font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90 disabled:opacity-60"
+                    idleIcon={<CheckCircle className="h-4 w-4 shrink-0" strokeWidth={2} />}
+                    loadingLabel="Saving details…"
+                    successLabel="Imported!"
+                    errorLabel="Failed"
+                    emphasis="strong"
+                    className="h-10 rounded-[12px] bg-[var(--ink-primary)] px-5 text-xs font-semibold text-[var(--ink-inverse)] hover:opacity-90 disabled:opacity-60"
                   >
-                    <CheckCircle className="h-4 w-4" strokeWidth={2} />
-                    <span>
-                      {isApplying
-                        ? "Saving details…"
-                        : "Apply to Profile & Create Resume"}
-                    </span>
-                  </button>
+                    Apply to Profile &amp; Create Resume
+                  </ActionButton>
                 </div>
               </div>
             ) : (
@@ -629,24 +645,28 @@ export function UploadCvModal({
                 <div className="flex items-center justify-end gap-2 pt-1">
                   <button
                     type="button"
+                    data-cuelume-close=""
                     onClick={handleClose}
                     className="inline-flex h-10 items-center rounded-[12px] bg-[var(--surface-elevated)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-stone)]"
                   >
                     Cancel
                   </button>
-                  <button
+                  <ActionButton
                     type="button"
-                    disabled={!file || isExtracting}
+                    status={extractFeedback.status}
+                    loading={isExtracting}
+                    disabled={!file}
+                    playLoadingSound
                     onClick={handleAnalyzePdf}
-                    className="inline-flex h-10 items-center gap-2 rounded-[12px] bg-[var(--ink-primary)] px-5 text-xs font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                    idleIcon={<Spark className="h-4 w-4 shrink-0" strokeWidth={2} />}
+                    loadingLabel="Analyzing PDF with Gemini…"
+                    successLabel="Extracted!"
+                    errorLabel="Failed"
+                    emphasis="strong"
+                    className="h-10 rounded-[12px] bg-[var(--ink-primary)] px-5 text-xs font-semibold text-[var(--ink-inverse)] hover:opacity-90 disabled:opacity-50"
                   >
-                    <Spark className="h-4 w-4" strokeWidth={2} />
-                    <span>
-                      {isExtracting
-                        ? "Analyzing PDF with Gemini…"
-                        : "Analyze CV"}
-                    </span>
-                  </button>
+                    Analyze CV
+                  </ActionButton>
                 </div>
               </div>
             )}

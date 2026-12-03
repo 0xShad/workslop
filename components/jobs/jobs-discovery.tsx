@@ -32,6 +32,7 @@ import {
 } from "@/lib/jobs/schemas";
 import { MatchScoreBadge } from "@/components/jobs/match-score-badge";
 import { JobDetailPanel } from "@/components/jobs/job-detail-panel";
+import { playCue } from "@/lib/sound/cuelume";
 
 interface JobsDiscoveryProps {
   initialListings: MatchedJobListing[];
@@ -206,6 +207,7 @@ export function JobsDiscovery({
 
       if (!result.ok) {
         setBannerError(result.error);
+        playCue("error");
         return;
       }
 
@@ -229,9 +231,11 @@ export function JobsDiscovery({
 
       if (!result.ok) {
         setBannerError(result.error);
+        playCue("error");
         return;
       }
 
+      playCue("success");
       setTrackedJobMap((prev) => ({
         ...prev,
         [jobId]: result.applicationId,

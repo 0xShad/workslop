@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   CheckCircle,
   EditPencil,
+  FloppyDisk,
   GraduationCap,
   Plus,
   Spark,
@@ -15,6 +16,7 @@ import {
   Xmark,
 } from "iconoir-react";
 import { TagInput } from "@/components/profile/tag-input";
+import { ActionButton, useActionFeedback } from "@/components/ui/action-button";
 import {
   addExperienceAction,
   deleteExperienceAction,
@@ -112,6 +114,7 @@ export function ProfileEditor({
   const [profileError, setProfileError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [isSavingProfile, startSavingProfile] = useTransition();
+  const profileSaveFeedback = useActionFeedback();
 
   // Experiences state
   const [experiences, setExperiences] =
@@ -121,6 +124,7 @@ export function ProfileEditor({
   const [expError, setExpError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [isSavingExp, startSavingExp] = useTransition();
+  const expSaveFeedback = useActionFeedback();
 
   useEffect(() => {
     if (!toast) return;
@@ -142,9 +146,11 @@ export function ProfileEditor({
 
     if (graduationYear.trim() && Number.isNaN(parsedYear)) {
       setProfileError("Graduation year must be a valid 4-digit year.");
+      profileSaveFeedback.setError();
       return;
     }
 
+    profileSaveFeedback.setLoading();
     startSavingProfile(async () => {
       const result = await updateProfileAction({
         fullName,
@@ -160,9 +166,11 @@ export function ProfileEditor({
 
       if (!result.ok) {
         setProfileError(result.error);
+        profileSaveFeedback.setError();
         return;
       }
 
+      profileSaveFeedback.setSuccess();
       showToast("Profile saved");
     });
   }
@@ -202,6 +210,7 @@ export function ProfileEditor({
       skillsUsed: draft.skillsUsed,
     };
 
+    expSaveFeedback.setLoading();
     startSavingExp(async () => {
       const result = draft.id
         ? await updateExperienceAction(draft.id, payload)
@@ -209,6 +218,7 @@ export function ProfileEditor({
 
       if (!result.ok) {
         setExpError(result.error);
+        expSaveFeedback.setError();
         return;
       }
 
@@ -222,7 +232,10 @@ export function ProfileEditor({
         showToast("Experience added");
       }
 
-      setEditorOpen(false);
+      expSaveFeedback.setSuccess(500);
+      window.setTimeout(() => {
+        setEditorOpen(false);
+      }, 450);
     });
   }
 
@@ -301,13 +314,19 @@ export function ProfileEditor({
             ) : null}
           </div>
 
-          <button
+          <ActionButton
             type="submit"
-            disabled={isSavingProfile}
-            className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-[12px] bg-[var(--ink-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90 disabled:opacity-60 sm:self-auto"
+            status={profileSaveFeedback.status}
+            loading={isSavingProfile}
+            idleIcon={<FloppyDisk className="h-4 w-4 shrink-0" strokeWidth={2} />}
+            loadingLabel="Saving…"
+            successLabel="Saved"
+            errorLabel="Failed"
+            emphasis="strong"
+            className="h-10 self-start rounded-[12px] bg-[var(--ink-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] hover:opacity-90 disabled:opacity-60 sm:self-auto"
           >
-            <span>{isSavingProfile ? "Saving…" : "Save changes"}</span>
-          </button>
+            Save changes
+          </ActionButton>
         </div>
 
         {profileError ? (
@@ -878,22 +897,30 @@ export function ProfileEditor({
                 <div className="flex items-center justify-end gap-2 pt-2">
                   <button
                     type="button"
+                    data-cuelume-close=""
                     onClick={() => setEditorOpen(false)}
                     className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--border-strong)] px-4 text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-cream)]"
                   >
                     Cancel
                   </button>
-                  <button
+                  <ActionButton
                     type="submit"
-                    disabled={isSavingExp}
-                    className="inline-flex h-10 items-center justify-center rounded-full bg-[var(--accent-primary)] px-5 text-xs font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+                    status={expSaveFeedback.status}
+                    loading={isSavingExp}
+                    idleIcon={
+                      draft.id ? (
+                        <FloppyDisk className="h-3.5 w-3.5 shrink-0" strokeWidth={2.1} />
+                      ) : (
+                        <Plus className="h-3.5 w-3.5 shrink-0" strokeWidth={2.3} />
+                      )
+                    }
+                    loadingLabel="Saving…"
+                    successLabel={draft.id ? "Saved" : "Added"}
+                    errorLabel="Failed"
+                    className="h-10 rounded-full bg-[var(--accent-primary)] px-5 text-xs font-semibold text-[var(--ink-inverse)] hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
                   >
-                    {isSavingExp
-                      ? "Saving…"
-                      : draft.id
-                        ? "Save experience"
-                        : "Add experience"}
-                  </button>
+                    {draft.id ? "Save experience" : "Add experience"}
+                  </ActionButton>
                 </div>
               </form>
             </motion.div>

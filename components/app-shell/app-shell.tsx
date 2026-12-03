@@ -29,6 +29,7 @@ import {
 } from "iconoir-react";
 import { signOutAction } from "@/lib/auth/actions";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { SoundToggle } from "@/components/sound/sound-toggle";
 import { QuickLogApplicationModal } from "@/components/app-shell/quick-log-application-modal";
 import type { ShellUserInfo } from "@/components/app-shell/sidebar-user-badge";
 
@@ -151,9 +152,11 @@ export function AppShell({ children, userInfo }: AppShellProps) {
           </Link>
 
           <div className="flex items-center gap-2">
+            <SoundToggle />
             <ThemeToggle />
             <button
               type="button"
+              data-cuelume-open=""
               onClick={() => setDrawerOpen(true)}
               aria-label="Open navigation menu"
               className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-cream)] text-[var(--ink-primary)]"
@@ -201,6 +204,7 @@ export function AppShell({ children, userInfo }: AppShellProps) {
                       key={item.label}
                       href={item.href}
                       data-tour={item.tourId}
+                      data-cuelume-navigate=""
                       aria-current={active ? "page" : undefined}
                       className={`relative flex h-[46px] items-center gap-3 rounded-[30px] px-4 text-[15px] transition-colors ${
                         active
@@ -240,6 +244,7 @@ export function AppShell({ children, userInfo }: AppShellProps) {
             <div className="flex flex-col gap-3">
               <button
                 type="button"
+                data-cuelume-open=""
                 onClick={() => setQuickLogOpen(true)}
                 className="flex items-center justify-center gap-2 rounded-[24px] bg-[#0b0c0b] px-4 py-2.5 text-white transition-opacity hover:opacity-90 dark:bg-white dark:text-[#0b0c0b]"
               >
@@ -301,6 +306,8 @@ export function AppShell({ children, userInfo }: AppShellProps) {
               <div className="relative">
                 <button
                   type="button"
+                  data-cuelume-open={notifOpen ? undefined : ""}
+                  data-cuelume-close={notifOpen ? "" : undefined}
                   onClick={() => {
                     setNotifOpen((prev) => !prev);
                     setAccountMenuOpen(false);
@@ -344,6 +351,8 @@ export function AppShell({ children, userInfo }: AppShellProps) {
               <div className="relative">
                 <button
                   type="button"
+                  data-cuelume-open={accountMenuOpen ? undefined : ""}
+                  data-cuelume-close={accountMenuOpen ? "" : undefined}
                   onClick={() => {
                     setAccountMenuOpen((prev) => !prev);
                     setNotifOpen(false);
@@ -398,6 +407,12 @@ export function AppShell({ children, userInfo }: AppShellProps) {
                           Appearance
                         </span>
                         <ThemeToggle />
+                      </div>
+                      <div className="mb-1.5 flex items-center justify-between rounded-xl px-3 py-1.5">
+                        <span className="text-xs font-medium text-[var(--ink-muted)]">
+                          Sounds
+                        </span>
+                        <SoundToggle />
                       </div>
 
                       <div className="my-1 border-t border-[var(--border-hairline)]" />
@@ -463,6 +478,7 @@ export function AppShell({ children, userInfo }: AppShellProps) {
                     </Link>
                     <button
                       type="button"
+                      data-cuelume-close=""
                       onClick={() => setDrawerOpen(false)}
                       aria-label="Close navigation menu"
                       className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-cream)]"
@@ -534,6 +550,7 @@ export function AppShell({ children, userInfo }: AppShellProps) {
                 <div className="space-y-3 border-t border-[var(--border-hairline)] pt-4">
                   <button
                     type="button"
+                    data-cuelume-open=""
                     onClick={() => {
                       setDrawerOpen(false);
                       setQuickLogOpen(true);

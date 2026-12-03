@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Plus, WarningTriangle, Xmark } from "iconoir-react";
+import { ActionButton, useActionFeedback } from "@/components/ui/action-button";
 import { createApplicationAction } from "@/lib/applications/actions";
 import {
   APPLICATION_STATUSES,
@@ -68,6 +69,7 @@ export function AddApplicationModal({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const submitFeedback = useActionFeedback();
 
   useEffect(() => {
     if (!open) return;
@@ -144,9 +146,11 @@ export function AddApplicationModal({
         parsed.error.issues[0]?.message ??
           "Please fix the highlighted fields."
       );
+      submitFeedback.setError();
       return;
     }
 
+    submitFeedback.setLoading();
     startTransition(async () => {
       const result = await createApplicationAction(payload);
       if (!result.ok) {
@@ -154,14 +158,18 @@ export function AddApplicationModal({
         if (result.fieldErrors) {
           setFieldErrors(result.fieldErrors);
         }
+        submitFeedback.setError();
         return;
       }
 
-      setForm(INITIAL_FORM);
-      setFieldErrors({});
-      setFormError(null);
-      onCreated(result.application, result.activity);
-      onClose();
+      submitFeedback.setSuccess(500);
+      window.setTimeout(() => {
+        setForm(INITIAL_FORM);
+        setFieldErrors({});
+        setFormError(null);
+        onCreated(result.application, result.activity);
+        onClose();
+      }, 450);
     });
   };
 
@@ -221,6 +229,7 @@ export function AddApplicationModal({
               </div>
               <button
                 type="button"
+                data-cuelume-close=""
                 onClick={handleClose}
                 disabled={isPending}
                 aria-label="Close modal"
@@ -471,20 +480,25 @@ export function AddApplicationModal({
               <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[var(--border-hairline)] bg-[var(--surface-cream)]/60 px-5 py-4 sm:px-6">
                 <button
                   type="button"
+                  data-cuelume-close=""
                   onClick={handleClose}
                   disabled={isPending}
                   className="rounded-full border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-4 py-2 text-xs font-semibold text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)] disabled:opacity-50"
                 >
                   Cancel
                 </button>
-                <button
+                <ActionButton
                   type="submit"
-                  disabled={isPending}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-5 py-2 text-xs font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+                  status={submitFeedback.status}
+                  loading={isPending}
+                  idleIcon={<Plus className="h-3.5 w-3.5 shrink-0" strokeWidth={2.4} />}
+                  loadingLabel="Saving..."
+                  successLabel="Added"
+                  errorLabel="Failed"
+                  className="rounded-full bg-[var(--accent-primary)] px-5 py-2 text-xs font-semibold text-[var(--ink-inverse)] hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
                 >
-                  <Plus className="h-3.5 w-3.5" strokeWidth={2.4} />
-                  <span>{isPending ? "Saving..." : "Save Application"}</span>
-                </button>
+                  Save Application
+                </ActionButton>
               </div>
             </form>
           </motion.div>

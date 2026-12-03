@@ -15,6 +15,7 @@ import {
   WarningCircle,
 } from "iconoir-react";
 import { TagInput } from "@/components/profile/tag-input";
+import { ActionButton, useActionFeedback } from "@/components/ui/action-button";
 import { completeOnboardingAction } from "@/lib/profile/actions";
 import {
   CAREER_STAGE_OPTIONS,
@@ -73,6 +74,7 @@ export function OnboardingFlow({ profile }: OnboardingFlowProps) {
   const [bio, setBio] = useState(profile.bio || "");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const finishFeedback = useActionFeedback();
 
   function handleNext() {
     setError(null);
@@ -93,9 +95,11 @@ export function OnboardingFlow({ profile }: OnboardingFlowProps) {
 
     if (graduationYear.trim() && Number.isNaN(parsedYear)) {
       setError("Graduation year must be a valid 4-digit year (e.g., 2026).");
+      finishFeedback.setError();
       return;
     }
 
+    finishFeedback.setLoading();
     startTransition(async () => {
       const result = await completeOnboardingAction({
         fullName,
@@ -111,11 +115,15 @@ export function OnboardingFlow({ profile }: OnboardingFlowProps) {
 
       if (!result.ok) {
         setError(result.error);
+        finishFeedback.setError();
         return;
       }
 
-      router.push("/app");
-      router.refresh();
+      finishFeedback.setSuccess(500);
+      window.setTimeout(() => {
+        router.push("/app");
+        router.refresh();
+      }, 450);
     });
   }
 
@@ -155,6 +163,7 @@ export function OnboardingFlow({ profile }: OnboardingFlowProps) {
               <button
                 key={item.id}
                 type="button"
+                data-cuelume-select=""
                 onClick={() => {
                   setError(null);
                   setStep(item.id);
@@ -475,16 +484,19 @@ export function OnboardingFlow({ profile }: OnboardingFlowProps) {
                 <ArrowRight className="h-4 w-4" strokeWidth={2} />
               </button>
             ) : (
-              <button
+              <ActionButton
                 type="submit"
-                disabled={isPending}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+                status={finishFeedback.status}
+                loading={isPending}
+                idleIcon={<CheckCircle className="h-4 w-4 shrink-0" strokeWidth={2} />}
+                loadingLabel="Saving profile…"
+                successLabel="All set!"
+                errorLabel="Failed"
+                emphasis="strong"
+                className="h-10 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
               >
-                <span>{isPending ? "Saving profile…" : "Finish setup"}</span>
-                {!isPending ? (
-                  <CheckCircle className="h-4 w-4" strokeWidth={2} />
-                ) : null}
-              </button>
+                Finish setup
+              </ActionButton>
             )}
           </div>
         </form>

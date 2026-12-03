@@ -26,6 +26,7 @@ import {
   getMatchTone,
   MatchScoreBadge,
 } from "@/components/jobs/match-score-badge";
+import { ActionButton } from "@/components/ui/action-button";
 
 interface JobDetailPanelProps {
   item: MatchedJobListing;
@@ -114,6 +115,7 @@ export function JobDetailPanel({
         {onClose ? (
           <button
             type="button"
+            data-cuelume-close=""
             onClick={onClose}
             aria-label="Close job details"
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface-cream)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
@@ -135,35 +137,47 @@ export function JobDetailPanel({
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
           </Link>
         ) : (
-          <button
+          <ActionButton
             type="button"
-            disabled={savingTracker}
+            loading={savingTracker}
             onClick={() => onSaveToTracker(job.id)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+            idleIcon={<KanbanBoard className="h-4 w-4 shrink-0" strokeWidth={2.1} />}
+            loadingLabel="Saving..."
+            successLabel="In Tracker"
+            className="rounded-full bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--ink-inverse)] hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
           >
-            <KanbanBoard className="h-4 w-4" strokeWidth={2.1} />
-            <span>{savingTracker ? "Saving..." : "Save to Tracker"}</span>
-          </button>
+            Save to Tracker
+          </ActionButton>
         )}
 
-        <button
+        <motion.button
           type="button"
+          data-cuelume-toggle=""
           disabled={savingBookmark}
           onClick={() => onToggleSave(job.id)}
           aria-pressed={isSaved}
+          whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
           className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-60 ${
             isSaved
               ? "bg-[var(--ink-primary)] text-[var(--ink-inverse)]"
               : "bg-[var(--surface-elevated)] text-[var(--ink-primary)] hover:bg-[var(--surface-stone)]"
           }`}
         >
-          <Bookmark
-            className="h-4 w-4"
-            strokeWidth={2}
-            fill={isSaved ? "currentColor" : "none"}
-          />
+          <motion.span
+            key={isSaved ? "saved" : "unsaved"}
+            initial={prefersReducedMotion ? false : { scale: 0.7 }}
+            animate={{ scale: 1 }}
+            transition={{ type: "spring", bounce: 0, duration: 0.24 }}
+            className="inline-flex items-center justify-center"
+          >
+            <Bookmark
+              className="h-4 w-4"
+              strokeWidth={2}
+              fill={isSaved ? "currentColor" : "none"}
+            />
+          </motion.span>
           <span>{isSaved ? "Saved" : "Save"}</span>
-        </button>
+        </motion.button>
 
         <Link
           href={`/app/studio?job=${encodeURIComponent(job.id)}`}

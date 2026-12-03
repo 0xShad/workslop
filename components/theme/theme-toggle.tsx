@@ -85,6 +85,7 @@ export function ThemeToggle({
       <button
         type="button"
         onClick={toggleTheme}
+        data-cuelume-toggle=""
         aria-label={label}
         title={label}
         className={cn(
@@ -107,6 +108,7 @@ export function ThemeToggle({
     <button
       type="button"
       onClick={toggleTheme}
+      data-cuelume-toggle=""
       aria-label={label}
       title={label}
       className={cn(

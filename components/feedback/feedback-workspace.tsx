@@ -15,6 +15,7 @@ import {
   WarningTriangle,
 } from "iconoir-react";
 import { submitFeedbackAction } from "@/lib/feedback/actions";
+import { ActionButton, useActionFeedback } from "@/components/ui/action-button";
 import {
   ALLOWED_FEEDBACK_IMAGE_TYPES,
   FEEDBACK_CATEGORIES,
@@ -88,6 +89,7 @@ export function FeedbackWorkspace({
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [isSubmitting, startSubmitting] = useTransition();
+  const submitFeedback = useActionFeedback();
 
   useEffect(() => {
     if (!toast) return;
@@ -142,10 +144,12 @@ export function FeedbackWorkspace({
       formData.set("attachment", file);
     }
 
+    submitFeedback.setLoading();
     startSubmitting(async () => {
       const result = await submitFeedbackAction(formData);
       if (!result.ok) {
         setError(result.error);
+        submitFeedback.setError();
         return;
       }
 
@@ -154,6 +158,7 @@ export function FeedbackWorkspace({
       setMessage("");
       handleSelectFile(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
+      submitFeedback.setSuccess();
       setToast("Feedback sent! Thank you for helping shape workslop.");
     });
   }
@@ -219,6 +224,7 @@ export function FeedbackWorkspace({
                   <button
                     key={item}
                     type="button"
+                    data-cuelume-select=""
                     onClick={() => setCategory(item)}
                     aria-pressed={active}
                     className={`flex flex-col items-start gap-2 rounded-[18px] bg-[var(--surface-elevated)] p-4 text-left transition-all ${
@@ -417,14 +423,19 @@ export function FeedbackWorkspace({
                 {userEmail}
               </span>
             </p>
-            <button
+            <ActionButton
               type="submit"
-              disabled={isSubmitting}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-[12px] bg-[var(--ink-primary)] px-6 text-sm font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90 disabled:opacity-60"
+              status={submitFeedback.status}
+              loading={isSubmitting}
+              idleIcon={<SendDiagonal className="h-4 w-4 shrink-0" strokeWidth={2} />}
+              loadingLabel="Sending…"
+              successLabel="Sent!"
+              errorLabel="Failed"
+              emphasis="strong"
+              className="h-11 rounded-[12px] bg-[var(--ink-primary)] px-6 text-sm font-semibold text-[var(--ink-inverse)] hover:opacity-90 disabled:opacity-60"
             >
-              <SendDiagonal className="h-4 w-4" strokeWidth={2} />
-              <span>{isSubmitting ? "Sending…" : "Submit feedback"}</span>
-            </button>
+              Submit feedback
+            </ActionButton>
           </div>
         </form>
 
