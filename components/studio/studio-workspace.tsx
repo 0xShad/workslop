@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
+  CloudUpload,
   Page,
   PasteClipboard,
   ShieldCheck,
@@ -28,6 +29,7 @@ import {
 import { ReviewDiffPanel } from "@/components/studio/review-diff-panel";
 import { RecentSessionsList } from "@/components/studio/recent-sessions-list";
 import { ResumeHubTabs } from "@/components/studio/resume-hub-tabs";
+import { UploadCvModal } from "@/components/resumes/upload-cv-modal";
 
 interface StudioWorkspaceProps {
   initialResumes: ResumeRecord[];
@@ -82,6 +84,7 @@ export function StudioWorkspace({
   const prefersReducedMotion = useReducedMotion();
 
   const [resumes, setResumes] = useState<ResumeRecord[]>(initialResumes);
+  const [uploadCvOpen, setUploadCvOpen] = useState(false);
   const [sessions, setSessions] =
     useState<AiTailoringSessionRecord[]>(initialSessions);
 
@@ -326,9 +329,18 @@ export function StudioWorkspace({
         </div>
       </div>
 
-      {/* Unified AI Tailor | My Resumes Switcher */}
+      {/* Unified AI Tailor | My Resumes Switcher + Upload CV CTA */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ResumeHubTabs active="studio" />
+
+        <button
+          type="button"
+          onClick={() => setUploadCvOpen(true)}
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--surface-cream)] px-4 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
+        >
+          <CloudUpload className="h-4 w-4" strokeWidth={2} />
+          <span>Upload CV (PDF)</span>
+        </button>
       </div>
 
       {!hasGeminiConfigured ? (
@@ -719,6 +731,15 @@ export function StudioWorkspace({
         activeSessionId={activeSessionId}
         resumeTitleById={resumeTitleById}
         onSelectSession={handleSelectRecentSession}
+      />
+
+      <UploadCvModal
+        open={uploadCvOpen}
+        onClose={() => setUploadCvOpen(false)}
+        onResumeCreated={(created) => {
+          setResumes((prev) => [created, ...prev]);
+          setSelectedResumeId(created.id);
+        }}
       />
     </div>
   );

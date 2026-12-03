@@ -92,24 +92,46 @@ export function RoadmapStepFlow() {
   const [activeIndex, setActiveIndex] = useState<number>(0);
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="space-y-6 pb-12">
       {/* Minimal Editorial Header */}
-      <div className="space-y-1.5">
-        <p className="inline-flex items-center gap-2 text-xs font-medium text-[var(--ink-muted)]">
-          <span
-            className="h-2 w-2 rounded-full bg-[#34a45d]"
-            aria-hidden="true"
-          />
-          <span>Currently in Phase 1 · MVP Workspace</span>
-        </p>
+      <div className="space-y-1">
         <h1 className="text-3xl font-bold leading-[1.12] tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[38px]">
           Roadmap
         </h1>
         <p className="max-w-lg text-sm text-[var(--ink-muted)]">
-          Where workslop is today and what we&apos;re building next. Hover or
-          select any phase to read more.
+          Where workslop is today and what we&apos;re building next.
         </p>
       </div>
+
+      {/* Top Spotlight Purple Hero Card (#3b34a4 — matches Home & Find Jobs) */}
+      <section className="flex flex-col items-start justify-between gap-5 rounded-[22px] bg-[#3b34a4] p-6 text-white sm:flex-row sm:items-center sm:p-7">
+        <div className="max-w-xl space-y-2">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold tracking-wide text-white">
+            <span
+              className="h-1.5 w-1.5 rounded-full bg-[#6ab760]"
+              aria-hidden="true"
+            />
+            <span>Phase 1 · Live Now</span>
+          </span>
+          <h2 className="text-xl font-bold leading-snug tracking-[-0.025em] sm:text-2xl">
+            Building the calmest job-search workspace for students &amp; fresh
+            grads.
+          </h2>
+          <p className="text-sm leading-relaxed text-white/80">
+            We&apos;re shipping in focused phases — starting with the core MVP
+            workspace today, followed by live PH job aggregators, interview
+            prep, and global roles.
+          </p>
+        </div>
+
+        <Link
+          href="/app/feedback"
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-[12px] bg-[#0b0c0b] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+        >
+          <span>Suggest a feature</span>
+          <ArrowRight className="h-4 w-4" strokeWidth={2} />
+        </Link>
+      </section>
 
       {/* Ultra-Minimal Framer Step-Flow Stage */}
       <section
