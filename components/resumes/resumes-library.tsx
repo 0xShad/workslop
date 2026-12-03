@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Check,
+  CloudUpload,
   Copy,
   EditPencil,
   Page,
@@ -28,6 +29,7 @@ import {
   type ResumeTemplateKey,
 } from "@/lib/resumes/schema";
 import { ResumeHubTabs } from "@/components/studio/resume-hub-tabs";
+import { UploadCvModal } from "@/components/resumes/upload-cv-modal";
 
 interface ResumesLibraryProps {
   initialResumes: ResumeRecord[];
@@ -67,6 +69,7 @@ export function ResumesLibrary({
 
   const [resumes, setResumes] = useState<ResumeRecord[]>(initialResumes);
   const [createOpen, setCreateOpen] = useState(false);
+  const [uploadCvOpen, setUploadCvOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<ResumeRecord | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [isCreating, startCreateTransition] = useTransition();
@@ -223,12 +226,14 @@ export function ResumesLibrary({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <Link
-            href="/app/settings"
-            className="inline-flex h-11 items-center justify-center rounded-[12px] bg-[var(--surface-cream)] px-4 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
+          <button
+            type="button"
+            onClick={() => setUploadCvOpen(true)}
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[12px] bg-[var(--surface-cream)] px-4 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
           >
-            Edit profile
-          </Link>
+            <CloudUpload className="h-4 w-4" strokeWidth={2} />
+            <span>Upload CV (PDF)</span>
+          </button>
           <button
             type="button"
             onClick={openCreateModal}
@@ -656,6 +661,18 @@ export function ResumesLibrary({
           </motion.div>
         ) : null}
       </AnimatePresence>
+
+      <UploadCvModal
+        open={uploadCvOpen}
+        onClose={() => setUploadCvOpen(false)}
+        onResumeCreated={(created) => {
+          setResumes((prev) => [created, ...prev]);
+          setToast({
+            kind: "success",
+            message: `Imported CV and created "${created.title}".`,
+          });
+        }}
+      />
     </div>
   );
 }
