@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
@@ -53,18 +53,12 @@ export function SettingsWorkspace({
   email,
   readiness,
 }: SettingsWorkspaceProps) {
+  const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
   const searchParams = useSearchParams();
   const initialTab: SettingsTabId =
     searchParams.get("tab") === "preferences" ? "preferences" : "profile";
   const [activeTab, setActiveTab] = useState<SettingsTabId>(initialTab);
-  const [tourToast, setTourToast] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!tourToast) return;
-    const timer = window.setTimeout(() => setTourToast(null), 3200);
-    return () => window.clearTimeout(timer);
-  }, [tourToast]);
 
   function handleShowTourAgain() {
     try {
@@ -72,28 +66,11 @@ export function SettingsWorkspace({
     } catch {
       // Ignore storage errors in restricted browsing modes
     }
-    setTourToast("Guided tour queued — coming soon!");
+    router.push("/app?tour=1");
   }
 
   return (
     <div className="space-y-6 pb-12">
-      {/* Floating feedback toast */}
-      <AnimatePresence>
-        {tourToast ? (
-          <motion.div
-            role="status"
-            aria-live="polite"
-            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-            animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-            transition={TAB_SPRING}
-            className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-[var(--ink-primary)] px-4 py-2.5 text-xs font-semibold text-[var(--ink-inverse)] shadow-lg"
-          >
-            <CheckCircle className="h-4 w-4 text-[#4cd07d]" strokeWidth={2.2} />
-            <span>{tourToast}</span>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
       {/* Page Header matching Figma Home & Profile editorial typography */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">

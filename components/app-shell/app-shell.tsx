@@ -38,6 +38,7 @@ interface NavItem {
   icon: ComponentType<{ className?: string; strokeWidth?: number }>;
   match: (pathname: string) => boolean;
   showAppCount?: boolean;
+  tourId?: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -52,6 +53,7 @@ const NAV_ITEMS: NavItem[] = [
     label: "Find jobs",
     icon: Search,
     match: (pathname) => pathname.startsWith("/app/jobs"),
+    tourId: "nav-jobs",
   },
   {
     href: "/app/applications",
@@ -59,6 +61,7 @@ const NAV_ITEMS: NavItem[] = [
     icon: Suitcase,
     match: (pathname) => pathname.startsWith("/app/applications"),
     showAppCount: true,
+    tourId: "nav-applications",
   },
   {
     href: "/app/studio",
@@ -66,6 +69,7 @@ const NAV_ITEMS: NavItem[] = [
     icon: Page,
     match: (pathname) =>
       pathname.startsWith("/app/studio") || pathname.startsWith("/app/resumes"),
+    tourId: "nav-studio",
   },
 ];
 
@@ -196,6 +200,7 @@ export function AppShell({ children, userInfo }: AppShellProps) {
                     <Link
                       key={item.label}
                       href={item.href}
+                      data-tour={item.tourId}
                       aria-current={active ? "page" : undefined}
                       className={`relative flex h-[46px] items-center gap-3 rounded-[30px] px-4 text-[15px] transition-colors ${
                         active
@@ -271,6 +276,7 @@ export function AppShell({ children, userInfo }: AppShellProps) {
 
               <Link
                 href="/app/profile"
+                data-tour="nav-profile"
                 className="flex items-center gap-3 rounded-[24px] bg-[var(--surface-cream)] px-3.5 py-3.5 transition-colors hover:bg-[var(--surface-stone)]/70"
               >
                 <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent-ink)]">

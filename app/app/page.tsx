@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { DashboardView } from "@/components/dashboard/dashboard-view";
+import { ShadrackWalkthrough } from "@/components/walkthrough/shadrack-walkthrough";
 import {
   calculateProfileReadiness,
   formatCareerStageLabel,
@@ -65,18 +66,25 @@ async function DashboardContent() {
   ]);
 
   return (
-    <DashboardView
-      greetingName={greetingName}
-      careerStageLabel={careerStageLabel}
-      profileLocation={profile.location}
-      profileSkills={profile.skills}
-      readiness={readiness}
-      applicationStats={applicationStats}
-      totalApplications={totalApplications}
-      sentThisWeek={sentThisWeek}
-      upcomingReminders={upcomingReminders}
-      homeMetrics={homeMetrics}
-    />
+    <>
+      <DashboardView
+        greetingName={greetingName}
+        careerStageLabel={careerStageLabel}
+        profileLocation={profile.location}
+        profileSkills={profile.skills}
+        readiness={readiness}
+        applicationStats={applicationStats}
+        totalApplications={totalApplications}
+        sentThisWeek={sentThisWeek}
+        upcomingReminders={upcomingReminders}
+        homeMetrics={homeMetrics}
+      />
+      <Suspense fallback={null}>
+        <ShadrackWalkthrough
+          onboardingCompleted={Boolean(profile.onboarding_completed)}
+        />
+      </Suspense>
+    </>
   );
 }
 
