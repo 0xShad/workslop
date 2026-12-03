@@ -22,7 +22,7 @@ const STEPS = [
     title: "Track every step",
     description: "Export PDF, apply on your terms, stay organized.",
     pillBg: "var(--tone-green-pale)",
-    pillColor: "#17643a",
+    pillColor: "var(--status-positive)",
   },
 ] as const;
 

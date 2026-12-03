@@ -6,12 +6,12 @@ import {
 } from "@/components/ui/blurred-text-ticker";
 
 const EARLY_CAREER_ROLES: readonly TickerItem[] = [
-  { label: "Software Interns", color: "#3b34a4" },
+  { label: "Software Interns", color: "#6366f1" },
   { label: "Fresh Graduates", color: "#34a45d" },
   { label: "UI/UX Designers", color: "#f97316" },
-  { label: "Data Analysts", color: "#2563eb" },
-  { label: "Product Builders", color: "#9333ea" },
-  { label: "First-Time Applicants", color: "#e11d48" },
+  { label: "Data Analysts", color: "#3b82f6" },
+  { label: "Product Builders", color: "#a855f7" },
+  { label: "First-Time Applicants", color: "#f43f5e" },
 ];
 
 export function RoleTickerBand() {

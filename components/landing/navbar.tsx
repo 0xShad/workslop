@@ -108,7 +108,7 @@ export function Navbar() {
                 alt="workslop logo"
                 width={24}
                 height={24}
-                className="h-6 w-6 object-contain"
+                className="h-6 w-6 object-contain dark:invert"
                 priority
               />
               <span>workslop</span>

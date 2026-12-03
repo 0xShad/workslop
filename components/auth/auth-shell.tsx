@@ -46,7 +46,7 @@ export function AuthShell({
               alt="workslop logo"
               width={22}
               height={22}
-              className="h-[22px] w-[22px] object-contain"
+              className="h-[22px] w-[22px] object-contain dark:invert"
               priority
             />
             <span>workslop</span>

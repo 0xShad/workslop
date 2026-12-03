@@ -204,7 +204,7 @@ export function ProductPreview() {
                       {selectedJob.matchedSkills.map((skill) => (
                         <span
                           key={skill}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--tone-green-pale)] px-3 py-1 text-sm font-semibold text-[#17643a]"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--tone-green-pale)] px-3 py-1 text-sm font-semibold text-[var(--status-positive)]"
                         >
                           <Check className="h-3.5 w-3.5" strokeWidth={2.2} />
                           {skill}
@@ -283,7 +283,7 @@ export function ProductPreview() {
                               {item.section}
                             </span>
                             {status === "approved" ? (
-                              <span className="rounded-full bg-[var(--tone-green-pale)] px-2.5 py-0.5 text-xs font-semibold text-[#17643a]">
+                              <span className="rounded-full bg-[var(--tone-green-pale)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-positive)]">
                                 Applied
                               </span>
                             ) : status === "dismissed" ? (
