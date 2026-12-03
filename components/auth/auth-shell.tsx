@@ -26,12 +26,12 @@ export function AuthShell({
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[var(--surface-cream)] px-4 py-10 sm:px-6">
       <RetroGrid
         angle={65}
-        cellSize={56}
-        opacity={0.48}
-        lineColor="rgba(11, 12, 11, 0.16)"
+        cellSize={54}
+        opacity={0.75}
+        lineColor="var(--retro-grid-line)"
         fadeColor="var(--surface-cream)"
-        fadeHeight={82}
-        animationSpeed={13}
+        fadeHeight={46}
+        animationSpeed={10}
       />
 
       <div className="relative z-10 w-full max-w-[440px]">

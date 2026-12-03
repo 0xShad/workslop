@@ -35,12 +35,12 @@ export function Hero() {
     >
       <RetroGrid
         angle={65}
-        cellSize={56}
-        opacity={0.5}
-        lineColor="rgba(11, 12, 11, 0.16)"
+        cellSize={54}
+        opacity={0.75}
+        lineColor="var(--retro-grid-line)"
         fadeColor="var(--surface-canvas)"
-        fadeHeight={78}
-        animationSpeed={12}
+        fadeHeight={44}
+        animationSpeed={9}
       />
 
       <div className="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6">
