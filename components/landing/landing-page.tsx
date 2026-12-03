@@ -9,6 +9,7 @@ import { FeaturesGrid } from "./features-grid";
 import { HowItWorks } from "./how-it-works";
 import { FooterCta } from "./footer-cta";
 import { SmoothScroll } from "./smooth-scroll";
+import { RoleTickerBand } from "./role-ticker-band";
 
 export function LandingPage() {
   return (
@@ -19,6 +20,7 @@ export function LandingPage() {
         <main className="flex-1">
           <Hero />
           <div className="py-4 sm:py-6">
+            <RoleTickerBand />
             <ProductPreview />
             <ReviewArc />
             <FeaturesGrid />

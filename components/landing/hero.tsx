@@ -2,13 +2,7 @@
 
 import { useRef } from "react";
 import Link from "next/link";
-import {
-  motion,
-  useMotionValue,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import {
   ArrowDown,
   ArrowRight,
@@ -17,7 +11,7 @@ import {
   MapPin,
   Spark,
 } from "iconoir-react";
-import { HeroGridBackground } from "@/components/ui/background-snippets";
+import { RetroGrid } from "@/components/ui/retro-grid";
 
 const HERO_SPRING = {
   type: "spring" as const,
@@ -34,34 +28,20 @@ export function Hero() {
 
   const cardY = useTransform(scrollYProgress, [0, 1], [0, -24]);
 
-  // Subtle spring-smoothed pointer follow for the Sky Blue hero blob
-  const rawPointerX = useMotionValue(0);
-  const rawPointerY = useMotionValue(0);
-  const pointerX = useSpring(rawPointerX, { stiffness: 45, damping: 24 });
-  const pointerY = useSpring(rawPointerY, { stiffness: 45, damping: 24 });
-
-  function handlePointerMove(event: React.PointerEvent<HTMLElement>) {
-    const rect = sectionRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const normX = (event.clientX - rect.left) / rect.width - 0.5;
-    const normY = (event.clientY - rect.top) / rect.height - 0.5;
-    rawPointerX.set(normX * 70);
-    rawPointerY.set(normY * 50);
-  }
-
-  function handlePointerLeave() {
-    rawPointerX.set(0);
-    rawPointerY.set(0);
-  }
-
   return (
     <section
       ref={sectionRef}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      className="relative -mt-20 flex min-h-[80svh] items-center overflow-hidden bg-white pb-12 pt-28 sm:min-h-[82svh] sm:pb-24 sm:pt-36"
+      className="relative -mt-20 flex min-h-[80svh] items-center overflow-hidden bg-[var(--surface-canvas)] pb-12 pt-28 sm:min-h-[82svh] sm:pb-24 sm:pt-36"
     >
-      <HeroGridBackground pointerX={pointerX} pointerY={pointerY} />
+      <RetroGrid
+        angle={65}
+        cellSize={56}
+        opacity={0.5}
+        lineColor="rgba(11, 12, 11, 0.16)"
+        fadeColor="var(--surface-canvas)"
+        fadeHeight={78}
+        animationSpeed={12}
+      />
 
       <div className="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6">
         <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">

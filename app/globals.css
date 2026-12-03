@@ -226,6 +226,20 @@ body {
   }
 }
 
+/* Smooth GPU-accelerated RetroGrid perspective drift */
+@keyframes retro-grid-drift-y {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 0 var(--retro-cell, 56px), 0 var(--retro-cell, 56px);
+  }
+}
+
+.retro-grid-animate {
+  animation: retro-grid-drift-y var(--retro-speed, 12s) linear infinite;
+}
+
 /* Crisp ATS-friendly PDF print stylesheet for Resume Builder */
 @page {
   size: auto;
