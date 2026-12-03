@@ -27,6 +27,7 @@ import {
   type ResumeRecord,
   type ResumeTemplateKey,
 } from "@/lib/resumes/schema";
+import { ResumeHubTabs } from "@/components/studio/resume-hub-tabs";
 
 interface ResumesLibraryProps {
   initialResumes: ResumeRecord[];
@@ -205,51 +206,49 @@ export function ResumesLibrary({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
+    <div className="space-y-6 pb-12">
+      {/* Editorial Header matching Home & Profile */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-primary)]">
-            Resume Builder
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-3xl">
-            Your resumes
+        <div className="space-y-1">
+          <h1 className="text-3xl font-bold leading-[1.12] tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[38px]">
+            AI resume
           </h1>
-          <p className="mt-1.5 max-w-xl text-sm text-[var(--ink-muted)]">
-            Every new resume starts directly from your verified Student Profile
-            ({profileExperienceCount}{" "}
+          <p className="max-w-xl text-sm text-[var(--ink-muted)]">
+            Every resume starts from your verified profile (
+            {profileExperienceCount}{" "}
             {profileExperienceCount === 1 ? "experience" : "experiences"},{" "}
-            {profileSkillsCount}{" "}
-            {profileSkillsCount === 1 ? "skill" : "skills"}). Tailor versions
-            per role and export crisp ATS PDFs.
+            {profileSkillsCount} {profileSkillsCount === 1 ? "skill" : "skills"}
+            ). Export crisp ATS PDFs anytime.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
-            href="/app/profile"
-            className="inline-flex items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-4 py-2.5 text-xs font-semibold text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+            href="/app/settings"
+            className="inline-flex h-11 items-center justify-center rounded-[12px] bg-[var(--surface-cream)] px-4 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
           >
-            Update Profile
+            Edit profile
           </Link>
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)]"
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[12px] bg-[var(--ink-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90"
           >
             <Plus className="h-4 w-4" strokeWidth={2.2} />
-            <span>New Resume</span>
+            <span>New resume</span>
           </button>
         </div>
       </div>
 
-      {/* Empty State or Library Grid */}
+      {/* Unified AI Tailor | My Resumes Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <ResumeHubTabs active="resumes" />
+      </div>
+
+      {/* Empty State or Warm Cream Library Container */}
       {resumes.length === 0 ? (
-        <div
-          className="rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-6 py-12 text-center sm:px-10 sm:py-16"
-          style={{ boxShadow: "var(--shadow-card)" }}
-        >
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-primary)]">
+        <div className="rounded-[22px] bg-[var(--surface-cream)] px-6 py-14 text-center sm:px-10 sm:py-16">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--surface-elevated)] text-[var(--ink-primary)]">
             <Page className="h-6 w-6" strokeWidth={1.9} />
           </div>
           <h2 className="mt-4 text-lg font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
@@ -264,21 +263,21 @@ export function ResumesLibrary({
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--ink-inverse)] transition-colors hover:bg-[var(--accent-primary-hover)]"
+              className="inline-flex h-11 items-center gap-1.5 rounded-[12px] bg-[var(--ink-primary)] px-5 text-sm font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90"
             >
               <Plus className="h-4 w-4" strokeWidth={2.2} />
               <span>Create Resume from Profile</span>
             </button>
             <Link
               href="/app/profile"
-              className="inline-flex items-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface-cream)] px-4 py-2.5 text-sm font-semibold text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+              className="inline-flex h-11 items-center rounded-[12px] bg-[var(--surface-elevated)] px-4 text-sm font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
             >
               Review Profile first
             </Link>
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 rounded-[22px] bg-[var(--surface-cream)] p-4 sm:grid-cols-2 lg:grid-cols-3">
           {resumes.map((resume) => {
             const busy = isMutating && pendingId === resume.id;
             const expCount = resume.content.experience.length;
@@ -287,15 +286,14 @@ export function ResumesLibrary({
             return (
               <article
                 key={resume.id}
-                style={{ boxShadow: "var(--shadow-card)" }}
-                className="flex flex-col justify-between rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-5 transition-colors hover:border-[var(--border-strong)]"
+                className="flex flex-col justify-between rounded-[18px] bg-[var(--surface-elevated)] p-5 transition-all hover:ring-1 hover:ring-[var(--border-strong)]"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {resume.is_primary ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-ink)]">
-                          <StarSolid className="h-3 w-3 text-[var(--accent-primary)]" />
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#dff3e7] px-2.5 py-0.5 text-[11px] font-semibold text-[#17643a]">
+                          <StarSolid className="h-3 w-3 text-[#34a45d]" />
                           Primary
                         </span>
                       ) : null}

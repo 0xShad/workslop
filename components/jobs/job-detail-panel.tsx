@@ -75,10 +75,10 @@ export function JobDetailPanel({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <MatchScoreBadge score={match.score} showLabel size="md" />
-            <span className="inline-flex items-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface-cream)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ink-secondary)]">
+            <span className="inline-flex items-center rounded-full bg-[var(--surface-elevated)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ink-secondary)]">
               {formatWorkModeLabel(job.work_mode)}
             </span>
-            <span className="inline-flex items-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface-cream)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ink-secondary)]">
+            <span className="inline-flex items-center rounded-full bg-[var(--surface-elevated)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ink-secondary)]">
               {formatEmploymentTypeLabel(job.employment_type)}
             </span>
           </div>
@@ -151,10 +151,10 @@ export function JobDetailPanel({
           disabled={savingBookmark}
           onClick={() => onToggleSave(job.id)}
           aria-pressed={isSaved}
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-60 ${
+          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-60 ${
             isSaved
-              ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]"
-              : "border-[var(--border-hairline)] bg-[var(--surface-cream)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+              ? "bg-[var(--ink-primary)] text-[var(--ink-inverse)]"
+              : "bg-[var(--surface-elevated)] text-[var(--ink-primary)] hover:bg-[var(--surface-stone)]"
           }`}
         >
           <Bookmark
@@ -167,7 +167,7 @@ export function JobDetailPanel({
 
         <Link
           href={`/app/studio?job=${encodeURIComponent(job.id)}`}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--tone-purple)]/25 bg-[var(--tone-purple-pale)] px-3.5 py-2 text-xs font-semibold text-[var(--tone-purple)] transition-colors hover:opacity-90"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#3b34a4] px-3.5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
         >
           <Spark className="h-4 w-4" strokeWidth={2.1} />
           <span>Tailor in AI Studio</span>
@@ -178,7 +178,7 @@ export function JobDetailPanel({
             href={job.apply_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent-primary)]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
           >
             <span>Apply directly</span>
             <OpenNewWindow className="h-3.5 w-3.5" strokeWidth={2.1} />
@@ -189,7 +189,7 @@ export function JobDetailPanel({
       {/* Transparent Match Breakdown */}
       <section
         aria-label="Transparent match breakdown"
-        className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-cream)] p-4 sm:p-5"
+        className="rounded-[18px] bg-[var(--surface-elevated)] p-4 sm:p-5"
       >
         <div className="flex items-center justify-between gap-2">
           <div>
