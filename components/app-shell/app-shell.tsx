@@ -13,22 +13,23 @@ import {
 import {
   Bell,
   ChatBubble,
+  Compass,
   HomeSimple,
   LogOut,
-  Megaphone,
   Menu,
   NavArrowDown,
   Page,
   PageEdit,
+  Plus,
   Search,
   Settings,
-  Spark,
   Suitcase,
   User,
   Xmark,
 } from "iconoir-react";
 import { signOutAction } from "@/lib/auth/actions";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { QuickLogApplicationModal } from "@/components/app-shell/quick-log-application-modal";
 import type { ShellUserInfo } from "@/components/app-shell/sidebar-user-badge";
 
 interface NavItem {
@@ -92,27 +93,22 @@ export function AppShell({ children, userInfo }: AppShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [infoModal, setInfoModal] = useState<"whats-new" | "feedback" | null>(
-    null
-  );
-  const [feedbackText, setFeedbackText] = useState("");
-  const [feedbackSent, setFeedbackSent] = useState(false);
+  const [quickLogOpen, setQuickLogOpen] = useState(false);
 
   const isOnboardingRoute = pathname.startsWith("/app/onboarding");
 
   useEffect(() => {
-    if (!drawerOpen && !accountMenuOpen && !notifOpen && !infoModal) return;
+    if (!drawerOpen && !accountMenuOpen && !notifOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setDrawerOpen(false);
         setAccountMenuOpen(false);
         setNotifOpen(false);
-        setInfoModal(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [drawerOpen, accountMenuOpen, notifOpen, infoModal]);
+  }, [drawerOpen, accountMenuOpen, notifOpen]);
 
   if (isOnboardingRoute) {
     return (
@@ -237,34 +233,40 @@ export function AppShell({ children, userInfo }: AppShellProps) {
 
             {/* Bottom support & account block */}
             <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-3 rounded-[24px] bg-[#0b0c0b] px-4 py-2.5 text-white dark:bg-[#2a2a2d]">
-                <Spark className="h-4 w-4 shrink-0" strokeWidth={2} />
-                <span className="truncate text-[11px] font-semibold">
-                  Built for your first big step
+              <button
+                type="button"
+                onClick={() => setQuickLogOpen(true)}
+                className="flex items-center justify-center gap-2 rounded-[24px] bg-[#0b0c0b] px-4 py-2.5 text-white transition-opacity hover:opacity-90 dark:bg-white dark:text-[#0b0c0b]"
+              >
+                <Plus className="h-4 w-4 shrink-0" strokeWidth={2.3} />
+                <span className="truncate text-xs font-semibold">
+                  Quick log app
                 </span>
-              </div>
+              </button>
 
               <div className="flex flex-col items-start gap-2.5 pl-4">
-                <button
-                  type="button"
-                  onClick={() => setInfoModal("whats-new")}
-                  className="inline-flex items-center gap-3 text-[13px] font-normal text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)]"
+                <Link
+                  href="/app/roadmap"
+                  className={`inline-flex items-center gap-3 text-[13px] transition-colors ${
+                    pathname.startsWith("/app/roadmap")
+                      ? "font-semibold text-[var(--ink-primary)]"
+                      : "font-normal text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+                  }`}
                 >
-                  <Megaphone className="h-4 w-4 shrink-0" strokeWidth={1.8} />
-                  <span>What&apos;s new</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFeedbackSent(false);
-                    setFeedbackText("");
-                    setInfoModal("feedback");
-                  }}
-                  className="inline-flex items-center gap-3 text-[13px] font-normal text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)]"
+                  <Compass className="h-4 w-4 shrink-0" strokeWidth={1.8} />
+                  <span>Roadmap</span>
+                </Link>
+                <Link
+                  href="/app/feedback"
+                  className={`inline-flex items-center gap-3 text-[13px] transition-colors ${
+                    pathname.startsWith("/app/feedback")
+                      ? "font-semibold text-[var(--ink-primary)]"
+                      : "font-normal text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+                  }`}
                 >
                   <ChatBubble className="h-4 w-4 shrink-0" strokeWidth={1.8} />
                   <span>Send feedback</span>
-                </button>
+                </Link>
               </div>
 
               <Link
@@ -504,10 +506,37 @@ export function AppShell({ children, userInfo }: AppShellProps) {
                       <Settings className="h-5 w-5" strokeWidth={1.8} />
                       <span>Settings</span>
                     </Link>
+                    <Link
+                      href="/app/roadmap"
+                      onClick={() => setDrawerOpen(false)}
+                      className="flex h-11 items-center gap-3 rounded-full px-4 text-[15px] text-[var(--ink-muted)] hover:bg-[var(--surface-cream)]/60"
+                    >
+                      <Compass className="h-5 w-5" strokeWidth={1.8} />
+                      <span>Roadmap</span>
+                    </Link>
+                    <Link
+                      href="/app/feedback"
+                      onClick={() => setDrawerOpen(false)}
+                      className="flex h-11 items-center gap-3 rounded-full px-4 text-[15px] text-[var(--ink-muted)] hover:bg-[var(--surface-cream)]/60"
+                    >
+                      <ChatBubble className="h-5 w-5" strokeWidth={1.8} />
+                      <span>Send feedback</span>
+                    </Link>
                   </nav>
                 </div>
 
                 <div className="space-y-3 border-t border-[var(--border-hairline)] pt-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      setQuickLogOpen(true);
+                    }}
+                    className="flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#0b0c0b] text-xs font-semibold text-white dark:bg-white dark:text-[#0b0c0b]"
+                  >
+                    <Plus className="h-4 w-4" strokeWidth={2.2} />
+                    <span>Quick log app</span>
+                  </button>
                   <Link
                     href="/app/profile"
                     onClick={() => setDrawerOpen(false)}
@@ -541,104 +570,11 @@ export function AppShell({ children, userInfo }: AppShellProps) {
           ) : null}
         </AnimatePresence>
 
-        {/* What's new & Feedback spring modal */}
-        <AnimatePresence>
-          {infoModal ? (
-            <div
-              className="no-print fixed inset-0 z-50 flex items-center justify-center p-4"
-              role="dialog"
-              aria-modal="true"
-            >
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setInfoModal(null)}
-                className="fixed inset-0 bg-[var(--surface-scrim)] backdrop-blur-xs"
-              />
-              <motion.div
-                initial={{ opacity: 0, scale: 0.96, y: 10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96, y: 10 }}
-                transition={MODAL_SPRING}
-                className="relative z-10 w-full max-w-md rounded-[22px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6"
-                style={{ boxShadow: "var(--shadow-modal)" }}
-              >
-                <button
-                  type="button"
-                  onClick={() => setInfoModal(null)}
-                  aria-label="Close modal"
-                  className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--ink-muted)] hover:bg-[var(--surface-cream)]"
-                >
-                  <Xmark className="h-4 w-4" strokeWidth={2} />
-                </button>
-
-                {infoModal === "whats-new" ? (
-                  <div className="space-y-4">
-                    <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
-                      What&apos;s new in workslop
-                    </h2>
-                    <ul className="space-y-3 text-sm text-[var(--ink-secondary)]">
-                      <li className="rounded-2xl bg-[var(--surface-cream)] p-3.5">
-                        <p className="font-semibold text-[var(--ink-primary)]">
-                          AI Resume Studio (Gemini)
-                        </p>
-                        <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-                          Review side-by-side truthful suggestions before applying
-                          them to your resume.
-                        </p>
-                      </li>
-                      <li className="rounded-2xl bg-[var(--surface-cream)] p-3.5">
-                        <p className="font-semibold text-[var(--ink-primary)]">
-                          Transparent PH Job Matching
-                        </p>
-                        <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-                          See matched skills and growth areas across curated
-                          internships and fresh-grad roles.
-                        </p>
-                      </li>
-                    </ul>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
-                      Send feedback
-                    </h2>
-                    {feedbackSent ? (
-                      <p className="rounded-2xl bg-[var(--tone-green-pale)] p-4 text-sm font-medium text-[#17643a]">
-                        Thanks for sharing! Your note helps make workslop better
-                        for students and fresh grads.
-                      </p>
-                    ) : (
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          if (!feedbackText.trim()) return;
-                          setFeedbackSent(true);
-                        }}
-                        className="space-y-3"
-                      >
-                        <textarea
-                          rows={4}
-                          value={feedbackText}
-                          onChange={(e) => setFeedbackText(e.target.value)}
-                          placeholder="Tell us what would help your internship or job search most..."
-                          className="w-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-cream)] p-3.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
-                        />
-                        <button
-                          type="submit"
-                          className="inline-flex h-10 w-full items-center justify-center rounded-xl bg-[#0b0c0b] text-sm font-semibold text-white transition-opacity hover:opacity-90 dark:bg-white dark:text-[#0b0c0b]"
-                        >
-                          Submit feedback
-                        </button>
-                      </form>
-                    )}
-                  </div>
-                )}
-              </motion.div>
-            </div>
-          ) : null}
-        </AnimatePresence>
+        {/* Quick Log Application Modal */}
+        <QuickLogApplicationModal
+          open={quickLogOpen}
+          onClose={() => setQuickLogOpen(false)}
+        />
       </div>
     </MotionConfig>
   );
