@@ -42,6 +42,8 @@ interface JobsDiscoveryProps {
   initialLoadError: string | null;
 }
 
+const PAGE_SIZE = 20;
+
 const SHEET_SPRING = {
   type: "spring" as const,
   bounce: 0,
@@ -112,6 +114,7 @@ export function JobsDiscovery({
   );
   const [savedOnly, setSavedOnly] = useState(savedParam);
   const [sortBy, setSortBy] = useState<JobSortOption>("best_match");
+  const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
 
   const [savedJobIds, setSavedJobIds] = useState<string[]>(initialSavedJobIds);
   const [trackedJobMap, setTrackedJobMap] =
@@ -159,6 +162,16 @@ export function JobsDiscovery({
     [initialListings, query, workMode, jobType, savedOnly, sortBy, savedSet]
   );
 
+  const visibleListings = useMemo(
+    () => filteredListings.slice(0, visibleCount),
+    [filteredListings, visibleCount]
+  );
+
+  const remainingCount = Math.max(
+    0,
+    filteredListings.length - visibleListings.length
+  );
+
   const activeSelectedItem = useMemo(() => {
     if (filteredListings.length === 0) return null;
     const found = filteredListings.find(
@@ -194,6 +207,7 @@ export function JobsDiscovery({
     setWorkMode("all");
     setJobType("all");
     setSavedOnly(false);
+    setVisibleCount(PAGE_SIZE);
   };
 
   const handleToggleSave = (jobId: string) => {
@@ -494,7 +508,7 @@ export function JobsDiscovery({
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
           {/* Left Column: Warm Cream Container with White Job Cards */}
           <div className="space-y-2.5 rounded-[22px] bg-[var(--surface-cream)] p-3.5 lg:col-span-5">
-            {filteredListings.map((item) => {
+            {visibleListings.map((item) => {
               const { job, match } = item;
               const isSelected = activeSelectedItem?.job.id === job.id;
               const isSaved = savedSet.has(job.id);
@@ -548,6 +562,11 @@ export function JobsDiscovery({
                     <span className="rounded-full bg-[var(--surface-cream)] px-2.5 py-0.5">
                       {formatEmploymentTypeLabel(job.employment_type)}
                     </span>
+                    {job.source_name ? (
+                      <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-2.5 py-0.5 text-[var(--ink-muted)]">
+                        {job.source_name}
+                      </span>
+                    ) : null}
                     {salaryText ? (
                       <span className="font-mono text-[11px] font-semibold text-[var(--ink-primary)]">
                         {salaryText}
@@ -586,6 +605,19 @@ export function JobsDiscovery({
                 </article>
               );
             })}
+
+            {remainingCount > 0 ? (
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                className="flex w-full items-center justify-center gap-2 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-4 py-3 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
+              >
+                <span>Show more roles</span>
+                <span className="font-mono text-[11px] text-[var(--ink-muted)]">
+                  ({remainingCount} remaining)
+                </span>
+              </button>
+            ) : null}
           </div>
 
           {/* Right Column: Sticky Warm Cream Detail Panel */}

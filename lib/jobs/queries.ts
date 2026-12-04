@@ -71,7 +71,7 @@ export async function getAuthenticatedJobsDiscoveryData(): Promise<JobsDiscovery
       .select(`${JOB_LISTING_COLUMNS}, job_sources ( name, slug )`)
       .eq("is_active", true)
       .order("posted_at", { ascending: false })
-      .limit(100),
+      .limit(250),
     supabase.from("saved_jobs").select("job_id").eq("user_id", user.id),
     supabase
       .from("applications")
