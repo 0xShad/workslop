@@ -13,6 +13,7 @@ import {
   WarningCircle,
 } from "iconoir-react";
 import { ActionButton, useActionFeedback } from "@/components/ui/action-button";
+import { GoogleOAuthButton } from "@/components/auth/google-oauth-button";
 import { signUpAction } from "@/lib/auth/actions";
 
 export function SignupForm() {
@@ -98,6 +99,19 @@ export function SignupForm() {
           <span>{error}</span>
         </div>
       ) : null}
+
+      <GoogleOAuthButton
+        label="Continue with Google"
+        onError={(msg) => setError(msg)}
+      />
+
+      <div className="relative flex items-center py-0.5" aria-hidden="true">
+        <div className="flex-1 border-t border-[var(--border-hairline)]" />
+        <span className="px-3 text-[11px] font-medium uppercase tracking-wider text-[var(--ink-muted)]">
+          or
+        </span>
+        <div className="flex-1 border-t border-[var(--border-hairline)]" />
+      </div>
 
       <div className="space-y-1.5">
         <label
