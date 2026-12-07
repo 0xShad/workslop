@@ -132,7 +132,11 @@ export interface PaginatedJobsResult {
 export async function getPaginatedJobsForUser(
   input: PaginatedJobsQueryInput = {}
 ): Promise<PaginatedJobsResult | null> {
-  const profileData = await getAuthenticatedProfileData();
+  // Fetch Redis daily active jobs in parallel with user auth/profile to eliminate waterfall.
+  const [profileData, activeResult] = await Promise.all([
+    getAuthenticatedProfileData(),
+    getActiveJobListingsCached(),
+  ]);
   if (!profileData) return null;
 
   const { user, profile, experiences } = profileData;
@@ -143,8 +147,7 @@ export async function getPaginatedJobsForUser(
     Math.max(1, Math.floor(input.pageSize ?? DEFAULT_JOBS_PAGE_SIZE))
   );
 
-  const [activeResult, savedResult, trackedResult] = await Promise.all([
-    getActiveJobListingsCached(),
+  const [savedResult, trackedResult] = await Promise.all([
     supabase.from("saved_jobs").select("job_id").eq("user_id", user.id),
     supabase
       .from("applications")

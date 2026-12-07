@@ -1,11 +1,12 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { ExperienceRecord, ProfileRecord } from "@/lib/profile/schemas";
 
-export async function getAuthenticatedProfileData(): Promise<{
+export const getAuthenticatedProfileData = cache(async (): Promise<{
   user: { id: string; email: string | undefined; fullNameMeta: string };
   profile: ProfileRecord;
   experiences: ExperienceRecord[];
-} | null> {
+} | null> => {
   const supabase = await createClient();
   const {
     data: { user },
@@ -27,13 +28,23 @@ export async function getAuthenticatedProfileData(): Promise<{
       user.user_metadata.picture.trim()) ||
     "";
 
-  const { data: existingProfile } = await supabase
-    .from("profiles")
-    .select(
-      "id, full_name, avatar_url, career_stage, university, degree, graduation_year, location, target_roles, skills, skill_levels, bio, onboarding_completed, created_at, updated_at"
-    )
-    .eq("id", user.id)
-    .maybeSingle();
+  const [{ data: existingProfile }, { data: experiencesData }] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select(
+          "id, full_name, avatar_url, career_stage, university, degree, graduation_year, location, target_roles, skills, skill_levels, bio, onboarding_completed, created_at, updated_at"
+        )
+        .eq("id", user.id)
+        .maybeSingle(),
+      supabase
+        .from("profile_experiences")
+        .select(
+          "id, user_id, type, title, organization, start_date, end_date, bullets, skills_used, created_at"
+        )
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+    ]);
 
   let profile: ProfileRecord;
 
@@ -74,14 +85,6 @@ export async function getAuthenticatedProfileData(): Promise<{
     profile = (inserted as ProfileRecord | null) ?? fallbackProfile;
   }
 
-  const { data: experiencesData } = await supabase
-    .from("profile_experiences")
-    .select(
-      "id, user_id, type, title, organization, start_date, end_date, bullets, skills_used, created_at"
-    )
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
-
   return {
     user: {
       id: user.id,
@@ -91,7 +94,7 @@ export async function getAuthenticatedProfileData(): Promise<{
     profile,
     experiences: (experiencesData as ExperienceRecord[] | null) ?? [],
   };
-}
+});
 
 export interface ProfileActivityMetrics {
   totalApplications: number;
