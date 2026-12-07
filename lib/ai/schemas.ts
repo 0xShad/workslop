@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { stripDangerousUnicode } from "@/lib/ai/prompt-guard";
 import {
   resumeContentSchema,
   sanitizeResumeText,
@@ -31,9 +32,7 @@ export type ApplySuggestionsMode = (typeof APPLY_SUGGESTIONS_MODES)[number];
  * - Truncates safely to MAX_JOB_DESCRIPTION_LENGTH.
  */
 export function sanitizeUntrustedJobDescription(text: string): string {
-  const normalized = text
-    .replace(/\r\n?/g, "\n")
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+  const normalized = stripDangerousUnicode(text)
     .replace(
       /<\s*(\/?)\s*(untrusted_job_description|verified_candidate_profile|system|instructions)\b([^>]*)>/gi,
       (_, slash: string, tag: string, rest: string) =>

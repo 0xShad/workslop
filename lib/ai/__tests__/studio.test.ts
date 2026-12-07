@@ -186,14 +186,18 @@ describe("sanitizeUntrustedJobDescription & prompt builder", () => {
 
     expect(prompt.systemInstruction).toContain("NEVER invent");
     expect(prompt.systemInstruction).toContain("missingKeywords");
-    expect(prompt.systemInstruction).toContain("<untrusted_job_description>");
+    const tagMatch = prompt.systemInstruction.match(
+      /<(untrusted_job_description_[a-f0-9]{8})>/
+    );
+    expect(tagMatch).not.toBeNull();
+    const dynamicTag = tagMatch![1];
     expect(prompt.userPrompt).toContain("<verified_candidate_profile>");
     expect(prompt.userPrompt).toContain("</verified_candidate_profile>");
-    expect(prompt.userPrompt).toContain("<untrusted_job_description>");
-    expect(prompt.userPrompt).toContain("</untrusted_job_description>");
+    expect(prompt.userPrompt).toContain(`<${dynamicTag}>`);
+    expect(prompt.userPrompt).toContain(`</${dynamicTag}>`);
     // The injected closing tag must be escaped so only one real closing tag exists
     expect(
-      prompt.userPrompt.match(/<\/untrusted_job_description>/g)?.length
+      prompt.userPrompt.match(new RegExp(`</${dynamicTag}>`, "g"))?.length
     ).toBe(1);
     expect(prompt.userPrompt).toContain("&lt;/untrusted_job_description&gt;");
   });
