@@ -49,7 +49,7 @@ export interface AuthActionResult {
 export function sanitizeRedirectPath(nextPath: string | null | undefined): string {
   if (!nextPath) return "/app";
   if (
-    nextPath.startsWith("/app") &&
+    (nextPath.startsWith("/app") || nextPath.startsWith("/admin")) &&
     !nextPath.startsWith("//") &&
     !nextPath.includes("://")
   ) {

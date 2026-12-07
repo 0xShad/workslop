@@ -40,8 +40,9 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
+  const isAdmin = user?.app_metadata?.role === "admin";
 
-  if (!user && pathname.startsWith("/app")) {
+  if (!user && (pathname.startsWith("/app") || pathname.startsWith("/admin"))) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.searchParams.set("next", pathname);
@@ -52,11 +53,22 @@ export async function updateSession(request: NextRequest) {
     return redirectResponse;
   }
 
-  if (user && AUTH_ROUTES.has(pathname)) {
+  if (user && pathname.startsWith("/admin") && !isAdmin) {
     const appUrl = request.nextUrl.clone();
     appUrl.pathname = "/app";
     appUrl.search = "";
     const redirectResponse = NextResponse.redirect(appUrl);
+    supabaseResponse.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie);
+    });
+    return redirectResponse;
+  }
+
+  if (user && AUTH_ROUTES.has(pathname)) {
+    const targetUrl = request.nextUrl.clone();
+    targetUrl.pathname = isAdmin ? "/admin" : "/app";
+    targetUrl.search = "";
+    const redirectResponse = NextResponse.redirect(targetUrl);
     supabaseResponse.cookies.getAll().forEach((cookie) => {
       redirectResponse.cookies.set(cookie);
     });

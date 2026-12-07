@@ -126,7 +126,9 @@ export async function signInAction(input: {
 
   let destination = sanitizeRedirectPath(input.nextPath);
 
-  if (data.user && destination === "/app") {
+  if (data.user?.app_metadata?.role === "admin") {
+    destination = destination.startsWith("/admin") ? destination : "/admin";
+  } else if (data.user && destination === "/app") {
     const { data: profile } = await supabase
       .from("profiles")
       .select("onboarding_completed")
