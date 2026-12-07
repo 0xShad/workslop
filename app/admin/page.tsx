@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
+  ChatBubble,
   DatabaseBackup,
   Group,
   Page,
@@ -212,6 +213,38 @@ async function AdminOverviewContent() {
           </div>
         </section>
       </div>
+
+      {/* User Feedback Summary Banner */}
+      <section className="flex flex-col justify-between gap-4 rounded-[22px] bg-[var(--surface-cream)] p-6 sm:flex-row sm:items-center">
+        <div className="flex items-start gap-3.5">
+          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface-elevated)] text-[var(--ink-primary)]">
+            <ChatBubble className="h-5 w-5" strokeWidth={1.8} />
+          </span>
+          <div>
+            <h2 className="text-base font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
+              User feedback inbox
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+              <strong className="font-mono font-semibold text-[var(--ink-primary)]">
+                {stats.totalFeedback}
+              </strong>{" "}
+              total submissions ·{" "}
+              <strong className="font-mono font-semibold text-[#b91c1c] dark:text-[#fca5a5]">
+                {stats.bugReportsCount}
+              </strong>{" "}
+              bug reports
+            </p>
+          </div>
+        </div>
+
+        <Link
+          href="/admin/feedback"
+          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[12px] bg-[var(--ink-primary)] px-4 text-xs font-semibold text-[var(--ink-inverse)] transition-opacity hover:opacity-90"
+        >
+          <span>Review all feedback</span>
+          <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+        </Link>
+      </section>
     </div>
   );
 }
