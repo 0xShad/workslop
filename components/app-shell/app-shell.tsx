@@ -143,11 +143,11 @@ export function AppShell({ children, userInfo }: AppShellProps) {
             className="inline-flex items-center gap-2 text-lg font-bold tracking-[-0.03em] text-[var(--ink-primary)]"
           >
             <Image
-              src="/logo.png"
+              src="/workslop_newlogo.png"
               alt="workslop logo"
-              width={22}
-              height={22}
-              className="h-[22px] w-[22px] object-contain dark:invert"
+              width={24}
+              height={24}
+              className="h-6 w-6 rounded-[6px] object-contain"
               priority
             />
             <span>workslop</span>
@@ -180,11 +180,11 @@ export function AppShell({ children, userInfo }: AppShellProps) {
               <Link href="/app" className="flex flex-col gap-0.5 pl-3">
                 <span className="inline-flex items-center gap-2">
                   <Image
-                    src="/logo.png"
+                    src="/workslop_newlogo.png"
                     alt="workslop logo"
-                    width={24}
-                    height={24}
-                    className="h-6 w-6 object-contain dark:invert"
+                    width={26}
+                    height={26}
+                    className="h-[26px] w-[26px] rounded-[7px] object-contain"
                     priority
                   />
                   <span className="text-[25px] font-bold leading-[1.2] tracking-[-0.03em] text-[var(--ink-primary)]">
@@ -478,11 +478,11 @@ export function AppShell({ children, userInfo }: AppShellProps) {
                       className="inline-flex items-center gap-2 text-xl font-bold tracking-[-0.03em]"
                     >
                       <Image
-                        src="/logo.png"
+                        src="/workslop_newlogo.png"
                         alt="workslop logo"
-                        width={22}
-                        height={22}
-                        className="h-[22px] w-[22px] object-contain dark:invert"
+                        width={24}
+                        height={24}
+                        className="h-6 w-6 rounded-[6px] object-contain"
                       />
                       <span>workslop</span>
                     </Link>

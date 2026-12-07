@@ -24,8 +24,8 @@ export const metadata: Metadata = {
   description:
     "Discover relevant internships and entry-level roles, tailor your resume truthfully with AI, and track every application in one calm workspace.",
   icons: {
-    icon: [{ url: "/logo.png", type: "image/png" }],
-    apple: [{ url: "/logo.png", type: "image/png" }],
+    icon: [{ url: "/workslop_newlogo.png", type: "image/png" }],
+    apple: [{ url: "/workslop_newlogo.png", type: "image/png" }],
   },
 };
 
