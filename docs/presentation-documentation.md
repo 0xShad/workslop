@@ -1,133 +1,112 @@
-# workslop — System Documentation, Deployment, Maintenance & User Manual
+# workslop — Project Presentation & User Guide
 
 ---
 
 ## 1. Project Overview and Purpose
 
-### Overview
-workslop is an AI-powered job discovery, resume tailoring, and application management web platform built specifically for students, on-the-job trainees (OJT), and fresh graduates in the Philippines, with an architecture designed to scale globally.
+### What is workslop?
+workslop is an AI-powered job search, resume builder, and application management web platform created specifically for students, interns, on-the-job trainees (OJT), and fresh graduates in the Philippines.
 
-The platform brings the entire early-career job search workflow into one focused workspace:
-- **Job Discovery & Transparent Matching:** Curates daily early-career Philippine job listings (internships, OJTs, and entry-level roles) and computes transparent, skill-by-skill match scores against each student's real profile.
-- **Resume Builder & PDF Import:** Lets students build clean, ATS-friendly resumes or import an existing PDF CV using AI extraction, with full manual review and editing before saving.
-- **AI Resume Studio:** Analyzes a target job description against the student's verified resume and suggests strictly truthful, grounded improvements for their summary and experience bullets, while honestly flagging missing skills rather than fabricating qualifications.
-- **Application Tracker & Dashboard:** Provides a Kanban and table tracker for job applications (Saved, Applied, Interview, Offer, Rejected), follow-up reminders, a 4-week activity heatmap, dynamic daily job-search goals, and an interactive 3D Career Pass on the student's profile.
+Instead of forcing job seekers to jump between scattered job boards, messy spreadsheets, and generic resume templates, workslop brings everything together in one clean, organized workspace:
 
-### Purpose
-Students and fresh graduates often juggle scattered job boards, generic resumes, and unorganized spreadsheets, which leads to missed deadlines and low interview rates. workslop solves this by unifying job discovery, truthful AI-assisted resume tailoring, and application tracking into a single, mobile-responsive platform that protects user privacy and prevents AI fabrication.
+- **Smart Job Discovery:** Refreshes early-career Philippine job opportunities every day and shows each student a clear match score based on their real skills and education.
+- **Resume Builder & CV Import:** Allows students to build a clean, professional resume from scratch or upload an existing PDF resume so the system can organize their details automatically.
+- **Truthful AI Resume Coach:** Reviews a student's resume against a specific job posting and suggests clear wording improvements. It never invents fake experience or skills—instead, it highlights real strengths and honestly points out any missing skills to learn.
+- **Application Tracker & Daily Goals:** Helps students track every job they saved, applied to, or interviewed for, with follow-up reminders, a 4-week activity tracker, and fresh daily goals that reset every morning.
 
-*(Visual Reference: Insert `docs/system-architecture.png` here to illustrate the end-to-end flow from User to Vercel Web App, Upstash Redis, Supabase, and Google Gemini API.)*
+### Purpose of the System
+Many students and fresh graduates struggle to land their first internship or job—not because they lack potential, but because their job search is disorganized and their resumes are not tailored to the roles they want. workslop was built to remove that friction, save time, and help early-career job seekers present their real qualifications with confidence.
+
+*(Insert the System Architecture diagram here.)*
 
 ---
 
-## 2. Deployment Plan, Chosen Method, and Rationale
+## 2. Deployment Plan and Why We Chose It
 
-### Chosen Deployment Method
-workslop uses a **Serverless Jamstack & Managed Cloud Architecture** deployed on **Vercel** with continuous deployment from **GitHub (`main` branch)**, paired with **Supabase Cloud** (PostgreSQL, Authentication, and Object Storage), **Upstash Redis** (serverless HTTP cache), and **Google Cloud APIs** (Gemini 3.5 Flash Lite and Google OAuth 2.0).
+### Our Deployment Method: Cloud-Hosted Serverless Platform
+workslop is deployed on **Vercel** (a modern cloud web hosting platform) connected directly to our **GitHub** project repository, supported by three trusted cloud services:
+- **Supabase Cloud** for storing user data, managing logins (Email and Google Sign-In), and securely saving uploaded files such as profile photos and resumes.
+- **Upstash Redis** as a high-speed daily memory cache so job listings load almost instantly for every user all day long.
+- **Google Gemini AI** to power daily job curation, resume suggestions, and PDF resume reading.
 
-*(Visual Reference: Insert `docs/deployment-architecture.png` here to illustrate the Vercel Edge, Serverless Functions, Vercel Cron Jobs, and Managed Cloud Data Plane.)*
+*(Insert the Deployment Architecture diagram here.)*
 
-### Why This Method Was Chosen
-1. **Zero-Server Overhead & Automatic Scaling (Vercel):** Next.js 16 runs natively on Vercel's Global Edge Network (static assets and `proxy.ts` authentication/role gate) and auto-scaling Node.js 22 Serverless Functions. There are no virtual machines or local Docker containers to patch or maintain.
-2. **Elimination of Separate Worker Hosting:** Earlier prototypes used a separate local Docker n8n instance for job ingestion, which required managing an extra server and created over 180 internal tables in the database. Replacing n8n with native **Vercel Cron Jobs** (`vercel.json`) running directly against secured Next.js API routes (`/api/cron/jobs-sync` and `/api/cron/db-backup`) consolidated the entire backend into one deployable repository.
-3. **Serverless-Safe Performance Caching (Upstash Redis):** Traditional TCP Redis fails or exhausts connections in serverless environments. Upstash Redis operates over HTTPS REST, caching the daily active job pool, dashboard category metrics, and sync locks with a 26-hour TTL so paginated `/api/jobs` reads stay fast all day without hitting PostgreSQL on every page turn.
-4. **Unified Managed Data & Security Plane (Supabase):** Supabase provides managed PostgreSQL with strict Row-Level Security (RLS) across all application tables, built-in Email + Google OAuth 2.0 authentication, and S3-backed Object Storage (`avatars`, `resumes`, and private `db-backups`).
-5. **Automated CI/CD Delivery:** Every commit pushed to `main` on GitHub triggers an automated Vercel production build, running TypeScript typechecking and Next.js bundling before promoting zero-downtime traffic.
-
-### Production Deployment Checklist
-1. Connect the GitHub repository (`main` branch) to Vercel.
-2. Configure encrypted Production Environment Variables in Vercel Project Settings: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, and `CRON_SECRET`.
-3. Update Supabase Authentication URL Configuration with the production Vercel Site URL and `/auth/callback` redirect URL, and enable Google OAuth credentials.
-4. Verify both Vercel Cron Jobs are registered under Vercel Project Settings → Cron Jobs:
-   - Daily PH Jobs Sync: `/api/cron/jobs-sync` at `0 0 * * *` UTC (8:00 AM PHT)
-   - Daily Database Backup: `/api/cron/db-backup` at `0 18 * * *` UTC (2:00 AM PHT)
-5. Confirm HTTP security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) and SSL/TLS 1.3 are active on the production domain.
+### Why We Chose This Approach
+1. **No Physical Servers to Maintain:** Earlier during development, automated background tasks ran on a local computer setup, which meant the system would stop working if that computer turned off. Moving everything to Vercel's cloud platform ensures the website stays online 24/7 and automatically handles increases in student traffic.
+2. **Fast, Reliable Performance:** Using a daily cache means the system does not have to repeatedly search the database every time a student browses job pages. Pages load quickly on both laptops and mobile phones.
+3. **Automatic Updates with Zero Downtime:** Whenever our team approves and publishes an improvement to the project, Vercel automatically builds, checks, and launches the update smoothly without taking the website offline.
+4. **Built-In Security:** All traffic is encrypted with HTTPS, user accounts are isolated so students can only ever see their own private data, and strong password rules plus Google Sign-In protect accounts from unauthorized access.
 
 ---
 
 ## 3. Maintenance and Backup Plan
 
-### Database Backup Strategy (Monthly Full + Daily Differential)
-To protect user profiles, resumes, applications, and platform data against accidental loss or corruption while remaining 100% compatible with serverless deployment, workslop implements an automated **Monthly Full + Daily Differential** backup plan executed daily at **2:00 AM PHT (`0 18 * * *` UTC)** via Vercel Cron:
+### Database Backup Plan (Monthly Full + Daily Differential)
+To guarantee that student profiles, resumes, and application records are never lost due to human error or system issues, workslop runs an automated two-tier backup schedule every night at **2:00 AM Philippine Time**:
 
-- **Monthly Full Backup (Day 1 of Every Month):** Exports every row across all 11 core workslop tables (`early_access_signups`, `profiles`, `profile_experiences`, `applications`, `application_activities`, `resumes`, `job_sources`, `job_listings`, `saved_jobs`, `ai_tailoring_sessions`, and `feedback_submissions`) into a structured JSON archive compressed with gzip (`.json.gz`) and stamped with a SHA-256 integrity checksum.
-- **Daily Differential Backup (Days 2 through End of Month):** Exports all rows created or updated since that month's Day-1 Full Backup baseline and links each differential archive to its `base_backup_id`. If a differential runs in a month where no Full baseline exists yet, the system automatically promotes it to a Full backup so recovery is always complete.
-- **Private Storage & Metadata Ledger:** Every archive is stored in a **private** `db-backups` Supabase Storage bucket (no public or authenticated direct access) and indexed in `public.db_backups` (RLS enabled with zero client policies — strictly `service_role` access only).
-- **Step-Up Re-Authentication on Download:** Before any administrator can download a backup archive from the Admin Console (`/admin/backups`), the system requires re-entering the admin password, verifies it server-side against Supabase Auth, streams the `.json.gz` file with `Cache-Control: no-store`, and records the download count and timestamp in an audit log.
-- **Recovery Procedure:** To restore to any point in a month, the administrator downloads the Day-1 Full Backup for that month plus the latest Daily Differential Backup, verifies their SHA-256 checksums, and replays the Full baseline followed by the Differential changes.
+- **Monthly Full Backup (1st Day of Every Month):** Creates a complete copy of the entire system database and saves it as a compressed, verified backup file inside a private, locked cloud storage vault.
+- **Daily Differential Backup (2nd Day to End of the Month):** Every following day of the month, the system automatically backs up only the new or changed records since the 1st-of-the-month Full Backup. This keeps daily backups fast and lightweight while still protecting every day's data.
+- **Automatic Safety Net:** If a daily backup ever runs before a monthly Full Backup exists, the system automatically performs a Full Backup first so there is never a gap in recovery coverage.
+- **Extra Security Before Downloading:** Backup files are completely hidden from regular users. Even when an authorized administrator needs to download a backup from the Admin Console, the system requires them to **re-enter their admin password** to verify their identity first, and logs the date and time of every download.
+- **How Recovery Works:** If the database ever needs to be restored, the administrator simply downloads that month's Day-1 Full Backup plus the most recent Daily Differential Backup to restore the system to its latest state.
 
-### Ongoing System Maintenance Schedule
-- **Daily (Automated):** Vercel Cron refreshes daily PH early-career job listings into Supabase and Upstash Redis (with a safety guard that preserves previous active listings if an AI call fails), and executes the scheduled Full or Differential database backup.
-- **Weekly:** Review Vercel function logs, Upstash Redis cache hit rates, and Gemini API quota/usage dashboards; verify that recent daily backups show `completed` status in `/admin/backups`.
-- **Monthly:** Run `npm test` (144 automated unit & security tests), `npm run lint`, and `npx tsc --noEmit` on dependency updates; verify the Day-1 Full Backup archive by performing a test download and checksum check; run Supabase Security Advisors to confirm zero new RLS or privilege warnings.
-- **Quarterly:** Rotate `CRON_SECRET` and review Supabase Auth password/leaked-password policies, third-party package advisories, and storage usage.
-
----
-
-## 4. Troubleshooting Example Handled
-
-### Incident: Pre-Deployment Security & Routing Hardening (Next.js 16 Build Failure, OAuth Callback 404, and Supabase `SECURITY DEFINER` Exposure)
-
-**Symptom:**
-During pre-deployment verification, three blocking issues surfaced back-to-back:
-1. Running `npm run build` failed in Turbopack with: `Route segment config "dynamic" is not compatible with nextConfig.cacheComponents` on the new `/api/cron/jobs-sync` and `/api/jobs` route handlers.
-2. Testing "Continue with Google" redirected back to `http://localhost:3000/auth/callback?code=...` and returned HTTP `404 Not Found`.
-3. Running Supabase Security Advisors flagged two warnings (`0028` and `0029`): the `SECURITY DEFINER` trigger function `public.handle_new_user()` was executable by `anon` and `authenticated` roles through `/rest/v1/rpc/handle_new_user`.
-
-**Root Cause Analysis:**
-1. Next.js 16 with `cacheComponents: true` deprecates legacy `export const dynamic = "force-dynamic"` segment flags because Route Handlers reading request headers, cookies, or query parameters are automatically dynamic.
-2. The session middleware (`proxy.ts`) matcher still referenced the retired `/api/jobs/ingest` path rather than excluding `/auth/callback` and cron routes, and running `next build` while `next dev` was active overwrote the `.next` dev route manifest.
-3. PostgreSQL grants `EXECUTE` permission to `PUBLIC` by default on newly created functions in the `public` schema, exposing `SECURITY DEFINER` trigger functions to the Supabase Data API unless explicitly revoked.
-
-**Resolution Applied:**
-1. Removed `export const dynamic = "force-dynamic"` from `app/api/cron/jobs-sync/route.ts` and `app/api/jobs/route.ts`.
-2. Updated `proxy.ts` to cleanly exclude `auth/callback`, `api/cron/jobs-sync`, and `api/cron/db-backup` from session interception, and restarted `next dev` to regenerate a clean `.next` manifest.
-3. Applied an idempotent SQL security migration (`20261207133800_harden_security_definer_functions.sql`) executing `REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated` and pinning `search_path = ''` on `public.set_updated_at()`.
-4. Added HTTP security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) in `next.config.ts` and automated security regression tests in `lib/__tests__/security.test.ts`.
-
-**Verification & Outcome:**
-- `npm run build` compiled all 22 routes cleanly with zero TypeScript or Turbopack errors.
-- Google OAuth sign-in completed the `/auth/callback` session exchange cleanly and routed new users to the dashboard walkthrough and onboarding modal (`/app?tour=1`).
-- Supabase Security Advisors cleared the `handle_new_user()` exposure warnings, and all 144 automated unit and security tests passed.
+### Routine System Maintenance
+- **Daily (Automated):** The system automatically refreshes the day's Philippine early-career job listings at 8:00 AM and completes the nightly database backup at 2:00 AM. If the daily job refresh ever encounters an external service issue, a built-in safety guard keeps the previous day's jobs live so students never see an empty job board.
+- **Weekly:** Check hosting health logs, verify that nightly backups completed without errors, and monitor AI usage limits.
+- **Monthly:** Run automated quality and security checks, test-download the monthly Full Backup to confirm file integrity, and apply routine software updates.
+- **Quarterly:** Rotate internal security keys and review account security settings.
 
 ---
 
-## 5. Short User Manual & Training Material (Students & Fresh Graduates)
+## 4. Troubleshooting Example We Handled
 
-### Getting Started: Creating Your Account
-1. Open the workslop homepage and click **Get Started** (or go to `/signup`).
-2. Choose either:
-   - **Continue with Google** for one-click sign-up (automatically imports your name and profile photo), or
-   - **Email & Password:** Enter your full name, email address, and a strong password meeting all 5 live checklist rules (at least 8 characters, 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special character).
-3. After signing in for the first time, follow the quick **Guided Workspace Walkthrough**, then complete the **3-step Onboarding Modal** (Basics, Education, and Skills) right on your dashboard so job match scores are accurate from day one.
+### Real Issue: Google Sign-In Redirecting Users Back to the Homepage After Going Live
 
-### Navigating Your Home Dashboard (`/app`)
-- **AI Match Spotlight & Job Categories:** See how many active Philippine early-career roles match your profile and jump straight into categories like Technology, Design, Data, Marketing, Business, Support, or Remote.
-- **Today's Goals:** Each day at midnight (PHT), workslop refreshes 3 personalized daily goals tailored to your profile gaps and job-search momentum. Click a checkbox to mark a goal done, or click the arrow icon to jump directly to that task.
-- **Application Journey:** Track your weekly progress across Saved, Applied, Interview, and Offer stages at a glance.
+**What Happened:**
+Right after deploying workslop from our local testing environment to the live Vercel website, we tested the "Continue with Google" button. Instead of taking the user into their Home Dashboard after choosing their Google account, the browser landed back on the public homepage with a login code stuck in the address bar.
 
-### Finding & Saving Jobs (`/app/jobs`)
-1. Open **Find jobs** from the left sidebar.
-2. Search by role, company, or skill (for example, `React`, `UI/UX`, or `BGC`), and filter by **Work Mode** (Remote, Hybrid, On-site), **Job Type** (Internship/OJT, Fresh Grad), or **Saved** roles.
-3. Click any role to view its transparent **Match Score breakdown** (showing your matched skills and missing skills).
-4. Click **Bookmark** to save a role for later, **Track Application** to add it directly to your Applications board, or **Apply** to open the employer's listing.
-5. Use the numbered **Prev / 1 2 3 / Next** pagination controls at the bottom to browse the day's full catalog.
+**How We Found the Cause:**
+We inspected the live web address returned by Google and checked our authentication security settings. For safety, our authentication service only allows logins to finish at web addresses that are explicitly pre-approved. Because our new live Vercel address had not yet been added to the approved redirect list—and included an extra redirect parameter—the security system rejected the shortcut and safely bounced the user back to the homepage.
 
-### Building & Tailoring Your Resume (`/app/resumes` & `/app/studio`)
-1. Go to **AI resume** (or open **Resume builder** from the top-right Account menu).
-2. Click **New Resume** to start from scratch, or **Upload PDF CV** to automatically extract your education, skills, and experience into an editable draft.
-3. Open **AI Resume Studio** (`/app/studio`), select your resume, and paste a target job description.
-4. Click **Analyze**. Review each AI-suggested edit side-by-side—every suggestion is grounded strictly in your real background and highlights honest skill gaps without fabricating experience.
-5. Approve only the edits you want, then save or export your resume as a clean PDF.
+**How We Fixed It:**
+1. We updated the live authentication settings to approve our production Vercel address.
+2. We simplified the Google Sign-In callback link so it always matches the approved address cleanly.
+3. We added an automatic redirect safeguard so that even if a login ever lands on the homepage with a verification code, the website seamlessly forwards it to complete the sign-in and open the dashboard.
 
-### Tracking Applications (`/app/applications`)
-1. Open **Applications** from the left sidebar (or click **Quick log app** at any time).
-2. Switch between **Board (Kanban)** and **Table** views to manage every opportunity across Saved, Applied, Interview, Offer, and Rejected.
-3. Click any application card to add notes, update status, or schedule a follow-up reminder so you never miss an interview.
+**Result:**
+After applying the fix, clicking "Continue with Google" on the live website signed the user in immediately, imported their name and profile photo, and launched the guided welcome tour on the Home Dashboard.
 
-### Managing Your Profile, Photo & Preferences (`/app/profile` & `/app/settings`)
-1. Visit **My profile** (`/app/profile`) to view your interactive **3D Career Pass**, 4-week application activity heatmap, and interactive skill proficiency bars.
-2. Visit **Settings** (`/app/settings`) to:
-   - Upload or remove your **Profile Picture** (JPG, PNG, or WebP up to 2 MB — automatically updates your Account bar, profile page, and 3D Career Pass).
-   - Update your education, target roles, skills, and experiences.
-   - Switch between **Light and Dark Mode** and adjust **Interaction Sound Volume** using the volume slider (also accessible anytime from the top-right Account menu).
+---
+
+## 5. Short User Manual & Training Guide (For Students & Fresh Graduates)
+
+### Step 1: Creating Your Account & Getting Started
+1. Visit the workslop website and click **Get Started**.
+2. Sign up in one click using **Continue with Google**, or register with your **Email and Password** (your password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a special character—a live checklist guides you as you type).
+3. On your first login, follow the short **Guided Tour** on the Home Dashboard, then complete the quick **3-Step Profile Setup** (your basic info, school/degree, and skills) so job recommendations match your background right away.
+
+### Step 2: Using Your Home Dashboard
+- **Job Spotlight & Categories:** View how many current Philippine roles match your skills and jump straight into categories like Technology, Design, Data, Marketing, Business, Support, or Remote.
+- **Today's Goals:** Check off your 3 personalized daily goals to stay consistent. Goals refresh automatically every morning and include quick arrows that take you directly to each task.
+- **Application Progress:** See a quick summary of your saved jobs, submitted applications, interviews, and upcoming reminders.
+
+### Step 3: Finding and Saving Jobs
+1. Click **Find jobs** in the left menu.
+2. Type a role, company, or skill into the search bar, and narrow down results using the **Remote / Hybrid / On-site** and **Internship / Fresh Grad** filters.
+3. Click any job listing to read the details and see your **Match Score**, which clearly shows which required skills you already have and which ones you are missing.
+4. Click the **Bookmark** button to save a role, **Track Application** to send it to your tracker, or **Apply** to open the job posting. Use the page numbers at the bottom to browse more listings.
+
+### Step 4: Building & Tailoring Your Resume with AI
+1. Click **AI resume** in the left menu (or open **Resume builder** from your top-right account menu).
+2. Create a resume from scratch or click **Upload PDF CV** to import an existing resume automatically.
+3. Inside **AI Resume Studio**, pick your resume, paste a job description you want to apply for, and click **Analyze**.
+4. Review the suggested wording improvements side-by-side. Approve only the suggestions you like, then save or download your finished resume as a PDF.
+
+### Step 5: Tracking Your Applications
+1. Click **Applications** in the left menu (or use the **Quick log app** button anytime).
+2. Switch between **Board View** and **Table View** to move each application across Saved, Applied, Interview, Offer, and Rejected.
+3. Open any application to add interview notes or set a follow-up reminder so you never miss a deadline.
+
+### Step 6: Customizing Your Profile & Settings
+1. Open **My profile** from the top-right account menu to view your interactive **3D Career Pass**, your 4-week application activity calendar, and your skill levels.
+2. Open **Settings** to upload or change your **Profile Picture**, update your education or experiences, switch between **Light and Dark Mode**, and adjust the **Sound Volume** slider.
