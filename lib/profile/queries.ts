@@ -14,14 +14,23 @@ export async function getAuthenticatedProfileData(): Promise<{
   if (!user) return null;
 
   const fullNameMeta =
-    typeof user.user_metadata?.full_name === "string"
-      ? user.user_metadata.full_name
-      : "";
+    (typeof user.user_metadata?.full_name === "string" &&
+      user.user_metadata.full_name.trim()) ||
+    (typeof user.user_metadata?.name === "string" &&
+      user.user_metadata.name.trim()) ||
+    "";
+
+  const avatarUrlMeta =
+    (typeof user.user_metadata?.avatar_url === "string" &&
+      user.user_metadata.avatar_url.trim()) ||
+    (typeof user.user_metadata?.picture === "string" &&
+      user.user_metadata.picture.trim()) ||
+    "";
 
   const { data: existingProfile } = await supabase
     .from("profiles")
     .select(
-      "id, full_name, career_stage, university, degree, graduation_year, location, target_roles, skills, skill_levels, bio, onboarding_completed, created_at, updated_at"
+      "id, full_name, avatar_url, career_stage, university, degree, graduation_year, location, target_roles, skills, skill_levels, bio, onboarding_completed, created_at, updated_at"
     )
     .eq("id", user.id)
     .maybeSingle();
@@ -34,6 +43,7 @@ export async function getAuthenticatedProfileData(): Promise<{
     const fallbackProfile: ProfileRecord = {
       id: user.id,
       full_name: fullNameMeta,
+      avatar_url: avatarUrlMeta,
       career_stage: null,
       university: "",
       degree: "",
@@ -52,11 +62,12 @@ export async function getAuthenticatedProfileData(): Promise<{
         {
           id: user.id,
           full_name: fullNameMeta,
+          avatar_url: avatarUrlMeta,
         },
         { onConflict: "id" }
       )
       .select(
-        "id, full_name, career_stage, university, degree, graduation_year, location, target_roles, skills, skill_levels, bio, onboarding_completed, created_at, updated_at"
+        "id, full_name, avatar_url, career_stage, university, degree, graduation_year, location, target_roles, skills, skill_levels, bio, onboarding_completed, created_at, updated_at"
       )
       .maybeSingle();
 

@@ -3,6 +3,7 @@ import * as THREE from "three";
 export interface PassTextureData {
   fullName: string;
   email: string;
+  avatarUrl?: string;
   memberId: string;
   statusLabel: string;
   university: string;
@@ -239,6 +240,33 @@ export function createFrontPassTexture(
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
   texture.needsUpdate = true;
+
+  const avatarUrl = data.avatarUrl?.trim();
+  if (ctx && avatarUrl && typeof window !== "undefined") {
+    const img = new window.Image();
+    img.crossOrigin = "anonymous";
+    img.referrerPolicy = "no-referrer";
+    img.onload = () => {
+      const padX = 58;
+      const crestSize = 96;
+      const crestY = 216;
+      const scale = Math.max(crestSize / img.width, crestSize / img.height);
+      const drawW = img.width * scale;
+      const drawH = img.height * scale;
+      const drawX = padX + (crestSize - drawW) / 2;
+      const drawY = crestY + (crestSize - drawH) / 2;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(padX, crestY, crestSize, crestSize, 26);
+      ctx.clip();
+      ctx.drawImage(img, drawX, drawY, drawW, drawH);
+      ctx.restore();
+      texture.needsUpdate = true;
+    };
+    img.src = avatarUrl;
+  }
+
   return texture;
 }
 
@@ -386,6 +414,7 @@ export function createBackPassTexture(
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
   texture.needsUpdate = true;
+
   return texture;
 }
 
