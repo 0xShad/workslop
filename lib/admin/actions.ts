@@ -9,6 +9,10 @@ const userIdInputSchema = z.object({
   userId: z.string().uuid("Invalid user identifier."),
 });
 
+const feedbackIdInputSchema = z.object({
+  feedbackId: z.string().uuid("Invalid feedback identifier."),
+});
+
 const toggleSuspendSchema = z.object({
   userId: z.string().uuid("Invalid user identifier."),
   suspend: z.boolean(),
@@ -112,4 +116,51 @@ export async function deleteUserAction(input: {
   revalidatePath("/admin");
   revalidatePath("/admin/users");
   return { ok: true, message: "User account permanently deleted." };
+}
+
+export async function deleteFeedbackAction(input: {
+  feedbackId: string;
+}): Promise<AdminActionResult> {
+  const admin = await getAuthenticatedAdmin();
+  if (!admin) {
+    return { ok: false, error: "Admin authorization required." };
+  }
+
+  const parsed = feedbackIdInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: "Invalid feedback selection." };
+  }
+
+  const supabase = createAdminClient();
+  const { data: existing, error: fetchError } = await supabase
+    .from("feedback_submissions")
+    .select("id, attachment_path")
+    .eq("id", parsed.data.feedbackId)
+    .maybeSingle();
+
+  if (fetchError || !existing) {
+    return { ok: false, error: "Feedback entry not found." };
+  }
+
+  if (existing.attachment_path) {
+    await supabase.storage
+      .from("feedback-attachments")
+      .remove([existing.attachment_path]);
+  }
+
+  const { error: deleteError } = await supabase
+    .from("feedback_submissions")
+    .delete()
+    .eq("id", parsed.data.feedbackId);
+
+  if (deleteError) {
+    return {
+      ok: false,
+      error: "Failed to delete feedback entry. Please try again.",
+    };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/feedback");
+  return { ok: true, message: "Feedback entry deleted." };
 }

@@ -30,6 +30,8 @@ export interface AdminOverviewStats {
   totalBackups: number;
   latestFullBackupAt: string | null;
   latestDiffBackupAt: string | null;
+  totalFeedback: number;
+  bugReportsCount: number;
 }
 
 export async function getAdminUsersList(): Promise<AdminUserRow[]> {
@@ -138,24 +140,31 @@ export async function getAdminUsersList(): Promise<AdminUserRow[]> {
 export async function getAdminOverviewStats(): Promise<AdminOverviewStats> {
   const supabase = createAdminClient();
 
-  const [users, jobsResult, appsResult, resumesResult, backupsResult] =
-    await Promise.all([
-      getAdminUsersList(),
-      supabase
-        .from("job_listings")
-        .select("id", { count: "exact", head: true })
-        .eq("is_active", true),
-      supabase
-        .from("applications")
-        .select("id", { count: "exact", head: true }),
-      supabase.from("resumes").select("id", { count: "exact", head: true }),
-      supabase
-        .from("db_backups")
-        .select("backup_type, status, created_at")
-        .eq("status", "completed")
-        .order("created_at", { ascending: false })
-        .limit(100),
-    ]);
+  const [
+    users,
+    jobsResult,
+    appsResult,
+    resumesResult,
+    backupsResult,
+    feedbackResult,
+  ] = await Promise.all([
+    getAdminUsersList(),
+    supabase
+      .from("job_listings")
+      .select("id", { count: "exact", head: true })
+      .eq("is_active", true),
+    supabase
+      .from("applications")
+      .select("id", { count: "exact", head: true }),
+    supabase.from("resumes").select("id", { count: "exact", head: true }),
+    supabase
+      .from("db_backups")
+      .select("backup_type, status, created_at")
+      .eq("status", "completed")
+      .order("created_at", { ascending: false })
+      .limit(100),
+    supabase.from("feedback_submissions").select("category"),
+  ]);
 
   const nonAdminUsers = users.filter((u) => !u.isAdmin);
   const suspendedUsers = nonAdminUsers.filter((u) => u.isSuspended).length;
@@ -173,6 +182,13 @@ export async function getAdminOverviewStats(): Promise<AdminOverviewStats> {
   const latestDiff =
     backups.find((b) => b.backup_type === "differential") ?? null;
 
+  const feedbackRows = (feedbackResult.data ?? []) as Array<{
+    category: string;
+  }>;
+  const bugReportsCount = feedbackRows.filter(
+    (f) => f.category === "bug"
+  ).length;
+
   return {
     totalUsers: nonAdminUsers.length,
     activeUsers: nonAdminUsers.length - suspendedUsers,
@@ -184,5 +200,7 @@ export async function getAdminOverviewStats(): Promise<AdminOverviewStats> {
     totalBackups: backups.length,
     latestFullBackupAt: latestFull?.created_at ?? null,
     latestDiffBackupAt: latestDiff?.created_at ?? null,
+    totalFeedback: feedbackRows.length,
+    bugReportsCount,
   };
 }

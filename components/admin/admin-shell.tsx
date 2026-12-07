@@ -11,6 +11,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
+  ChatBubble,
   DatabaseBackup,
   Group,
   HomeSimple,
@@ -42,6 +43,12 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     label: "Users",
     icon: Group,
     match: (pathname) => pathname.startsWith("/admin/users"),
+  },
+  {
+    href: "/admin/feedback",
+    label: "Feedback",
+    icon: ChatBubble,
+    match: (pathname) => pathname.startsWith("/admin/feedback"),
   },
   {
     href: "/admin/backups",
