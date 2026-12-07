@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const THEME_INIT_SCRIPT = `(function(){try{var k="workslop-theme";var t=localStorage.getItem(k);var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var k="workslop-theme";var t=localStorage.getItem(k);document.documentElement.classList.toggle("dark",t==="dark");}catch(e){}})();`;
 
 export const metadata: Metadata = {
   title:

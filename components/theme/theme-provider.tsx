@@ -47,37 +47,16 @@ function subscribeTheme(onStoreChange: () => void) {
 
   const handleStorage = (event: StorageEvent) => {
     if (event.key !== THEME_STORAGE_KEY) return;
-    if (event.newValue === "dark" || event.newValue === "light") {
-      applyThemeClass(event.newValue);
-    } else {
-      const prefersDark = window.matchMedia(
-        "(prefers-color-scheme: dark)"
-      ).matches;
-      applyThemeClass(prefersDark ? "dark" : "light");
-    }
-    onStoreChange();
-  };
-
-  const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-  const handleMediaChange = (event: MediaQueryListEvent) => {
-    try {
-      const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (stored === "dark" || stored === "light") return;
-    } catch {
-      // Ignore storage access errors
-    }
-    applyThemeClass(event.matches ? "dark" : "light");
+    applyThemeClass(event.newValue === "dark" ? "dark" : "light");
     onStoreChange();
   };
 
   window.addEventListener(THEME_CHANGE_EVENT, onStoreChange);
   window.addEventListener("storage", handleStorage);
-  mediaQuery.addEventListener("change", handleMediaChange);
 
   return () => {
     window.removeEventListener(THEME_CHANGE_EVENT, onStoreChange);
     window.removeEventListener("storage", handleStorage);
-    mediaQuery.removeEventListener("change", handleMediaChange);
   };
 }
 

@@ -61,7 +61,10 @@ function Slider({
   return (
     <SliderContext.Provider value={{ transition }}>
       <SliderPrimitive.Root
-        className={cn("data-horizontal:w-full data-vertical:h-full", className)}
+        className={cn(
+          "w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-auto",
+          className
+        )}
         data-slot="slider"
         defaultValue={defaultValue}
         value={value}
@@ -96,7 +99,7 @@ function SliderControl({ className, ...props }: SliderControlProps) {
     <SliderPrimitive.Control
       data-slot="slider-control"
       className={cn(
-        "relative flex w-full touch-none items-center py-1 select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col",
+        "relative flex w-full touch-none items-center py-1.5 select-none data-[disabled]:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-40 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col",
         className
       )}
       {...props}
@@ -109,7 +112,7 @@ function SliderTrack({ className, ...props }: SliderTrackProps) {
     <SliderPrimitive.Track
       data-slot="slider-track"
       className={cn(
-        "relative overflow-hidden rounded-full bg-[var(--surface-stone)] select-none data-horizontal:h-1.5 data-horizontal:w-full data-vertical:h-full data-vertical:w-1.5",
+        "relative h-2 w-full overflow-hidden rounded-full bg-[#ddddd7] select-none dark:bg-[#2c2c2e] data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2",
         className
       )}
       {...props}
@@ -134,7 +137,7 @@ function SliderIndicator({
     <SliderPrimitive.Indicator
       data-slot="slider-range"
       className={cn(
-        "bg-[var(--ink-primary)] select-none data-horizontal:h-full data-vertical:w-full",
+        "h-full rounded-full bg-[#0b0c0b] select-none dark:bg-white data-[orientation=vertical]:w-full",
         className
       )}
       render={(indicatorProps) => (
@@ -143,7 +146,7 @@ function SliderIndicator({
           layout
           transition={transition}
           className={cn(
-            "bg-[var(--ink-primary)] select-none data-horizontal:h-full data-vertical:w-full",
+            "h-full rounded-full bg-[#0b0c0b] select-none dark:bg-white data-[orientation=vertical]:w-full",
             className
           )}
         />
@@ -170,7 +173,7 @@ function SliderThumb({
     <SliderPrimitive.Thumb
       data-slot="slider-thumb"
       className={cn(
-        "block size-4 shrink-0 cursor-pointer rounded-full border-2 border-[var(--ink-primary)] bg-[var(--surface-elevated)] shadow-sm ring-[var(--accent-soft)] transition-[color,box-shadow] select-none hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50",
+        "block size-4 shrink-0 cursor-pointer rounded-full border-2 border-[#0b0c0b] bg-white shadow-sm ring-[var(--accent-soft)] transition-[color,box-shadow] select-none hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50 dark:border-white dark:bg-[#0b0c0b]",
         className
       )}
       render={(thumbProps) => (
@@ -180,7 +183,7 @@ function SliderThumb({
           whileTap={{ scale: 0.92 }}
           transition={transition}
           className={cn(
-            "block size-4 shrink-0 cursor-pointer rounded-full border-2 border-[var(--ink-primary)] bg-[var(--surface-elevated)] shadow-sm ring-[var(--accent-soft)] transition-[color,box-shadow] select-none hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50",
+            "block size-4 shrink-0 cursor-pointer rounded-full border-2 border-[#0b0c0b] bg-white shadow-sm ring-[var(--accent-soft)] transition-[color,box-shadow] select-none hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50 dark:border-white dark:bg-[#0b0c0b]",
             className
           )}
         />
