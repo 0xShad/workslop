@@ -110,7 +110,7 @@ async function persistProfile(
 export async function updateProfileAction(
   input: ProfileInput
 ): Promise<ProfileActionResult> {
-  return persistProfile(input, false);
+  return persistProfile(input, true);
 }
 
 export async function completeOnboardingAction(
