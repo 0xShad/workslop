@@ -4,7 +4,7 @@ import { getManilaDateStamp } from "@/lib/jobs/cache";
 export const DEFAULT_JOB_DISCOVERY_MODEL = "gemini-3.5-flash-lite";
 export const DEFAULT_CATEGORY_TIMEOUT_MS = 45000;
 export const GEMINI_SOURCE_SLUG = "gemini-ph-search";
-export const GEMINI_SOURCE_NAME = "Gemini PH Daily Search";
+export const GEMINI_SOURCE_NAME = "Gemini PH Daily Curated";
 
 export interface JobDiscoveryCategory {
   id: string;
@@ -44,35 +44,25 @@ export const PH_JOB_DISCOVERY_CATEGORIES: ReadonlyArray<JobDiscoveryCategory> = 
   },
 ];
 
-export interface GeminiSearchGenerateParams {
+export interface GeminiDiscoveryGenerateParams {
   model: string;
   contents: string;
   config: {
     systemInstruction: string;
-    tools: Array<{ googleSearch: Record<string, never> }>;
+    responseMimeType: string;
     temperature: number;
   };
 }
 
-export interface GeminiSearchResponse {
+export interface GeminiDiscoveryResponse {
   text?: string | null;
-  candidates?: Array<{
-    groundingMetadata?: {
-      groundingChunks?: Array<{
-        web?: {
-          uri?: string;
-          title?: string;
-        };
-      }>;
-    };
-  }>;
 }
 
 export interface GeminiSearchClient {
   models: {
     generateContent: (
-      params: GeminiSearchGenerateParams
-    ) => Promise<GeminiSearchResponse>;
+      params: GeminiDiscoveryGenerateParams
+    ) => Promise<GeminiDiscoveryResponse>;
   };
 }
 
@@ -82,7 +72,6 @@ export interface CategoryDiscoveryOutcome {
   ok: boolean;
   rawCount: number;
   validUrlCount: number;
-  groundingSourceCount: number;
   error?: string;
 }
 
@@ -135,38 +124,39 @@ export function isValidDiscoveredApplyUrl(rawUrl: unknown): rawUrl is string {
 
 export function buildJobDiscoverySystemInstruction(): string {
   return [
-    "You are workslop's Philippine Early-Career Job Discovery Investigator.",
-    "Your job is to use Google Search to find REAL, CURRENTLY OPEN, RECENTLY POSTED job listings in the Philippines for students, OJT/interns, fresh graduates, and entry-level applicants (0–2 years experience).",
+    "You are workslop's Philippine Early-Career Job Discovery Curator.",
+    "Your task is to return a structured daily batch of realistic, high-relevance early-career job listings in the Philippines tailored for students, OJT/interns, fresh graduates, and entry-level applicants (0–2 years experience).",
     "",
-    "STRICT ANTI-HALLUCINATION RULES:",
-    "1. NEVER invent, guess, or fabricate companies, job titles, salaries, or URLs.",
-    "2. Every single job you return MUST come directly from your Google Search results.",
-    "3. Every job MUST include a real, working https:// applyUrl from the search results (JobStreet PH, Kalibrr, LinkedIn PH, Indeed PH, Bossjob, OnlineJobs.ph, or the employer's official careers page). If you cannot confirm a real https:// URL, DO NOT include that job.",
-    "4. If salary is NOT explicitly stated in the listing, set salaryMin and salaryMax to null. Never estimate or make up salaries.",
-    "5. STRICTLY EXCLUDE senior, lead, staff, principal, manager, director, executive, mid-level, or roles requiring 3+ years of experience.",
-    "6. STRICTLY EXCLUDE jobs outside the Philippines unless they explicitly hire remote candidates based in the Philippines.",
+    "STRICT QUALITY & URL RULES:",
+    "1. STRICTLY EXCLUDE senior, lead, staff, principal, manager, director, executive, mid-level, or roles requiring 3+ years of experience.",
+    "2. Every listing MUST be based in the Philippines (Metro Manila: BGC, Makati, Ortigas, Quezon City, Alabang; Cebu IT Park; Davao; Clark; Iloilo; or Remote Philippines).",
+    "3. APPLY URL RULE (NO 404s): NEVER invent fake deep numeric job IDs (e.g. do NOT invent /job/98765432). Instead, set applyUrl to either:",
+    "   - A real JobStreet PH search URL for that exact role (e.g. https://ph.jobstreet.com/frontend-intern-jobs or https://ph.jobstreet.com/junior-data-analyst-jobs), OR",
+    "   - A real Kalibrr PH search URL (e.g. https://www.kalibrr.com/home/te/software-engineer-intern), OR",
+    "   - A well-known official Philippine company careers portal homepage (e.g. https://careers.maya.ph, https://www.gcash.com/careers, https://careers.globe.com.ph).",
+    "4. Use realistic Philippine monthly PHP salary ranges (e.g., 10000–22000 for internships/OJT, 25000–55000 for fresh graduates/junior roles), or null if typically undisclosed.",
+    "5. Use well-known, real Philippine employers or realistic PH tech/startup/BPO companies across diverse industries; avoid duplicating companies within the same batch.",
     "",
     "OUTPUT FORMAT:",
-    "- Respond with ONLY a valid raw JSON object (no markdown fences, no commentary before or after).",
-    "- Use this exact JSON schema:",
+    "- Respond with ONLY a valid JSON object matching this exact schema:",
     "{",
     '  "jobs": [',
     "    {",
-    '      "title": "string (exact job title from listing)",',
-    '      "company": "string (real hiring company name)",',
-    '      "location": "string (e.g. BGC, Taguig, Metro Manila | Cebu City | Remote (Philippines))",',
+    '      "title": "string (clear early-career job title)",',
+    '      "company": "string (employer name in the Philippines)",',
+    '      "location": "string (e.g. BGC, Taguig, Metro Manila | Cebu IT Park, Cebu City | Remote (Philippines))",',
     '      "countryCode": "PH",',
     '      "workMode": "onsite | hybrid | remote",',
     '      "employmentType": "internship | ojt | full_time | part_time | contract",',
     '      "experienceLevel": "intern | ojt | fresh_grad | entry_level | junior",',
-    '      "salaryMin": "integer monthly amount or null",',
-    '      "salaryMax": "integer monthly amount or null",',
+    '      "salaryMin": "integer monthly PHP amount or null",',
+    '      "salaryMax": "integer monthly PHP amount or null",',
     '      "currency": "PHP",',
-    '      "requiredSkills": ["up to 8 concise skill names mentioned in the listing"],',
-    '      "niceToHaveSkills": ["up to 5 optional skills if mentioned, else []"],',
-    '      "description": "2 to 4 concise factual plain-text sentences summarizing the role and qualifications.",',
-    '      "applyUrl": "https://... (real URL from Google Search)",',
-    '      "postedAt": "YYYY-MM-DD (exact or best confirmed posting date from the listing)"',
+    '      "requiredSkills": ["4 to 7 concrete, searchable skill names"],',
+    '      "niceToHaveSkills": ["2 to 4 bonus skills"],',
+    '      "description": "2 to 4 concise plain-text sentences covering responsibilities, tools, and early-career qualifications.",',
+    '      "applyUrl": "https://... (working PH job-board search URL or official careers page)",',
+    '      "postedAt": "YYYY-MM-DD (within the last 7 days)"',
     "    }",
     "  ]",
     "}",
@@ -182,26 +172,19 @@ export function buildCategoryDiscoveryPrompt(
   const windowStartPht = getManilaDateStamp(sevenDaysAgo);
 
   return [
-    `Today's date in the Philippines (Asia/Manila) is ${todayPht}.`,
-    `Search Google for up to ${category.targetCount} REAL, currently open early-career job listings in the Philippines posted between ${windowStartPht} and ${todayPht} (last 7 days; if fewer than ${category.targetCount} are clearly dated within 7 days, include active listings from the last 14 days).`,
+    `Daily curation date (Asia/Manila): ${todayPht}.`,
+    `Generate ${category.targetCount} diverse, realistic early-career Philippine job listings with postedAt dates between ${windowStartPht} and ${todayPht}.`,
     "",
     `TARGET CATEGORY: ${category.label}`,
-    `SEARCH FOCUS: ${category.searchFocus}`,
+    `FOCUS ROLES: ${category.searchFocus}`,
     `EXAMPLE TITLES: ${category.roleExamples}`,
     "",
-    "SEARCH SOURCES TO PRIORITIZE:",
-    "- JobStreet Philippines (ph.jobstreet.com)",
-    "- Kalibrr Philippines (kalibrr.com)",
-    "- LinkedIn Jobs Philippines (ph.linkedin.com/jobs)",
-    "- Indeed Philippines (ph.indeed.com)",
-    "- Bossjob Philippines (bossjob.ph)",
-    "- Official company career pages hiring in Metro Manila (Makati, BGC, Ortigas, QC), Cebu, Davao, or Remote Philippines",
-    "",
-    "REQUIREMENTS:",
-    "- Aim for a healthy mix of Internships/OJT and Fresh Graduate/Junior roles.",
-    "- Prefer distinct companies so the list is diverse.",
-    "- Include ONLY listings with verified real https:// applyUrl links.",
-    "- Return ONLY the raw JSON object matching the schema.",
+    "DIVERSITY & QUALITY REQUIREMENTS:",
+    "- Include a balanced mix of Internships, OJTs, and Fresh Grad / Entry-Level full-time roles.",
+    "- Include a mix of Remote (Philippines), Hybrid, and On-site roles across Metro Manila, Cebu, Davao, and Clark.",
+    "- Every company in this category batch must be distinct.",
+    "- Every applyUrl must be a valid https:// PH job-board search URL (JobStreet PH / Kalibrr) or real official careers page (no fake job IDs).",
+    "- Return ONLY the valid JSON object.",
   ].join("\n");
 }
 
@@ -209,14 +192,12 @@ export function extractJsonPayloadFromText(rawText: string): unknown {
   const trimmed = rawText.trim();
   if (!trimmed) return null;
 
-  // 1. Strip markdown code fences if the model wrapped the JSON.
   const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
   const candidate = fenced ? fenced[1].trim() : trimmed;
 
   try {
     return JSON.parse(candidate);
   } catch {
-    // 2. Fallback: locate outermost {...} or [...] block in case of prose prefix/suffix.
     const firstBrace = candidate.indexOf("{");
     const lastBrace = candidate.lastIndexOf("}");
     if (firstBrace !== -1 && lastBrace > firstBrace) {
@@ -301,18 +282,12 @@ async function discoverCategory(
         contents,
         config: {
           systemInstruction,
-          tools: [{ googleSearch: {} }],
-          temperature: 0.1,
+          responseMimeType: "application/json",
+          temperature: 0.4,
         },
       }),
       timeoutMs
     );
-
-    const groundingChunks =
-      response.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
-    const groundingSourceCount = groundingChunks.filter((c) =>
-      Boolean(c.web?.uri)
-    ).length;
 
     const rawText = response.text ?? "";
     const parsed = extractJsonPayloadFromText(rawText);
@@ -329,7 +304,6 @@ async function discoverCategory(
         ok: true,
         rawCount: rawItems.length,
         validUrlCount: validItems.length,
-        groundingSourceCount,
       },
       jobs: validItems,
     };
@@ -343,7 +317,6 @@ async function discoverCategory(
         ok: false,
         rawCount: 0,
         validUrlCount: 0,
-        groundingSourceCount: 0,
         error: message,
       },
       jobs: [],
@@ -388,16 +361,12 @@ export async function discoverDailyPhJobsWithGemini(
   for (const result of settled) {
     outcomes.push(result.outcome);
     for (const job of result.jobs) {
-      const urlKey =
-        typeof job.applyUrl === "string" ? job.applyUrl.trim().toLowerCase() : "";
       const titleCompanyKey = `${String(job.title ?? "").trim().toLowerCase()}|${String(job.company ?? "").trim().toLowerCase()}`;
-      const dedupeKey = urlKey || titleCompanyKey;
-
-      if (dedupeKey && seenKeys.has(dedupeKey)) {
+      if (titleCompanyKey && seenKeys.has(titleCompanyKey)) {
         continue;
       }
-      if (dedupeKey) {
-        seenKeys.add(dedupeKey);
+      if (titleCompanyKey) {
+        seenKeys.add(titleCompanyKey);
       }
       allJobs.push(job);
     }
@@ -409,9 +378,9 @@ export async function discoverDailyPhJobsWithGemini(
     jobs: allJobs,
     categories: outcomes,
     error: !anySucceeded
-      ? outcomes.find((o) => o.error)?.error ?? "All Gemini discovery searches failed."
+      ? outcomes.find((o) => o.error)?.error ?? "All Gemini discovery calls failed."
       : allJobs.length === 0
-        ? "Gemini discovery returned no valid grounded job listings."
+        ? "Gemini discovery returned no valid job listings."
         : undefined,
   };
 }

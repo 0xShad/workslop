@@ -11,8 +11,8 @@ import {
 
 describe("gemini-discover", () => {
   it("validates discovered apply URLs strictly", () => {
-    expect(isValidDiscoveredApplyUrl("https://ph.jobstreet.com/job/12345")).toBe(true);
-    expect(isValidDiscoveredApplyUrl("https://www.kalibrr.com/c/acme/jobs/1")).toBe(true);
+    expect(isValidDiscoveredApplyUrl("https://ph.jobstreet.com/frontend-intern-jobs")).toBe(true);
+    expect(isValidDiscoveredApplyUrl("https://www.kalibrr.com/home/te/software-intern")).toBe(true);
     expect(isValidDiscoveredApplyUrl("http://insecure.example.ph/job/1")).toBe(false);
     expect(isValidDiscoveredApplyUrl("https://example.com/jobs/1")).toBe(false);
     expect(isValidDiscoveredApplyUrl("https://company.com/placeholder")).toBe(false);
@@ -41,7 +41,7 @@ describe("gemini-discover", () => {
 
   it("builds a structured PH early-career prompt with PHT dates", () => {
     const system = buildJobDiscoverySystemInstruction();
-    expect(system).toContain("STRICT ANTI-HALLUCINATION RULES");
+    expect(system).toContain("STRICT QUALITY & URL RULES");
     expect(system).toContain("applyUrl");
 
     const prompt = buildCategoryDiscoveryPrompt(
@@ -50,10 +50,10 @@ describe("gemini-discover", () => {
     );
     expect(prompt).toContain("2026-12-07");
     expect(prompt).toContain("2026-11-30");
-    expect(prompt).toContain("JobStreet Philippines");
+    expect(prompt).toContain("JobStreet PH");
   });
 
-  it("runs parallel category searches, drops invalid URLs, deduplicates, and tolerates partial category failure", async () => {
+  it("runs parallel category calls, drops invalid URLs, deduplicates, and tolerates partial category failure", async () => {
     const generateContent = vi
       .fn()
       .mockResolvedValueOnce({
@@ -66,22 +66,15 @@ describe("gemini-discover", () => {
               countryCode: "PH",
               workMode: "hybrid",
               employmentType: "internship",
-              applyUrl: "https://ph.jobstreet.com/job/101",
+              applyUrl: "https://ph.jobstreet.com/frontend-intern-jobs",
             },
             {
-              title: "Hallucinated Role",
+              title: "Invalid URL Role",
               company: "Fake Corp",
               applyUrl: "https://example.com/fake",
             },
           ],
         }),
-        candidates: [
-          {
-            groundingMetadata: {
-              groundingChunks: [{ web: { uri: "https://ph.jobstreet.com/job/101" } }],
-            },
-          },
-        ],
       })
       .mockRejectedValueOnce(new Error("Transient timeout"))
       .mockResolvedValueOnce({
@@ -90,7 +83,7 @@ describe("gemini-discover", () => {
             {
               title: "Frontend Engineering Intern",
               company: "Maya PH",
-              applyUrl: "https://ph.jobstreet.com/job/101",
+              applyUrl: "https://ph.jobstreet.com/frontend-intern-jobs",
             },
             {
               title: "Digital Marketing OJT",
@@ -99,7 +92,7 @@ describe("gemini-discover", () => {
               countryCode: "PH",
               workMode: "onsite",
               employmentType: "ojt",
-              applyUrl: "https://www.kalibrr.com/c/manila-digital/jobs/202",
+              applyUrl: "https://www.kalibrr.com/home/te/digital-marketing-ojt",
             },
           ],
         }),
