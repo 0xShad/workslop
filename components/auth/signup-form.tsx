@@ -15,6 +15,7 @@ import {
 import { ActionButton, useActionFeedback } from "@/components/ui/action-button";
 import { GoogleOAuthButton } from "@/components/auth/google-oauth-button";
 import { signUpAction } from "@/lib/auth/actions";
+import { evaluatePasswordStrength } from "@/lib/auth/schemas";
 
 export function SignupForm() {
   const [fullName, setFullName] = useState("");
@@ -29,6 +30,7 @@ export function SignupForm() {
   );
   const [isPending, startTransition] = useTransition();
   const submitFeedback = useActionFeedback();
+  const passwordStrength = evaluatePasswordStrength(password);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -232,6 +234,72 @@ export function SignupForm() {
             {fieldErrors.password}
           </p>
         ) : null}
+
+        {/* Live Password Strength Meter & Requirements Checklist */}
+        <div
+          aria-live="polite"
+          className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-cream)] p-3"
+        >
+          <div className="mb-2 flex items-center justify-between text-[11px]">
+            <span className="font-semibold text-[var(--ink-secondary)]">
+              Password strength
+            </span>
+            <span
+              className={`font-mono font-semibold ${
+                password.length === 0
+                  ? "text-[var(--ink-muted)]"
+                  : passwordStrength.score >= 5
+                    ? "text-[#17643a]"
+                    : passwordStrength.score >= 3
+                      ? "text-[#b45309]"
+                      : "text-[#be123c]"
+              }`}
+            >
+              {password.length === 0 ? "Required" : passwordStrength.label}
+            </span>
+          </div>
+
+          <div className="mb-2.5 grid grid-cols-5 gap-1">
+            {[0, 1, 2, 3, 4].map((idx) => {
+              const filled = password.length > 0 && idx < passwordStrength.score;
+              const barColor =
+                passwordStrength.score >= 5
+                  ? "bg-[#22a055]"
+                  : passwordStrength.score >= 3
+                    ? "bg-[#f2b01e]"
+                    : "bg-[#ef4444]";
+              return (
+                <span
+                  key={idx}
+                  className={`h-1.5 rounded-full transition-colors duration-200 ${
+                    filled ? barColor : "bg-[var(--border-hairline)]"
+                  }`}
+                />
+              );
+            })}
+          </div>
+
+          <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+            {passwordStrength.checks.map((check) => (
+              <li
+                key={check.id}
+                className={`flex items-center gap-1.5 text-[11px] font-medium transition-colors ${
+                  check.met
+                    ? "text-[#17643a] dark:text-[#4cd07d]"
+                    : "text-[var(--ink-muted)]"
+                }`}
+              >
+                <CheckCircle
+                  className={`h-3.5 w-3.5 shrink-0 ${
+                    check.met ? "opacity-100" : "opacity-35"
+                  }`}
+                  strokeWidth={2.2}
+                />
+                <span>{check.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
       <div className="space-y-1.5">

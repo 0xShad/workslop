@@ -1,5 +1,9 @@
 import { GoogleGenAI } from "@google/genai";
 import {
+  containsPromptLeakage,
+  detectPromptInjection,
+} from "@/lib/ai/prompt-guard";
+import {
   buildResumeTailoringPrompt,
   type ResumeTailoringPromptInput,
 } from "@/lib/ai/prompts";
@@ -166,6 +170,19 @@ export async function analyzeResumeWithGemini(
     throw new Error("analyzeResumeWithGemini can only run on the server.");
   }
 
+  // Hard-block explicit prompt-injection payloads before calling Gemini.
+  if (
+    detectPromptInjection(input.jobDescription).detected ||
+    detectPromptInjection(input.jobTitle).detected
+  ) {
+    return {
+      ok: false,
+      code: "invalid_response",
+      error:
+        "The job description contains disallowed instruction-override text. Please paste only the actual job posting.",
+    };
+  }
+
   let client = options.client;
 
   if (!client) {
@@ -241,7 +258,21 @@ export async function analyzeResumeWithGemini(
     const reconciledSuggestions = reconcileSuggestionsWithResume(
       validated.data.suggestions,
       input.resumeContent
+    ).filter(
+      (s) =>
+        !containsPromptLeakage(s.suggestedText) &&
+        !containsPromptLeakage(s.rationale) &&
+        !containsPromptLeakage(s.groundedInFact)
     );
+
+    if (containsPromptLeakage(validated.data.overallNote)) {
+      return {
+        ok: false,
+        code: "invalid_response",
+        error:
+          "We blocked an unsafe AI response. Please try analyzing again with a standard job posting.",
+      };
+    }
 
     return {
       ok: true,

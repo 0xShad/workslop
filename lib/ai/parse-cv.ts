@@ -3,6 +3,7 @@ import {
   DEFAULT_GEMINI_MODEL,
   DEFAULT_GEMINI_TIMEOUT_MS,
 } from "@/lib/ai/analyze-resume";
+import { containsPromptLeakage } from "@/lib/ai/prompt-guard";
 import {
   extractedCvSchema,
   type ExtractedCvData,
@@ -124,7 +125,25 @@ export async function parseCvPdfWithGemini(
       };
     }
 
-    return { ok: true, extracted: validated.data };
+    const extracted = validated.data;
+    const leaked =
+      containsPromptLeakage(extracted.bio) ||
+      containsPromptLeakage(extracted.fullName) ||
+      extracted.experiences.some(
+        (exp) =>
+          containsPromptLeakage(exp.title) ||
+          exp.bullets.some((b) => containsPromptLeakage(b))
+      );
+
+    if (leaked) {
+      return {
+        ok: false,
+        error:
+          "The uploaded PDF triggered our AI safety guard. Please upload a standard resume PDF.",
+      };
+    }
+
+    return { ok: true, extracted };
   } catch (err) {
     if (err instanceof Error && err.message === "CV_TIMEOUT") {
       return {

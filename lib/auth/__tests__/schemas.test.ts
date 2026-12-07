@@ -42,8 +42,8 @@ describe("auth schemas", () => {
       const result = signUpSchema.safeParse({
         fullName: "Maria Santos",
         email: "maria@dlsu.edu.ph",
-        password: "strongpassword123",
-        confirmPassword: "strongpassword123",
+        password: "StrongPassword1!",
+        confirmPassword: "StrongPassword1!",
       });
       expect(result.success).toBe(true);
     });
@@ -52,8 +52,8 @@ describe("auth schemas", () => {
       const result = signUpSchema.safeParse({
         fullName: "Maria Santos",
         email: "maria@dlsu.edu.ph",
-        password: "strongpassword123",
-        confirmPassword: "differentpassword",
+        password: "StrongPassword1!",
+        confirmPassword: "DifferentPassword1!",
       });
       expect(result.success).toBe(false);
       if (!result.success) {
@@ -65,8 +65,8 @@ describe("auth schemas", () => {
       const result = signUpSchema.safeParse({
         fullName: "Maria Santos",
         email: "maria@dlsu.edu.ph",
-        password: "short",
-        confirmPassword: "short",
+        password: "Sh0rt!",
+        confirmPassword: "Sh0rt!",
       });
       expect(result.success).toBe(false);
     });
@@ -75,8 +75,8 @@ describe("auth schemas", () => {
       const result = signUpSchema.safeParse({
         fullName: "A",
         email: "a@dlsu.edu.ph",
-        password: "strongpassword123",
-        confirmPassword: "strongpassword123",
+        password: "StrongPassword1!",
+        confirmPassword: "StrongPassword1!",
       });
       expect(result.success).toBe(false);
     });
