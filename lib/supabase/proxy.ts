@@ -39,7 +39,16 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { pathname } = request.nextUrl;
+  const { pathname, searchParams } = request.nextUrl;
+
+  // Safety net: if Supabase ever falls back to Site URL root (/?code=...),
+  // forward straight to /auth/callback so PKCE code exchange completes cleanly.
+  if (pathname === "/" && searchParams.has("code")) {
+    const callbackUrl = request.nextUrl.clone();
+    callbackUrl.pathname = "/auth/callback";
+    return NextResponse.redirect(callbackUrl);
+  }
+
   const isAdmin = user?.app_metadata?.role === "admin";
 
   if (!user && (pathname.startsWith("/app") || pathname.startsWith("/admin"))) {

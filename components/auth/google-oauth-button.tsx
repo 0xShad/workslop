@@ -50,7 +50,9 @@ export function GoogleOAuthButton({
       const supabase = createClient();
       const safeNext = sanitizeRedirectPath(nextPath);
       const callbackUrl = new URL("/auth/callback", window.location.origin);
-      callbackUrl.searchParams.set("next", safeNext);
+      if (safeNext !== "/app") {
+        callbackUrl.searchParams.set("next", safeNext);
+      }
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
