@@ -18,6 +18,11 @@ import { ProfileEditor } from "@/components/profile/profile-editor";
 import { SoundVolumeControl } from "@/components/sound/sound-volume-control";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { signOutAction } from "@/lib/auth/actions";
+import {
+  SHOW_TOUR_KEY,
+  TOUR_QUERY_PARAM,
+  TOUR_REPLAY_VALUE,
+} from "@/lib/walkthrough/state";
 import type { ProfileReadinessSummary } from "@/lib/dashboard/readiness";
 import type {
   ExperienceRecord,
@@ -63,11 +68,11 @@ export function SettingsWorkspace({
 
   function handleShowTourAgain() {
     try {
-      window.localStorage.setItem("workslop_show_tour", "1");
+      window.localStorage.setItem(SHOW_TOUR_KEY, "1");
     } catch {
       // Ignore storage errors in restricted browsing modes
     }
-    router.push("/app?tour=1");
+    router.push(`/app?${TOUR_QUERY_PARAM}=${TOUR_REPLAY_VALUE}`);
   }
 
   return (

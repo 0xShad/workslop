@@ -1,13 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, Xmark } from "iconoir-react";
 import { OnboardingFlow } from "@/components/profile/onboarding-flow";
 import type { ProfileRecord } from "@/lib/profile/schemas";
 import { TextOutAnim } from "@/components/walkthrough/text-out-anim";
+import {
+  SHOW_TOUR_KEY,
+  TOUR_QUERY_PARAM,
+  TOUR_SEEN_KEY,
+  buildUrlWithoutTourParam,
+  resolveWalkthroughLaunch,
+} from "@/lib/walkthrough/state";
 
 interface WalkthroughStep {
   id: string;
@@ -70,9 +77,6 @@ interface ShadrackWalkthroughProps {
   profile?: ProfileRecord;
 }
 
-const TOUR_SEEN_KEY = "workslop_tour_seen";
-const SHOW_TOUR_KEY = "workslop_show_tour";
-
 const BUBBLE_SPRING = {
   type: "spring" as const,
   bounce: 0,
@@ -83,6 +87,7 @@ export function ShadrackWalkthrough({
   onboardingCompleted,
   profile,
 }: ShadrackWalkthroughProps) {
+  const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const prefersReducedMotion = useReducedMotion();
@@ -93,30 +98,51 @@ export function ShadrackWalkthrough({
   const [isTyping, setIsTyping] = useState(false);
   const [targetRect, setTargetRect] = useState<TargetRect | null>(null);
   const [viewport, setViewport] = useState({ width: 1280, height: 800 });
+  const hasHandledLaunchRef = useRef(false);
 
   useEffect(() => {
-    const tourParam = searchParams.get("tour") === "1";
+    const tourParam = searchParams.get(TOUR_QUERY_PARAM);
     let showFlag = false;
     let seenBefore = false;
 
     try {
       showFlag = window.localStorage.getItem(SHOW_TOUR_KEY) === "1";
       seenBefore = window.localStorage.getItem(TOUR_SEEN_KEY) === "1";
-      if (showFlag) {
-        window.localStorage.removeItem(SHOW_TOUR_KEY);
-      }
     } catch {
       // Ignore storage access errors
     }
 
-    if (tourParam || showFlag || (!onboardingCompleted && !seenBefore)) {
+    const decision = resolveWalkthroughLaunch({
+      tourParam,
+      showFlag,
+      seenBefore,
+      onboardingCompleted,
+      hasHandledLaunch: hasHandledLaunchRef.current,
+    });
+
+    if (decision.shouldClearShowFlag) {
+      try {
+        window.localStorage.removeItem(SHOW_TOUR_KEY);
+      } catch {
+        // Ignore storage access errors
+      }
+    }
+
+    if (decision.shouldStripTourParam) {
+      router.replace(buildUrlWithoutTourParam(pathname, searchParams), {
+        scroll: false,
+      });
+    }
+
+    if (decision.shouldOpen) {
+      hasHandledLaunchRef.current = true;
       const frame = requestAnimationFrame(() => {
         setStepIndex(0);
         setOpen(true);
       });
       return () => cancelAnimationFrame(frame);
     }
-  }, [onboardingCompleted, searchParams]);
+  }, [onboardingCompleted, pathname, router, searchParams]);
 
   const currentStep = WALKTHROUGH_STEPS[stepIndex] ?? WALKTHROUGH_STEPS[0];
   const isLastStep = stepIndex === WALKTHROUGH_STEPS.length - 1;
@@ -176,16 +202,23 @@ export function ShadrackWalkthrough({
     }
   }, []);
 
+  const stripTourParamIfPresent = useCallback(() => {
+    if (searchParams.has(TOUR_QUERY_PARAM)) {
+      router.replace(buildUrlWithoutTourParam(pathname, searchParams), {
+        scroll: false,
+      });
+    }
+  }, [pathname, router, searchParams]);
+
   const handleClose = useCallback(() => {
+    hasHandledLaunchRef.current = true;
     markTourSeen();
     setOpen(false);
-    if (searchParams.get("tour") === "1") {
-      router.replace("/app");
-    }
+    stripTourParamIfPresent();
     if (!onboardingCompleted && profile) {
       setOnboardingModalOpen(true);
     }
-  }, [markTourSeen, onboardingCompleted, profile, router, searchParams]);
+  }, [markTourSeen, onboardingCompleted, profile, stripTourParamIfPresent]);
 
   const goToStep = useCallback(
     (nextIndex: number) => {
@@ -204,12 +237,16 @@ export function ShadrackWalkthrough({
 
   const handleNext = useCallback(() => {
     if (isLastStep) {
+      hasHandledLaunchRef.current = true;
       markTourSeen();
       setOpen(false);
       if (onboardingCompleted) {
         router.push("/app/settings");
-      } else if (profile) {
-        setOnboardingModalOpen(true);
+      } else {
+        stripTourParamIfPresent();
+        if (profile) {
+          setOnboardingModalOpen(true);
+        }
       }
       return;
     }
@@ -220,6 +257,7 @@ export function ShadrackWalkthrough({
     onboardingCompleted,
     profile,
     router,
+    stripTourParamIfPresent,
     goToStep,
     stepIndex,
   ]);
