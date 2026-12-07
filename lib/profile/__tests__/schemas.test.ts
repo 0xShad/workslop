@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  AVATAR_MAX_BYTES,
   experienceIdSchema,
   experienceSchema,
+  extractOwnedAvatarStoragePath,
   normalizeTagList,
   profileSchema,
+  validateAvatarMeta,
 } from "@/lib/profile/schemas";
 
 describe("profile schemas", () => {
@@ -133,6 +136,56 @@ describe("profile schemas", () => {
         3
       );
       expect(normalized).toEqual(["React", "TypeScript", "SQL"]);
+    });
+  });
+
+  describe("avatar validation & storage path helpers", () => {
+    it("accepts JPG, PNG, and WebP up to 2 MB", () => {
+      expect(
+        validateAvatarMeta({ type: "image/jpeg", size: 512_000 })
+      ).toEqual({ ok: true, ext: "jpg", mimeType: "image/jpeg" });
+      expect(
+        validateAvatarMeta({ type: "image/png", size: 1_000_000 })
+      ).toEqual({ ok: true, ext: "png", mimeType: "image/png" });
+      expect(
+        validateAvatarMeta({ type: "image/webp", size: AVATAR_MAX_BYTES })
+      ).toEqual({ ok: true, ext: "webp", mimeType: "image/webp" });
+    });
+
+    it("rejects unsupported MIME types, empty files, and oversized files", () => {
+      expect(
+        validateAvatarMeta({ type: "image/gif", size: 100_000 }).ok
+      ).toBe(false);
+      expect(
+        validateAvatarMeta({ type: "image/png", size: 0 }).ok
+      ).toBe(false);
+      expect(
+        validateAvatarMeta({ type: "image/jpeg", size: AVATAR_MAX_BYTES + 1 }).ok
+      ).toBe(false);
+    });
+
+    it("extracts owned Supabase storage paths and ignores external or foreign paths", () => {
+      const uid = "user-123";
+      expect(
+        extractOwnedAvatarStoragePath(
+          `https://proj.supabase.co/storage/v1/object/public/avatars/${uid}/avatar-170000.webp`,
+          uid
+        )
+      ).toBe(`${uid}/avatar-170000.webp`);
+
+      expect(
+        extractOwnedAvatarStoragePath(
+          "https://lh3.googleusercontent.com/a/google-photo",
+          uid
+        )
+      ).toBeNull();
+
+      expect(
+        extractOwnedAvatarStoragePath(
+          "https://proj.supabase.co/storage/v1/object/public/avatars/other-user/avatar-1.png",
+          uid
+        )
+      ).toBeNull();
     });
   });
 });
