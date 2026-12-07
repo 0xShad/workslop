@@ -20,6 +20,7 @@ import type {
   ProfileReadinessSummary,
 } from "@/lib/dashboard/readiness";
 import type { UpcomingReminderItem } from "@/lib/applications/schemas";
+import type { DailyGoalItem } from "@/lib/dashboard/daily-goals";
 import type { DashboardJobCategoriesSummary } from "@/lib/jobs/queries";
 
 export interface DashboardViewProps {
@@ -33,6 +34,8 @@ export interface DashboardViewProps {
   sentThisWeek: number;
   upcomingReminders: UpcomingReminderItem[];
   homeMetrics: DashboardJobCategoriesSummary;
+  dailyGoals: DailyGoalItem[];
+  todayDateKey: string;
 }
 
 const CARD_SPRING = {
@@ -62,6 +65,8 @@ export function DashboardView({
   sentThisWeek,
   upcomingReminders,
   homeMetrics,
+  dailyGoals,
+  todayDateKey,
 }: DashboardViewProps) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -90,12 +95,42 @@ export function DashboardView({
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  const [goalSaveDone, setGoalSaveDone] = useState(
-    homeMetrics.savedJobsCount >= 3
+  const goalsStorageKey = `workslop-daily-goals:${todayDateKey}`;
+  const [goalOverrides, setGoalOverrides] = useState<Record<string, boolean>>(
+    {}
   );
-  const [goalTailorDone, setGoalTailorDone] = useState(
-    homeMetrics.tailoredSessionsCount >= 1
-  );
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(goalsStorageKey);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as Record<string, boolean>;
+      if (parsed && typeof parsed === "object") {
+        const frame = requestAnimationFrame(() => setGoalOverrides(parsed));
+        return () => cancelAnimationFrame(frame);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [goalsStorageKey]);
+
+  const isGoalDone = (goal: DailyGoalItem): boolean =>
+    goal.id in goalOverrides ? Boolean(goalOverrides[goal.id]) : goal.autoCompleted;
+
+  const toggleDailyGoal = (goal: DailyGoalItem) => {
+    const nextValue = !isGoalDone(goal);
+    setGoalOverrides((prev) => {
+      const next = { ...prev, [goal.id]: nextValue };
+      try {
+        window.localStorage.setItem(goalsStorageKey, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const completedGoalsCount = dailyGoals.filter(isGoalDone).length;
 
   const nextReminder = upcomingReminders[0] ?? null;
 
@@ -477,66 +512,61 @@ export function DashboardView({
       >
         {/* Left: Today's goals */}
         <div className="flex flex-col gap-2.5">
-          <h2 className="text-[21px] font-semibold tracking-[-0.025em] text-[var(--ink-primary)] sm:text-[23px]">
-            Today&apos;s goals
-          </h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-[21px] font-semibold tracking-[-0.025em] text-[var(--ink-primary)] sm:text-[23px]">
+              Today&apos;s goals
+            </h2>
+            <span className="rounded-full bg-[var(--surface-cream)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--ink-muted)]">
+              {completedGoalsCount}/{dailyGoals.length} done
+            </span>
+          </div>
 
           <div className="flex flex-1 flex-col justify-center gap-2.5 rounded-[20px] bg-[var(--surface-cream)] px-[18px] py-[14px]">
-            <button
-              type="button"
-              onClick={() => setGoalSaveDone((prev) => !prev)}
-              aria-pressed={goalSaveDone}
-              className="flex items-center gap-2.5 text-left"
-            >
-              <span
-                className={`inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[6px] transition-colors ${
-                  goalSaveDone
-                    ? "bg-[#34a45d] text-white"
-                    : "bg-[var(--surface-elevated)]"
-                }`}
-              >
-                {goalSaveDone ? (
-                  <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-                ) : null}
-              </span>
-              <span
-                className={`text-[12px] transition-colors ${
-                  goalSaveDone
-                    ? "text-[var(--ink-muted)] line-through"
-                    : "text-[var(--ink-primary)]"
-                }`}
-              >
-                Save 3 roles that feel right for you
-              </span>
-            </button>
+            {dailyGoals.map((goal) => {
+              const done = isGoalDone(goal);
+              return (
+                <div
+                  key={goal.id}
+                  className="flex items-center justify-between gap-2"
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleDailyGoal(goal)}
+                    aria-pressed={done}
+                    className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                  >
+                    <span
+                      className={`inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[6px] transition-colors ${
+                        done
+                          ? "bg-[#34a45d] text-white"
+                          : "bg-[var(--surface-elevated)]"
+                      }`}
+                    >
+                      {done ? (
+                        <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                      ) : null}
+                    </span>
+                    <span
+                      className={`truncate text-[12px] transition-colors ${
+                        done
+                          ? "text-[var(--ink-muted)] line-through"
+                          : "text-[var(--ink-primary)]"
+                      }`}
+                    >
+                      {goal.label}
+                    </span>
+                  </button>
 
-            <button
-              type="button"
-              onClick={() => setGoalTailorDone((prev) => !prev)}
-              aria-pressed={goalTailorDone}
-              className="flex items-center gap-2.5 text-left"
-            >
-              <span
-                className={`inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[6px] transition-colors ${
-                  goalTailorDone
-                    ? "bg-[#34a45d] text-white"
-                    : "bg-[var(--surface-elevated)]"
-                }`}
-              >
-                {goalTailorDone ? (
-                  <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-                ) : null}
-              </span>
-              <span
-                className={`text-[12px] transition-colors ${
-                  goalTailorDone
-                    ? "text-[var(--ink-muted)] line-through"
-                    : "text-[var(--ink-primary)]"
-                }`}
-              >
-                Tailor your resume for one application
-              </span>
-            </button>
+                  <Link
+                    href={goal.href}
+                    aria-label={`Open ${goal.label}`}
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]"
+                  >
+                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
+                  </Link>
+                </div>
+              );
+            })}
           </div>
         </div>
 

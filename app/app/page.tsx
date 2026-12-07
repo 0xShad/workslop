@@ -4,6 +4,10 @@ import { redirect } from "next/navigation";
 import { DashboardView } from "@/components/dashboard/dashboard-view";
 import { ShadrackWalkthrough } from "@/components/walkthrough/shadrack-walkthrough";
 import {
+  buildDailyGoals,
+  getManilaDateKey,
+} from "@/lib/dashboard/daily-goals";
+import {
   calculateProfileReadiness,
   formatCareerStageLabel,
   formatGreetingName,
@@ -65,6 +69,18 @@ async function DashboardContent() {
     getDashboardHomeMetrics(user.id),
   ]);
 
+  const todayDateKey = getManilaDateKey();
+  const dailyGoals = buildDailyGoals({
+    userId: user.id,
+    dateKey: todayDateKey,
+    savedJobsCount: homeMetrics.savedJobsCount,
+    resumesCount: homeMetrics.resumesCount,
+    tailoredSessionsCount: homeMetrics.tailoredSessionsCount,
+    profileSkillsCount: profile.skills.length,
+    sentThisWeek,
+    hasUpcomingReminder: upcomingReminders.length > 0,
+  });
+
   return (
     <>
       <DashboardView
@@ -78,6 +94,8 @@ async function DashboardContent() {
         sentThisWeek={sentThisWeek}
         upcomingReminders={upcomingReminders}
         homeMetrics={homeMetrics}
+        dailyGoals={dailyGoals}
+        todayDateKey={todayDateKey}
       />
       <Suspense fallback={null}>
         <ShadrackWalkthrough
