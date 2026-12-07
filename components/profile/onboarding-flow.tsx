@@ -25,6 +25,8 @@ import {
 
 interface OnboardingFlowProps {
   profile: ProfileRecord;
+  variant?: "page" | "modal";
+  onClose?: () => void;
 }
 
 const STEPS = [
@@ -53,7 +55,11 @@ const SKILL_SUGGESTIONS = [
   "Git",
 ] as const;
 
-export function OnboardingFlow({ profile }: OnboardingFlowProps) {
+export function OnboardingFlow({
+  profile,
+  variant = "page",
+  onClose,
+}: OnboardingFlowProps) {
   const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
   const [step, setStep] = useState(0);
@@ -121,6 +127,11 @@ export function OnboardingFlow({ profile }: OnboardingFlowProps) {
 
       finishFeedback.setSuccess(500);
       window.setTimeout(() => {
+        if (variant === "modal" && onClose) {
+          onClose();
+          router.refresh();
+          return;
+        }
         router.push("/app");
         router.refresh();
       }, 450);
@@ -128,11 +139,20 @@ export function OnboardingFlow({ profile }: OnboardingFlowProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--surface-cream)] px-4 py-8 sm:px-6 sm:py-12">
-      <div className="mx-auto max-w-xl">
-        <div className="mb-6 flex items-center justify-between">
+    <div
+      className={
+        variant === "modal"
+          ? "w-full"
+          : "min-h-screen bg-[var(--surface-cream)] px-4 py-8 sm:px-6 sm:py-12"
+      }
+    >
+      <div className={variant === "modal" ? "w-full" : "mx-auto max-w-xl"}>
+        <div className="mb-5 flex items-center justify-between">
           <Link
             href="/app"
+            onClick={() => {
+              if (variant === "modal") onClose?.();
+            }}
             className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)]"
           >
             <Image
@@ -140,17 +160,27 @@ export function OnboardingFlow({ profile }: OnboardingFlowProps) {
               alt="workslop logo"
               width={24}
               height={24}
-              className="h-6 w-6 object-contain"
+              className="h-6 w-6 object-contain dark:invert"
             />
             <span>workslop</span>
           </Link>
 
-          <Link
-            href="/app"
-            className="text-xs font-semibold text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)]"
-          >
-            Skip for now
-          </Link>
+          {variant === "modal" && onClose ? (
+            <button
+              type="button"
+              onClick={onClose}
+              className="text-xs font-semibold text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)]"
+            >
+              Skip for now
+            </button>
+          ) : (
+            <Link
+              href="/app"
+              className="text-xs font-semibold text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)]"
+            >
+              Skip for now
+            </Link>
+          )}
         </div>
 
         {/* Stepper pill bar */}

@@ -60,8 +60,8 @@ export async function GET(request: Request) {
               .eq("id", user.id);
           }
 
-          if (profile.onboarding_completed === false) {
-            return NextResponse.redirect(`${redirectOrigin}/app/onboarding`);
+          if (!profile.onboarding_completed && nextPath === "/app") {
+            return NextResponse.redirect(`${redirectOrigin}/app?tour=1`);
           }
         }
       }

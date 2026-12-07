@@ -82,6 +82,7 @@ async function DashboardContent() {
       <Suspense fallback={null}>
         <ShadrackWalkthrough
           onboardingCompleted={Boolean(profile.onboarding_completed)}
+          profile={profile}
         />
       </Suspense>
     </>

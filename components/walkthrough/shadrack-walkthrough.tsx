@@ -5,6 +5,8 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, Xmark } from "iconoir-react";
+import { OnboardingFlow } from "@/components/profile/onboarding-flow";
+import type { ProfileRecord } from "@/lib/profile/schemas";
 import { TextOutAnim } from "@/components/walkthrough/text-out-anim";
 
 interface WalkthroughStep {
@@ -65,6 +67,7 @@ interface TargetRect {
 
 interface ShadrackWalkthroughProps {
   onboardingCompleted: boolean;
+  profile?: ProfileRecord;
 }
 
 const TOUR_SEEN_KEY = "workslop_tour_seen";
@@ -78,12 +81,14 @@ const BUBBLE_SPRING = {
 
 export function ShadrackWalkthrough({
   onboardingCompleted,
+  profile,
 }: ShadrackWalkthroughProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const prefersReducedMotion = useReducedMotion();
 
   const [open, setOpen] = useState(false);
+  const [onboardingModalOpen, setOnboardingModalOpen] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [isTyping, setIsTyping] = useState(false);
   const [targetRect, setTargetRect] = useState<TargetRect | null>(null);
@@ -177,7 +182,10 @@ export function ShadrackWalkthrough({
     if (searchParams.get("tour") === "1") {
       router.replace("/app");
     }
-  }, [markTourSeen, router, searchParams]);
+    if (!onboardingCompleted && profile) {
+      setOnboardingModalOpen(true);
+    }
+  }, [markTourSeen, onboardingCompleted, profile, router, searchParams]);
 
   const goToStep = useCallback(
     (nextIndex: number) => {
@@ -198,7 +206,11 @@ export function ShadrackWalkthrough({
     if (isLastStep) {
       markTourSeen();
       setOpen(false);
-      router.push(onboardingCompleted ? "/app/settings" : "/app/onboarding");
+      if (onboardingCompleted) {
+        router.push("/app/settings");
+      } else if (profile) {
+        setOnboardingModalOpen(true);
+      }
       return;
     }
     goToStep(stepIndex + 1);
@@ -206,6 +218,7 @@ export function ShadrackWalkthrough({
     isLastStep,
     markTourSeen,
     onboardingCompleted,
+    profile,
     router,
     goToStep,
     stepIndex,
@@ -231,6 +244,17 @@ export function ShadrackWalkthrough({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, handleClose, handleNext, handleBack, stepIndex]);
+
+  useEffect(() => {
+    if (!onboardingModalOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOnboardingModalOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onboardingModalOpen]);
 
   // Cutout polygon for frosted blur backdrop so the highlighted sidebar target stays sharp
   const backdropClipPath = targetRect
@@ -448,6 +472,56 @@ export function ShadrackWalkthrough({
                 </button>
               </div>
             </div>
+          </motion.div>
+        </div>
+      ) : null}
+
+      {onboardingModalOpen && profile ? (
+        <div
+          key="dashboard-onboarding-modal"
+          className="fixed inset-0 z-[105] flex items-center justify-center p-4 sm:p-6"
+        >
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setOnboardingModalOpen(false)}
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+            aria-hidden="true"
+          />
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Complete your student profile"
+            initial={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: 18, scale: 0.97 }
+            }
+            animate={
+              prefersReducedMotion
+                ? { opacity: 1 }
+                : { opacity: 1, y: 0, scale: 1 }
+            }
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: 12, scale: 0.97 }
+            }
+            transition={
+              prefersReducedMotion
+                ? { duration: 0.16 }
+                : { type: "spring", bounce: 0, duration: 0.34 }
+            }
+            className="relative z-10 max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-[26px] border border-[var(--border-hairline)] bg-[var(--surface-cream)] p-5 sm:p-6"
+            style={{ boxShadow: "var(--shadow-modal)" }}
+          >
+            <OnboardingFlow
+              profile={profile}
+              variant="modal"
+              onClose={() => setOnboardingModalOpen(false)}
+            />
           </motion.div>
         </div>
       ) : null}
