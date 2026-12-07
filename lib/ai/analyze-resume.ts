@@ -9,7 +9,7 @@ import {
   type AiSuggestion,
 } from "@/lib/ai/schemas";
 
-export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 export const DEFAULT_GEMINI_TIMEOUT_MS = 25000;
 
 export interface GeminiGenerateParams {

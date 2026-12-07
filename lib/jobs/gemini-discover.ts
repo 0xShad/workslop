@@ -1,7 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { getManilaDateStamp } from "@/lib/jobs/cache";
 
-export const DEFAULT_JOB_DISCOVERY_MODEL = "gemini-2.5-flash";
+export const DEFAULT_JOB_DISCOVERY_MODEL = "gemini-3.5-flash-lite";
 export const DEFAULT_CATEGORY_TIMEOUT_MS = 45000;
 export const GEMINI_SOURCE_SLUG = "gemini-ph-search";
 export const GEMINI_SOURCE_NAME = "Gemini PH Daily Search";
