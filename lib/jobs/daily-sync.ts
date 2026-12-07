@@ -1,4 +1,5 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { CACHE_TAGS } from "@/lib/cache/tags";
 import {
   acquireDailySyncLock,
   getLastDailySyncDate,
@@ -290,6 +291,7 @@ export async function runDailyJobsSync(
     await setLastDailySyncDate(todayPht);
 
     try {
+      revalidateTag(CACHE_TAGS.jobsCatalog, "max");
       revalidatePath("/app/jobs");
       revalidatePath("/app");
     } catch {

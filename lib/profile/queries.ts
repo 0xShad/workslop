@@ -1,32 +1,25 @@
-import { cache } from "react";
+import { cacheLife, cacheTag } from "next/cache";
+import { PRIVATE_CACHE_LIFE, userCacheTag } from "@/lib/cache/tags";
+import { getAuthenticatedUserFromClaims } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { ExperienceRecord, ProfileRecord } from "@/lib/profile/schemas";
 
-export const getAuthenticatedProfileData = cache(async (): Promise<{
+export async function getAuthenticatedProfileData(): Promise<{
   user: { id: string; email: string | undefined; fullNameMeta: string };
   profile: ProfileRecord;
   experiences: ExperienceRecord[];
-} | null> => {
+} | null> {
+  "use cache: private";
+  cacheLife(PRIVATE_CACHE_LIFE);
+
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthenticatedUserFromClaims(supabase);
 
   if (!user) return null;
 
-  const fullNameMeta =
-    (typeof user.user_metadata?.full_name === "string" &&
-      user.user_metadata.full_name.trim()) ||
-    (typeof user.user_metadata?.name === "string" &&
-      user.user_metadata.name.trim()) ||
-    "";
+  cacheTag(userCacheTag("profile", user.id));
 
-  const avatarUrlMeta =
-    (typeof user.user_metadata?.avatar_url === "string" &&
-      user.user_metadata.avatar_url.trim()) ||
-    (typeof user.user_metadata?.picture === "string" &&
-      user.user_metadata.picture.trim()) ||
-    "";
+  const { fullNameMeta, avatarUrlMeta } = user;
 
   const [{ data: existingProfile }, { data: experiencesData }] =
     await Promise.all([
@@ -94,7 +87,7 @@ export const getAuthenticatedProfileData = cache(async (): Promise<{
     profile,
     experiences: (experiencesData as ExperienceRecord[] | null) ?? [],
   };
-});
+}
 
 export interface ProfileActivityMetrics {
   totalApplications: number;
@@ -105,6 +98,10 @@ export interface ProfileActivityMetrics {
 export async function getProfileActivityMetrics(
   userId: string
 ): Promise<ProfileActivityMetrics> {
+  "use cache: private";
+  cacheLife(PRIVATE_CACHE_LIFE);
+  cacheTag(userCacheTag("applications", userId));
+
   const supabase = await createClient();
   const { data } = await supabase
     .from("applications")

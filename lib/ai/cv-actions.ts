@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { userCacheTag } from "@/lib/cache/tags";
 import { createClient } from "@/lib/supabase/server";
 import {
   applyExtractedCvRequestSchema,
@@ -243,6 +244,8 @@ export async function applyExtractedCvAction(
     createdResume = mapResumeRow(insertedResume);
   }
 
+  updateTag(userCacheTag("profile", user.id));
+  updateTag(userCacheTag("resumes", user.id));
   revalidatePath("/app");
   revalidatePath("/app/profile");
   revalidatePath("/app/settings");

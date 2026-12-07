@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { userCacheTag } from "@/lib/cache/tags";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthenticatedProfileData } from "@/lib/profile/queries";
 import { mapResumeRow } from "@/lib/resumes/queries";
@@ -38,7 +39,8 @@ function extractFieldErrors(
   return fieldErrors;
 }
 
-function revalidateResumeViews(id?: string) {
+function revalidateResumeViews(userId: string, id?: string) {
+  updateTag(userCacheTag("resumes", userId));
   revalidatePath("/app/resumes");
   revalidatePath("/app");
   if (id) {
@@ -108,7 +110,7 @@ export async function createResumeAction(
   }
 
   const resume = mapResumeRow(data);
-  revalidateResumeViews(resume.id);
+  revalidateResumeViews(user.id, resume.id);
 
   return { ok: true, resume };
 }
@@ -174,7 +176,7 @@ export async function duplicateResumeAction(
   }
 
   const resume = mapResumeRow(data);
-  revalidateResumeViews(resume.id);
+  revalidateResumeViews(user.id, resume.id);
 
   return { ok: true, resume };
 }
@@ -232,7 +234,7 @@ export async function updateResumeAction(
   }
 
   const resume = mapResumeRow(data);
-  revalidateResumeViews(resume.id);
+  revalidateResumeViews(user.id, resume.id);
 
   return { ok: true, resume };
 }
@@ -300,7 +302,7 @@ export async function setPrimaryResumeAction(
   }
 
   const resume = mapResumeRow(data);
-  revalidateResumeViews(resume.id);
+  revalidateResumeViews(user.id, resume.id);
 
   return { ok: true, resume };
 }
@@ -338,7 +340,7 @@ export async function deleteResumeAction(
     };
   }
 
-  revalidateResumeViews();
+  revalidateResumeViews(user.id);
 
   return { ok: true };
 }

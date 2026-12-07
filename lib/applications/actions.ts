@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { userCacheTag } from "@/lib/cache/tags";
 import { createClient } from "@/lib/supabase/server";
 import {
   addApplicationActivitySchema,
@@ -54,7 +55,8 @@ function extractFieldErrors(
   return fieldErrors;
 }
 
-function revalidateApplicationViews() {
+function revalidateApplicationViews(userId: string) {
+  updateTag(userCacheTag("applications", userId));
   revalidatePath("/app/applications");
   revalidatePath("/app");
 }
@@ -132,7 +134,7 @@ export async function createApplicationAction(
     .select(ACTIVITY_COLUMNS)
     .single();
 
-  revalidateApplicationViews();
+  revalidateApplicationViews(user.id);
 
   return {
     ok: true,
@@ -241,7 +243,7 @@ export async function updateApplicationAction(
     activity = (activityData as ApplicationActivityRecord | null) ?? null;
   }
 
-  revalidateApplicationViews();
+  revalidateApplicationViews(user.id);
 
   return {
     ok: true,
@@ -335,7 +337,7 @@ export async function updateApplicationStatusAction(input: {
     .select(ACTIVITY_COLUMNS)
     .single();
 
-  revalidateApplicationViews();
+  revalidateApplicationViews(user.id);
 
   return {
     ok: true,
@@ -377,7 +379,7 @@ export async function deleteApplicationAction(
     };
   }
 
-  revalidateApplicationViews();
+  revalidateApplicationViews(user.id);
 
   return { ok: true };
 }
@@ -439,7 +441,7 @@ export async function addApplicationActivityAction(
     };
   }
 
-  revalidateApplicationViews();
+  revalidateApplicationViews(user.id);
 
   return {
     ok: true,

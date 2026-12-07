@@ -1,3 +1,10 @@
+import { cacheLife, cacheTag } from "next/cache";
+import {
+  CACHE_TAGS,
+  PRIVATE_CACHE_LIFE,
+  userCacheTag,
+} from "@/lib/cache/tags";
+import { getAuthenticatedUserFromClaims } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 import { mapResumeRow } from "@/lib/resumes/queries";
 import type { ResumeRecord } from "@/lib/resumes/schema";
@@ -76,12 +83,19 @@ export function mapTailoringSessionRow(
 }
 
 export async function getAiStudioWorkspaceData(): Promise<AiStudioWorkspaceData | null> {
+  "use cache: private";
+  cacheLife(PRIVATE_CACHE_LIFE);
+
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthenticatedUserFromClaims(supabase);
 
   if (!user) return null;
+
+  cacheTag(
+    userCacheTag("resumes", user.id),
+    userCacheTag("ai-sessions", user.id),
+    CACHE_TAGS.jobsCatalog
+  );
 
   const [resumesResult, jobsResult, sessionsResult] = await Promise.all([
     supabase

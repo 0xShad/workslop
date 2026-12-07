@@ -1,3 +1,10 @@
+import { cacheLife, cacheTag } from "next/cache";
+import {
+  CACHE_TAGS,
+  PRIVATE_CACHE_LIFE,
+  userCacheTag,
+} from "@/lib/cache/tags";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthenticatedProfileData } from "@/lib/profile/queries";
 import type { ExperienceRecord, ProfileRecord } from "@/lib/profile/schemas";
@@ -60,11 +67,69 @@ function hydrateJobListing(row: JobListingRow): JobListingRecord {
   };
 }
 
+async function getSharedActiveJobListingsFromServer(): Promise<{
+  listings: JobListingRecord[];
+  cacheSource: "redis" | "supabase";
+  error: string | null;
+}> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CACHE_TAGS.jobsCatalog);
+
+  const cached = await getCachedActiveJobs();
+  if (cached) {
+    return {
+      listings: cached,
+      cacheSource: "redis",
+      error: null,
+    };
+  }
+
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("job_listings")
+    .select(`${JOB_LISTING_COLUMNS}, job_sources ( name, slug )`)
+    .eq("is_active", true)
+    .order("posted_at", { ascending: false })
+    .limit(250);
+
+  if (error) {
+    return {
+      listings: [],
+      cacheSource: "supabase",
+      error:
+        "We couldn't load job listings right now. Please refresh or try again shortly.",
+    };
+  }
+
+  const hydrated = ((data ?? []) as unknown as JobListingRow[]).map(
+    hydrateJobListing
+  );
+
+  // Warm the shared daily Redis cache on miss (non-blocking if Redis isn't configured).
+  if (hydrated.length > 0) {
+    await setCachedActiveJobs(hydrated);
+  }
+
+  return {
+    listings: hydrated,
+    cacheSource: "supabase",
+    error: null,
+  };
+}
+
 export async function getActiveJobListingsCached(): Promise<{
   listings: JobListingRecord[];
   cacheSource: "redis" | "supabase";
   error: string | null;
 }> {
+  if (
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    process.env.SUPABASE_SERVICE_ROLE_KEY
+  ) {
+    return getSharedActiveJobListingsFromServer();
+  }
+
   const cached = await getCachedActiveJobs();
   if (cached) {
     return {
@@ -132,7 +197,10 @@ export interface PaginatedJobsResult {
 export async function getPaginatedJobsForUser(
   input: PaginatedJobsQueryInput = {}
 ): Promise<PaginatedJobsResult | null> {
-  // Fetch Redis daily active jobs in parallel with user auth/profile to eliminate waterfall.
+  "use cache: private";
+  cacheLife(PRIVATE_CACHE_LIFE);
+
+  // Fetch Redis/server-cached active jobs in parallel with user auth/profile to eliminate waterfall.
   const [profileData, activeResult] = await Promise.all([
     getAuthenticatedProfileData(),
     getActiveJobListingsCached(),
@@ -140,6 +208,13 @@ export async function getPaginatedJobsForUser(
   if (!profileData) return null;
 
   const { user, profile, experiences } = profileData;
+  cacheTag(
+    CACHE_TAGS.jobsCatalog,
+    userCacheTag("profile", user.id),
+    userCacheTag("saved-jobs", user.id),
+    userCacheTag("applications", user.id)
+  );
+
   const supabase = await createClient();
 
   const pageSize = Math.min(
@@ -342,6 +417,15 @@ export interface DashboardJobCategoriesSummary {
 export async function getDashboardHomeMetrics(
   userId: string
 ): Promise<DashboardJobCategoriesSummary> {
+  "use cache: private";
+  cacheLife(PRIVATE_CACHE_LIFE);
+  cacheTag(
+    CACHE_TAGS.jobsCatalog,
+    userCacheTag("saved-jobs", userId),
+    userCacheTag("resumes", userId),
+    userCacheTag("ai-sessions", userId)
+  );
+
   const supabase = await createClient();
 
   const [cachedMetrics, savedResult, resumesResult, sessionsResult] =
