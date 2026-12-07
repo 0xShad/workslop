@@ -1,3 +1,6 @@
+import { cacheLife, cacheTag } from "next/cache";
+import { PRIVATE_CACHE_LIFE, userCacheTag } from "@/lib/cache/tags";
+import { getAuthenticatedUserFromClaims } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 import {
   getUpcomingReminders,
@@ -25,12 +28,15 @@ export interface ApplicationsPageData {
 }
 
 export async function getAuthenticatedApplicationsData(): Promise<ApplicationsPageData | null> {
+  "use cache: private";
+  cacheLife(PRIVATE_CACHE_LIFE);
+
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthenticatedUserFromClaims(supabase);
 
   if (!user) return null;
+
+  cacheTag(userCacheTag("applications", user.id));
 
   const [applicationsResult, activitiesResult] = await Promise.all([
     supabase
@@ -87,6 +93,10 @@ export async function getDashboardApplicationsSummary(userId: string): Promise<{
   sentThisWeek: number;
   totalApplications: number;
 }> {
+  "use cache: private";
+  cacheLife(PRIVATE_CACHE_LIFE);
+  cacheTag(userCacheTag("applications", userId));
+
   const supabase = await createClient();
 
   const { data, error } = await supabase

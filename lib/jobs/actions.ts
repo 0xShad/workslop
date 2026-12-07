@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { userCacheTag } from "@/lib/cache/tags";
 import { createClient } from "@/lib/supabase/server";
 import { isSafeJobUrl } from "@/lib/applications/schemas";
 import {
@@ -62,6 +63,7 @@ export async function toggleSavedJobAction(input: {
       };
     }
 
+    updateTag(userCacheTag("saved-jobs", user.id));
     revalidatePath("/app/jobs");
     return { ok: true, saved: false };
   }
@@ -78,6 +80,7 @@ export async function toggleSavedJobAction(input: {
     };
   }
 
+  updateTag(userCacheTag("saved-jobs", user.id));
   revalidatePath("/app/jobs");
   return { ok: true, saved: true };
 }
@@ -198,6 +201,7 @@ export async function saveJobToTrackerAction(input: {
     note: "Saved from Job Discovery as Saved",
   });
 
+  updateTag(userCacheTag("applications", user.id));
   revalidatePath("/app/jobs");
   revalidatePath("/app/applications");
   revalidatePath("/app");

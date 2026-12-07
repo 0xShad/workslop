@@ -1,3 +1,5 @@
+import { cacheLife, cacheTag } from "next/cache";
+import { PRIVATE_CACHE_LIFE, userCacheTag } from "@/lib/cache/tags";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthenticatedProfileData } from "@/lib/profile/queries";
 import {
@@ -17,10 +19,18 @@ export interface ShellUserInfo {
 }
 
 export async function getShellUserInfo(): Promise<ShellUserInfo | null> {
+  "use cache: private";
+  cacheLife(PRIVATE_CACHE_LIFE);
+
   const data = await getAuthenticatedProfileData();
   if (!data) return null;
 
   const { user, profile } = data;
+  cacheTag(
+    userCacheTag("profile", user.id),
+    userCacheTag("applications", user.id)
+  );
+
   const supabase = await createClient();
   const { count } = await supabase
     .from("applications")

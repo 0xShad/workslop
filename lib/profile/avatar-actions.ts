@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { userCacheTag } from "@/lib/cache/tags";
 import { createClient } from "@/lib/supabase/server";
 import {
   AVATAR_BUCKET,
@@ -16,7 +17,8 @@ export type RemoveAvatarResult =
   | { ok: true }
   | { ok: false; error: string };
 
-function revalidateAvatarPaths() {
+function revalidateAvatarPaths(userId: string) {
+  updateTag(userCacheTag("profile", userId));
   revalidatePath("/app");
   revalidatePath("/app/profile");
   revalidatePath("/app/settings");
@@ -104,7 +106,7 @@ export async function uploadAvatarAction(
     await supabase.storage.from(AVATAR_BUCKET).remove([previousStoragePath]);
   }
 
-  revalidateAvatarPaths();
+  revalidateAvatarPaths(user.id);
   return { ok: true, avatarUrl };
 }
 
@@ -148,6 +150,6 @@ export async function removeAvatarAction(): Promise<RemoveAvatarResult> {
     await supabase.storage.from(AVATAR_BUCKET).remove([previousStoragePath]);
   }
 
-  revalidateAvatarPaths();
+  revalidateAvatarPaths(user.id);
   return { ok: true };
 }

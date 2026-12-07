@@ -206,6 +206,7 @@ export function AppShell({ children, userInfo }: AppShellProps) {
                     <Link
                       key={item.label}
                       href={item.href}
+                      prefetch={true}
                       data-tour={item.tourId}
                       data-cuelume-navigate=""
                       aria-current={active ? "page" : undefined}

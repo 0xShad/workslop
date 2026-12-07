@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { userCacheTag } from "@/lib/cache/tags";
 import {
   experienceIdSchema,
   experienceSchema,
@@ -100,6 +101,7 @@ async function persistProfile(
     };
   }
 
+  updateTag(userCacheTag("profile", user.id));
   revalidatePath("/app");
   revalidatePath("/app/profile");
   revalidatePath("/app/onboarding");
@@ -171,6 +173,7 @@ export async function addExperienceAction(
     };
   }
 
+  updateTag(userCacheTag("profile", user.id));
   revalidatePath("/app");
   revalidatePath("/app/profile");
 
@@ -236,6 +239,7 @@ export async function updateExperienceAction(
     };
   }
 
+  updateTag(userCacheTag("profile", user.id));
   revalidatePath("/app");
   revalidatePath("/app/profile");
 
@@ -272,6 +276,7 @@ export async function deleteExperienceAction(
     };
   }
 
+  updateTag(userCacheTag("profile", user.id));
   revalidatePath("/app");
   revalidatePath("/app/profile");
 
@@ -332,6 +337,7 @@ export async function updateSkillLevelAction(input: {
     };
   }
 
+  updateTag(userCacheTag("profile", user.id));
   revalidatePath("/app/profile");
   return { ok: true, skillLevels: nextLevels };
 }

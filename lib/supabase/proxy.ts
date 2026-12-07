@@ -34,10 +34,13 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  // Always call getUser() to revalidate the auth token and refresh cookies safely.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Validate JWT claims locally via JWKS (refreshes expiring tokens automatically)
+  // to avoid an external Supabase Auth round-trip on every navigation.
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const claims = claimsData?.claims as Record<string, unknown> | undefined;
+  const hasUser = Boolean(
+    claims && typeof claims.sub === "string" && claims.sub.length > 0
+  );
 
   const { pathname, searchParams } = request.nextUrl;
 
@@ -49,9 +52,13 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(callbackUrl);
   }
 
-  const isAdmin = user?.app_metadata?.role === "admin";
+  const appMetadata =
+    claims?.app_metadata && typeof claims.app_metadata === "object"
+      ? (claims.app_metadata as Record<string, unknown>)
+      : undefined;
+  const isAdmin = appMetadata?.role === "admin";
 
-  if (!user && (pathname.startsWith("/app") || pathname.startsWith("/admin"))) {
+  if (!hasUser && (pathname.startsWith("/app") || pathname.startsWith("/admin"))) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.searchParams.set("next", pathname);
@@ -62,7 +69,7 @@ export async function updateSession(request: NextRequest) {
     return redirectResponse;
   }
 
-  if (user && pathname.startsWith("/admin") && !isAdmin) {
+  if (hasUser && pathname.startsWith("/admin") && !isAdmin) {
     const appUrl = request.nextUrl.clone();
     appUrl.pathname = "/app";
     appUrl.search = "";
@@ -73,7 +80,7 @@ export async function updateSession(request: NextRequest) {
     return redirectResponse;
   }
 
-  if (user && AUTH_ROUTES.has(pathname)) {
+  if (hasUser && AUTH_ROUTES.has(pathname)) {
     const targetUrl = request.nextUrl.clone();
     targetUrl.pathname = isAdmin ? "/admin" : "/app";
     targetUrl.search = "";

@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { userCacheTag } from "@/lib/cache/tags";
 import { createClient } from "@/lib/supabase/server";
 import type { ProfileRecord } from "@/lib/profile/schemas";
 import { mapResumeRow } from "@/lib/resumes/queries";
@@ -151,6 +152,7 @@ export async function analyzeResumeForJobAction(
 
   const session = sessionRow ? mapTailoringSessionRow(sessionRow) : null;
 
+  updateTag(userCacheTag("ai-sessions", user.id));
   revalidatePath("/app/studio");
 
   return {
@@ -240,6 +242,7 @@ export async function applyAiSuggestionsAction(
     }
 
     const updatedResume = mapResumeRow(updatedRow);
+    updateTag(userCacheTag("resumes", user.id));
     revalidatePath("/app/resumes");
     revalidatePath(`/app/resumes/${updatedResume.id}`);
     revalidatePath("/app/studio");
@@ -281,6 +284,7 @@ export async function applyAiSuggestionsAction(
   }
 
   const copiedResume = mapResumeRow(copiedRow);
+  updateTag(userCacheTag("resumes", user.id));
   revalidatePath("/app/resumes");
   revalidatePath(`/app/resumes/${copiedResume.id}`);
   revalidatePath("/app/studio");

@@ -14,6 +14,10 @@ const SECURITY_HEADERS = [
 const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
+    staleTimes: {
+      dynamic: 30,
+      static: 180,
+    },
   },
   cacheComponents: true,
   partialPrefetching: true,

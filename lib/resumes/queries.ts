@@ -1,3 +1,6 @@
+import { cacheLife, cacheTag } from "next/cache";
+import { PRIVATE_CACHE_LIFE, userCacheTag } from "@/lib/cache/tags";
+import { getAuthenticatedUserFromClaims } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 import {
   parseResumeContent,
@@ -47,12 +50,18 @@ export async function getUserResumesData(): Promise<{
   profileSkillsCount: number;
   profileExperienceCount: number;
 } | null> {
+  "use cache: private";
+  cacheLife(PRIVATE_CACHE_LIFE);
+
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthenticatedUserFromClaims(supabase);
 
   if (!user) return null;
+
+  cacheTag(
+    userCacheTag("resumes", user.id),
+    userCacheTag("profile", user.id)
+  );
 
   const [resumesResult, profileResult, experiencesResult] = await Promise.all([
     supabase
@@ -96,15 +105,18 @@ export async function getUserResumesData(): Promise<{
 }
 
 export async function getResumeById(id: string): Promise<ResumeRecord | null> {
+  "use cache: private";
+  cacheLife(PRIVATE_CACHE_LIFE);
+
   const parsedId = resumeIdSchema.safeParse({ id });
   if (!parsedId.success) return null;
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthenticatedUserFromClaims(supabase);
 
   if (!user) return null;
+
+  cacheTag(userCacheTag("resumes", user.id));
 
   const { data, error } = await supabase
     .from("resumes")
