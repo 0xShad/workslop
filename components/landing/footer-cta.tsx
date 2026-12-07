@@ -46,11 +46,11 @@ export function FooterCta() {
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[var(--border-hairline)] pt-6 text-sm text-[var(--ink-muted)] sm:flex-row sm:items-center">
           <div className="inline-flex items-center gap-2 font-semibold text-[var(--ink-primary)]">
             <Image
-              src="/logo.png"
+              src="/workslop_newlogo.png"
               alt="workslop logo"
-              width={20}
-              height={20}
-              className="h-5 w-5 object-contain dark:invert"
+              width={22}
+              height={22}
+              className="h-[22px] w-[22px] rounded-[6px] object-contain"
             />
             workslop
           </div>

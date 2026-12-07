@@ -42,11 +42,11 @@ export function AuthShell({
             style={{ boxShadow: "var(--shadow-card)" }}
           >
             <Image
-              src="/logo.png"
+              src="/workslop_newlogo.png"
               alt="workslop logo"
-              width={22}
-              height={22}
-              className="h-[22px] w-[22px] object-contain dark:invert"
+              width={24}
+              height={24}
+              className="h-6 w-6 rounded-[6px] object-contain"
               priority
             />
             <span>workslop</span>

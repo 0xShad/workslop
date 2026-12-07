@@ -104,11 +104,11 @@ export function Navbar() {
               className="inline-flex items-center gap-2 pl-1 text-[15px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)]"
             >
               <Image
-                src="/logo.png"
+                src="/workslop_newlogo.png"
                 alt="workslop logo"
-                width={24}
-                height={24}
-                className="h-6 w-6 object-contain dark:invert"
+                width={26}
+                height={26}
+                className="h-[26px] w-[26px] rounded-[7px] object-contain"
                 priority
               />
               <span>workslop</span>
