@@ -425,7 +425,8 @@ export function JobsDiscovery({
                 strokeWidth={2}
               />
               <input
-                type="search"
+                type="text"
+                inputMode="search"
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
