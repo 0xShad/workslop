@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -9,6 +9,8 @@ import {
   Bookmark,
   CheckCircle,
   MapPin,
+  NavArrowLeft,
+  NavArrowRight,
   Search,
   Spark,
   Suitcase,
@@ -20,7 +22,6 @@ import {
   toggleSavedJobAction,
 } from "@/lib/jobs/actions";
 import {
-  filterAndSortMatchedJobs,
   formatEmploymentTypeLabel,
   formatPostedRelative,
   formatSalaryRange,
@@ -36,13 +37,48 @@ import { playCue } from "@/lib/sound/cuelume";
 
 interface JobsDiscoveryProps {
   initialListings: MatchedJobListing[];
+  initialPage: number;
+  initialPageSize: number;
+  initialTotalCount: number;
+  initialTotalPages: number;
   initialSavedJobIds: string[];
   initialTrackedJobMap: Record<string, string>;
   profileSkillsCount: number;
   initialLoadError: string | null;
 }
 
-const PAGE_SIZE = 20;
+interface PaginatedJobsApiResponse {
+  ok: boolean;
+  items?: MatchedJobListing[];
+  pagination?: {
+    page: number;
+    pageSize: number;
+    totalCount: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPrevPage: boolean;
+  };
+  savedJobIds?: string[];
+  trackedJobMap?: Record<string, string>;
+  error?: string;
+}
+
+function buildPageNumbers(current: number, total: number): Array<number | "ellipsis"> {
+  if (total <= 5) {
+    return Array.from({ length: total }, (_, idx) => idx + 1);
+  }
+  const pages: Array<number | "ellipsis"> = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+
+  if (start > 2) pages.push("ellipsis");
+  for (let p = start; p <= end; p += 1) {
+    pages.push(p);
+  }
+  if (end < total - 1) pages.push("ellipsis");
+  pages.push(total);
+  return pages;
+}
 
 const SHEET_SPRING = {
   type: "spring" as const,
@@ -86,6 +122,10 @@ function getCompanyInitials(company: string): string {
 
 export function JobsDiscovery({
   initialListings,
+  initialPage,
+  initialPageSize,
+  initialTotalCount,
+  initialTotalPages,
   initialSavedJobIds,
   initialTrackedJobMap,
   profileSkillsCount,
@@ -98,8 +138,10 @@ export function JobsDiscovery({
   const workModeParam = searchParams.get("workMode");
   const typeParam = searchParams.get("type");
   const savedParam = searchParams.get("saved") === "1";
+  const sortParam = searchParams.get("sort");
 
   const [query, setQuery] = useState(queryParam);
+  const [debouncedQuery, setDebouncedQuery] = useState(queryParam);
   const [workMode, setWorkMode] = useState<JobWorkModeFilter>(() =>
     workModeParam === "remote" ||
     workModeParam === "hybrid" ||
@@ -113,8 +155,15 @@ export function JobsDiscovery({
       : "all"
   );
   const [savedOnly, setSavedOnly] = useState(savedParam);
-  const [sortBy, setSortBy] = useState<JobSortOption>("best_match");
-  const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
+  const [sortBy, setSortBy] = useState<JobSortOption>(() =>
+    sortParam === "newest" ? "newest" : "best_match"
+  );
+
+  const [listings, setListings] = useState<MatchedJobListing[]>(initialListings);
+  const [page, setPage] = useState<number>(initialPage);
+  const [totalCount, setTotalCount] = useState<number>(initialTotalCount);
+  const [totalPages, setTotalPages] = useState<number>(initialTotalPages);
+  const [isLoadingPage, setIsLoadingPage] = useState<boolean>(false);
 
   const [savedJobIds, setSavedJobIds] = useState<string[]>(initialSavedJobIds);
   const [trackedJobMap, setTrackedJobMap] =
@@ -143,6 +192,87 @@ export function JobsDiscovery({
   const [savingTrackerId, setSavingTrackerId] = useState<string | null>(null);
   const [renderedAt] = useState<number>(() => Date.now());
   const [, startTransition] = useTransition();
+  const isFirstFetchRef = useRef(true);
+  const listTopRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedQuery(query);
+    }, 220);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  useEffect(() => {
+    if (isFirstFetchRef.current) {
+      isFirstFetchRef.current = false;
+      return;
+    }
+
+    const controller = new AbortController();
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(initialPageSize),
+      q: debouncedQuery,
+      workMode,
+      type: jobType,
+      saved: savedOnly ? "1" : "0",
+      sort: sortBy,
+    });
+
+    setIsLoadingPage(true);
+    setBannerError(null);
+
+    fetch(`/api/jobs?${params.toString()}`, {
+      signal: controller.signal,
+      cache: "no-store",
+    })
+      .then(async (res) => {
+        const data = (await res.json()) as PaginatedJobsApiResponse;
+        if (!res.ok || !data.ok) {
+          throw new Error(
+            data.error ?? "We couldn't load this page of jobs right now."
+          );
+        }
+        const nextItems = data.items ?? [];
+        setListings(nextItems);
+        setTotalCount(data.pagination?.totalCount ?? nextItems.length);
+        setTotalPages(data.pagination?.totalPages ?? 1);
+        if (data.pagination?.page && data.pagination.page !== page) {
+          setPage(data.pagination.page);
+        }
+        if (data.savedJobIds) {
+          setSavedJobIds(data.savedJobIds);
+        }
+        if (data.trackedJobMap) {
+          setTrackedJobMap(data.trackedJobMap);
+        }
+      })
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+        setBannerError(
+          err instanceof Error
+            ? err.message
+            : "We couldn't load job listings right now."
+        );
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsLoadingPage(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [
+    page,
+    initialPageSize,
+    debouncedQuery,
+    workMode,
+    jobType,
+    savedOnly,
+    sortBy,
+  ]);
 
   useEffect(() => {
     if (!bannerSuccess) return;
@@ -152,39 +282,22 @@ export function JobsDiscovery({
 
   const savedSet = useMemo(() => new Set(savedJobIds), [savedJobIds]);
 
-  const filteredListings = useMemo(
-    () =>
-      filterAndSortMatchedJobs(
-        initialListings,
-        { query, workMode, jobType, savedOnly, sortBy },
-        savedSet
-      ),
-    [initialListings, query, workMode, jobType, savedOnly, sortBy, savedSet]
-  );
-
-  const visibleListings = useMemo(
-    () => filteredListings.slice(0, visibleCount),
-    [filteredListings, visibleCount]
-  );
-
-  const remainingCount = Math.max(
-    0,
-    filteredListings.length - visibleListings.length
-  );
-
   const activeSelectedItem = useMemo(() => {
-    if (filteredListings.length === 0) return null;
-    const found = filteredListings.find(
-      (item) => item.job.id === selectedJobId
-    );
-    return found ?? filteredListings[0];
-  }, [filteredListings, selectedJobId]);
+    if (listings.length === 0) return null;
+    const found = listings.find((item) => item.job.id === selectedJobId);
+    return found ?? listings[0];
+  }, [listings, selectedJobId]);
 
   const hasActiveFilters =
     query.trim().length > 0 ||
     workMode !== "all" ||
     jobType !== "all" ||
     savedOnly;
+
+  const pageNumbers = useMemo(
+    () => buildPageNumbers(page, totalPages),
+    [page, totalPages]
+  );
 
   useEffect(() => {
     if (!mobileDetailOpen) return;
@@ -202,12 +315,20 @@ export function JobsDiscovery({
     setMobileDetailOpen(true);
   };
 
+  const handlePageChange = (nextPage: number) => {
+    const clamped = Math.min(totalPages, Math.max(1, nextPage));
+    if (clamped === page) return;
+    setPage(clamped);
+    listTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const handleResetFilters = () => {
     setQuery("");
+    setDebouncedQuery("");
     setWorkMode("all");
     setJobType("all");
     setSavedOnly(false);
-    setVisibleCount(PAGE_SIZE);
+    setPage(1);
   };
 
   const handleToggleSave = (jobId: string) => {
@@ -279,9 +400,9 @@ export function JobsDiscovery({
         <div className="inline-flex items-center gap-3 self-start rounded-full bg-[var(--surface-cream)] px-4 py-2 text-xs font-medium text-[var(--ink-muted)] sm:self-auto">
           <span>
             <strong className="font-mono font-semibold text-[var(--ink-primary)]">
-              {filteredListings.length}
+              {totalCount}
             </strong>{" "}
-            {filteredListings.length === 1 ? "role" : "roles"}
+            {totalCount === 1 ? "role" : "roles"}
           </span>
           <span className="h-3 w-px bg-[var(--border-hairline)]" />
           <span>
@@ -306,7 +427,10 @@ export function JobsDiscovery({
               <input
                 type="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(1);
+                }}
                 placeholder="Search roles, companies, or skills (e.g. React, UI/UX, Manila)..."
                 aria-label="Search jobs"
                 className="h-12 w-full rounded-full bg-white pl-11 pr-10 text-sm font-medium text-[#0b0c0b] placeholder:text-[#747574] focus:outline-none focus:ring-2 focus:ring-white/60"
@@ -314,7 +438,11 @@ export function JobsDiscovery({
               {query ? (
                 <button
                   type="button"
-                  onClick={() => setQuery("")}
+                  onClick={() => {
+                    setQuery("");
+                    setDebouncedQuery("");
+                    setPage(1);
+                  }}
                   aria-label="Clear search"
                   className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#747574] hover:text-[#0b0c0b]"
                 >
@@ -331,7 +459,10 @@ export function JobsDiscovery({
                   <button
                     key={option.id}
                     type="button"
-                    onClick={() => setSortBy(option.id)}
+                    onClick={() => {
+                      setSortBy(option.id);
+                      setPage(1);
+                    }}
                     className={`rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
                       active
                         ? "bg-white text-[#0b0c0b]"
@@ -353,7 +484,10 @@ export function JobsDiscovery({
                 <button
                   key={option.id}
                   type="button"
-                  onClick={() => setWorkMode(option.id)}
+                  onClick={() => {
+                    setWorkMode(option.id);
+                    setPage(1);
+                  }}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                     active
                       ? "bg-[#6ab760] text-white"
@@ -376,7 +510,10 @@ export function JobsDiscovery({
                 <button
                   key={option.id}
                   type="button"
-                  onClick={() => setJobType(option.id)}
+                  onClick={() => {
+                    setJobType(option.id);
+                    setPage(1);
+                  }}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                     active
                       ? "bg-white text-[#0b0c0b]"
@@ -390,7 +527,10 @@ export function JobsDiscovery({
 
             <button
               type="button"
-              onClick={() => setSavedOnly((prev) => !prev)}
+              onClick={() => {
+                setSavedOnly((prev) => !prev);
+                setPage(1);
+              }}
               aria-pressed={savedOnly}
               className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 savedOnly
@@ -485,7 +625,8 @@ export function JobsDiscovery({
       </AnimatePresence>
 
       {/* Main Master-Detail Content */}
-      {filteredListings.length === 0 ? (
+      <div ref={listTopRef} className="scroll-mt-6" />
+      {listings.length === 0 && !isLoadingPage ? (
         <div className="rounded-[22px] bg-[var(--surface-cream)] px-6 py-14 text-center">
           <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--surface-elevated)] text-[var(--ink-primary)]">
             <Suitcase className="h-5 w-5" strokeWidth={1.9} />
@@ -507,8 +648,12 @@ export function JobsDiscovery({
       ) : (
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
           {/* Left Column: Warm Cream Container with White Job Cards */}
-          <div className="space-y-2.5 rounded-[22px] bg-[var(--surface-cream)] p-3.5 lg:col-span-5">
-            {visibleListings.map((item) => {
+          <div
+            className={`space-y-2.5 rounded-[22px] bg-[var(--surface-cream)] p-3.5 transition-opacity lg:col-span-5 ${
+              isLoadingPage ? "opacity-65" : "opacity-100"
+            }`}
+          >
+            {listings.map((item) => {
               const { job, match } = item;
               const isSelected = activeSelectedItem?.job.id === job.id;
               const isSaved = savedSet.has(job.id);
@@ -606,17 +751,59 @@ export function JobsDiscovery({
               );
             })}
 
-            {remainingCount > 0 ? (
-              <button
-                type="button"
-                onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                className="flex w-full items-center justify-center gap-2 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-4 py-3 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
+            {totalPages > 1 ? (
+              <nav
+                aria-label="Jobs pagination"
+                className="flex flex-wrap items-center justify-between gap-2 pt-2"
               >
-                <span>Show more roles</span>
-                <span className="font-mono text-[11px] text-[var(--ink-muted)]">
-                  ({remainingCount} remaining)
-                </span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => handlePageChange(page - 1)}
+                  disabled={page <= 1 || isLoadingPage}
+                  className="inline-flex h-9 items-center gap-1 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-3 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)] disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <NavArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} />
+                  <span>Prev</span>
+                </button>
+
+                <div className="flex items-center gap-1">
+                  {pageNumbers.map((entry, idx) =>
+                    entry === "ellipsis" ? (
+                      <span
+                        key={`ellipsis-${idx}`}
+                        className="px-1.5 font-mono text-xs text-[var(--ink-muted)]"
+                      >
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={entry}
+                        type="button"
+                        onClick={() => handlePageChange(entry)}
+                        disabled={isLoadingPage}
+                        aria-current={entry === page ? "page" : undefined}
+                        className={`inline-flex h-9 min-w-[36px] items-center justify-center rounded-[12px] px-2.5 font-mono text-xs font-semibold transition-colors ${
+                          entry === page
+                            ? "bg-[var(--ink-primary)] text-[var(--ink-inverse)]"
+                            : "border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] hover:bg-[var(--surface-stone)]"
+                        }`}
+                      >
+                        {entry}
+                      </button>
+                    )
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handlePageChange(page + 1)}
+                  disabled={page >= totalPages || isLoadingPage}
+                  className="inline-flex h-9 items-center gap-1 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-3 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)] disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <span>Next</span>
+                  <NavArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+                </button>
+              </nav>
             ) : null}
           </div>
 

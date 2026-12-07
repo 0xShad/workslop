@@ -1,13 +1,24 @@
 import { createClient } from "@/lib/supabase/server";
 import { getAuthenticatedProfileData } from "@/lib/profile/queries";
 import type { ExperienceRecord, ProfileRecord } from "@/lib/profile/schemas";
+import {
+  computeJobCategoryCounts,
+  getCachedActiveJobs,
+  getCachedDailyJobMetrics,
+  setCachedActiveJobs,
+} from "@/lib/jobs/cache";
 import { matchJobToProfile } from "@/lib/jobs/matcher";
 import {
+  filterAndSortMatchedJobs,
   formatSalaryRange,
+  type JobFilterState,
   type JobListingRecord,
   type MatchedJobListing,
   type RecommendedJobItem,
 } from "@/lib/jobs/schemas";
+
+export const DEFAULT_JOBS_PAGE_SIZE = 12;
+export const MAX_JOBS_PAGE_SIZE = 50;
 
 const JOB_LISTING_COLUMNS =
   "id, source_id, external_id, title, company, location, country_code, work_mode, employment_type, salary_min, salary_max, currency, required_skills, nice_to_have_skills, description, apply_url, posted_at, is_active, created_at";
@@ -49,29 +60,91 @@ function hydrateJobListing(row: JobListingRow): JobListingRecord {
   };
 }
 
-export interface JobsDiscoveryPageData {
+export async function getActiveJobListingsCached(): Promise<{
+  listings: JobListingRecord[];
+  cacheSource: "redis" | "supabase";
+  error: string | null;
+}> {
+  const cached = await getCachedActiveJobs();
+  if (cached) {
+    return {
+      listings: cached,
+      cacheSource: "redis",
+      error: null,
+    };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("job_listings")
+    .select(`${JOB_LISTING_COLUMNS}, job_sources ( name, slug )`)
+    .eq("is_active", true)
+    .order("posted_at", { ascending: false })
+    .limit(250);
+
+  if (error) {
+    return {
+      listings: [],
+      cacheSource: "supabase",
+      error:
+        "We couldn't load job listings right now. Please refresh or try again shortly.",
+    };
+  }
+
+  const hydrated = ((data ?? []) as unknown as JobListingRow[]).map(
+    hydrateJobListing
+  );
+
+  // Warm the shared daily Redis cache on miss (non-blocking if Redis isn't configured).
+  if (hydrated.length > 0) {
+    await setCachedActiveJobs(hydrated);
+  }
+
+  return {
+    listings: hydrated,
+    cacheSource: "supabase",
+    error: null,
+  };
+}
+
+export interface PaginatedJobsQueryInput extends Partial<JobFilterState> {
+  page?: number;
+  pageSize?: number;
+}
+
+export interface PaginatedJobsResult {
   userId: string;
-  listings: MatchedJobListing[];
+  items: MatchedJobListing[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+  totalActiveCount: number;
+  cacheSource: "redis" | "supabase";
   savedJobIds: string[];
   trackedJobMap: Record<string, string>;
   profileSkillsCount: number;
   loadError: string | null;
 }
 
-export async function getAuthenticatedJobsDiscoveryData(): Promise<JobsDiscoveryPageData | null> {
+export async function getPaginatedJobsForUser(
+  input: PaginatedJobsQueryInput = {}
+): Promise<PaginatedJobsResult | null> {
   const profileData = await getAuthenticatedProfileData();
   if (!profileData) return null;
 
   const { user, profile, experiences } = profileData;
   const supabase = await createClient();
 
-  const [listingsResult, savedResult, trackedResult] = await Promise.all([
-    supabase
-      .from("job_listings")
-      .select(`${JOB_LISTING_COLUMNS}, job_sources ( name, slug )`)
-      .eq("is_active", true)
-      .order("posted_at", { ascending: false })
-      .limit(250),
+  const pageSize = Math.min(
+    MAX_JOBS_PAGE_SIZE,
+    Math.max(1, Math.floor(input.pageSize ?? DEFAULT_JOBS_PAGE_SIZE))
+  );
+
+  const [activeResult, savedResult, trackedResult] = await Promise.all([
+    getActiveJobListingsCached(),
     supabase.from("saved_jobs").select("job_id").eq("user_id", user.id),
     supabase
       .from("applications")
@@ -84,37 +157,10 @@ export async function getAuthenticatedJobsDiscoveryData(): Promise<JobsDiscovery
     (profile.skills?.length ?? 0) +
     experiences.reduce((acc, exp) => acc + (exp.skills_used?.length ?? 0), 0);
 
-  if (listingsResult.error) {
-    return {
-      userId: user.id,
-      listings: [],
-      savedJobIds: [],
-      trackedJobMap: {},
-      profileSkillsCount,
-      loadError:
-        "We couldn't load job listings right now. Please refresh or try again shortly.",
-    };
-  }
-
-  const rows = (listingsResult.data ?? []) as unknown as JobListingRow[];
-  const matchedListings: MatchedJobListing[] = rows.map((row) => {
-    const job = hydrateJobListing(row);
-    const match = matchJobToProfile(job, profile, experiences);
-    return { job, match };
-  });
-
-  matchedListings.sort((a, b) => {
-    if (b.match.score !== a.match.score) {
-      return b.match.score - a.match.score;
-    }
-    return (
-      new Date(b.job.posted_at).getTime() - new Date(a.job.posted_at).getTime()
-    );
-  });
-
   const savedJobIds = ((savedResult.data ?? []) as Array<{ job_id: string }>).map(
     (row) => row.job_id
   );
+  const savedSet = new Set(savedJobIds);
 
   const trackedJobMap: Record<string, string> = {};
   for (const row of (trackedResult.data ?? []) as Array<{
@@ -126,13 +172,112 @@ export async function getAuthenticatedJobsDiscoveryData(): Promise<JobsDiscovery
     }
   }
 
+  if (activeResult.error) {
+    return {
+      userId: user.id,
+      items: [],
+      page: 1,
+      pageSize,
+      totalCount: 0,
+      totalPages: 1,
+      hasNextPage: false,
+      hasPrevPage: false,
+      totalActiveCount: 0,
+      cacheSource: activeResult.cacheSource,
+      savedJobIds,
+      trackedJobMap,
+      profileSkillsCount,
+      loadError: activeResult.error,
+    };
+  }
+
+  const matchedListings: MatchedJobListing[] = activeResult.listings.map(
+    (job) => ({
+      job,
+      match: matchJobToProfile(job, profile, experiences),
+    })
+  );
+
+  const filteredAndSorted = filterAndSortMatchedJobs(
+    matchedListings,
+    {
+      query: input.query ?? "",
+      workMode: input.workMode ?? "all",
+      jobType: input.jobType ?? "all",
+      savedOnly: input.savedOnly ?? false,
+      sortBy: input.sortBy ?? "best_match",
+    },
+    savedSet
+  );
+
+  const totalCount = filteredAndSorted.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  const safePage = Math.min(
+    totalPages,
+    Math.max(1, Math.floor(input.page ?? 1))
+  );
+  const startIndex = (safePage - 1) * pageSize;
+  const pageItems = filteredAndSorted.slice(startIndex, startIndex + pageSize);
+
   return {
     userId: user.id,
-    listings: matchedListings,
+    items: pageItems,
+    page: safePage,
+    pageSize,
+    totalCount,
+    totalPages,
+    hasNextPage: safePage < totalPages,
+    hasPrevPage: safePage > 1,
+    totalActiveCount: activeResult.listings.length,
+    cacheSource: activeResult.cacheSource,
     savedJobIds,
     trackedJobMap,
     profileSkillsCount,
     loadError: null,
+  };
+}
+
+export interface JobsDiscoveryPageData {
+  userId: string;
+  listings: MatchedJobListing[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  totalActiveCount: number;
+  savedJobIds: string[];
+  trackedJobMap: Record<string, string>;
+  profileSkillsCount: number;
+  loadError: string | null;
+}
+
+export async function getAuthenticatedJobsDiscoveryData(
+  initialFilters: PaginatedJobsQueryInput = {}
+): Promise<JobsDiscoveryPageData | null> {
+  const result = await getPaginatedJobsForUser({
+    page: initialFilters.page ?? 1,
+    pageSize: initialFilters.pageSize ?? DEFAULT_JOBS_PAGE_SIZE,
+    query: initialFilters.query ?? "",
+    workMode: initialFilters.workMode ?? "all",
+    jobType: initialFilters.jobType ?? "all",
+    savedOnly: initialFilters.savedOnly ?? false,
+    sortBy: initialFilters.sortBy ?? "best_match",
+  });
+
+  if (!result) return null;
+
+  return {
+    userId: result.userId,
+    listings: result.items,
+    page: result.page,
+    pageSize: result.pageSize,
+    totalCount: result.totalCount,
+    totalPages: result.totalPages,
+    totalActiveCount: result.totalActiveCount,
+    savedJobIds: result.savedJobIds,
+    trackedJobMap: result.trackedJobMap,
+    profileSkillsCount: result.profileSkillsCount,
+    loadError: result.loadError,
   };
 }
 
@@ -141,21 +286,12 @@ export async function getDashboardRecommendedJobs(
   experiences: ExperienceRecord[],
   limit = 3
 ): Promise<RecommendedJobItem[]> {
-  const supabase = await createClient();
-
-  const { data, error } = await supabase
-    .from("job_listings")
-    .select(JOB_LISTING_COLUMNS)
-    .eq("is_active", true)
-    .order("posted_at", { ascending: false })
-    .limit(40);
-
-  if (error || !data) {
+  const activeResult = await getActiveJobListingsCached();
+  if (activeResult.error || activeResult.listings.length === 0) {
     return [];
   }
 
-  const rows = data as JobListingRecord[];
-  const scored = rows.map((job) => ({
+  const scored = activeResult.listings.slice(0, 60).map((job) => ({
     job,
     match: matchJobToProfile(job, profile, experiences),
   }));
@@ -205,12 +341,9 @@ export async function getDashboardHomeMetrics(
 ): Promise<DashboardJobCategoriesSummary> {
   const supabase = await createClient();
 
-  const [listingsResult, savedResult, resumesResult, sessionsResult] =
+  const [cachedMetrics, savedResult, resumesResult, sessionsResult] =
     await Promise.all([
-      supabase
-        .from("job_listings")
-        .select("title, work_mode, required_skills, description")
-        .eq("is_active", true),
+      getCachedDailyJobMetrics(),
       supabase
         .from("saved_jobs")
         .select("job_id", { count: "exact", head: true })
@@ -225,54 +358,21 @@ export async function getDashboardHomeMetrics(
         .eq("user_id", userId),
     ]);
 
-  const rows = (listingsResult.data ?? []) as Array<{
-    title: string;
-    work_mode: string;
-    required_skills: string[] | null;
-    description: string | null;
-  }>;
-
-  const categoryCounts = {
-    technology: 0,
-    design: 0,
-    marketing: 0,
-    business: 0,
-    data: 0,
-    support: 0,
-    remote: 0,
-  };
-
-  for (const row of rows) {
-    const haystack = `${row.title} ${(row.required_skills ?? []).join(" ")} ${row.description ?? ""}`.toLowerCase();
-    if (
-      /engineer|developer|frontend|backend|full[- ]?stack|react|node|mobile|qa|devops|software|python|typescript/.test(
-        haystack
-      )
-    ) {
-      categoryCounts.technology += 1;
-    }
-    if (/design|ui\/?ux|figma|product design|graphic/.test(haystack)) {
-      categoryCounts.design += 1;
-    }
-    if (/marketing|content|social media|growth|seo|brand/.test(haystack)) {
-      categoryCounts.marketing += 1;
-    }
-    if (/business|operations|finance|hr|account|sales|analyst/.test(haystack)) {
-      categoryCounts.business += 1;
-    }
-    if (/data|analytics|sql|bi|tableau|power bi|machine learning/.test(haystack)) {
-      categoryCounts.data += 1;
-    }
-    if (/support|customer|care|success|service/.test(haystack)) {
-      categoryCounts.support += 1;
-    }
-    if (row.work_mode === "remote") {
-      categoryCounts.remote += 1;
-    }
+  if (cachedMetrics) {
+    return {
+      totalActiveJobs: cachedMetrics.totalActiveJobs,
+      savedJobsCount: savedResult.count ?? 0,
+      resumesCount: resumesResult.count ?? 0,
+      tailoredSessionsCount: sessionsResult.count ?? 0,
+      categoryCounts: cachedMetrics.categoryCounts,
+    };
   }
 
+  const activeResult = await getActiveJobListingsCached();
+  const categoryCounts = computeJobCategoryCounts(activeResult.listings);
+
   return {
-    totalActiveJobs: rows.length,
+    totalActiveJobs: activeResult.listings.length,
     savedJobsCount: savedResult.count ?? 0,
     resumesCount: resumesResult.count ?? 0,
     tailoredSessionsCount: sessionsResult.count ?? 0,

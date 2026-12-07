@@ -2,13 +2,32 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { JobsDiscovery } from "@/components/jobs/jobs-discovery";
-import { getAuthenticatedJobsDiscoveryData } from "@/lib/jobs/queries";
+import {
+  DEFAULT_JOBS_PAGE_SIZE,
+  getAuthenticatedJobsDiscoveryData,
+} from "@/lib/jobs/queries";
+import type {
+  JobSortOption,
+  JobTypeFilter,
+  JobWorkModeFilter,
+} from "@/lib/jobs/schemas";
 
 export const metadata: Metadata = {
   title: "Jobs · workslop",
   description:
     "Discover Philippine internships, OJT openings, and fresh-grad roles matched transparently to your profile.",
 };
+
+interface JobsPageProps {
+  searchParams?: Promise<{
+    q?: string;
+    workMode?: string;
+    type?: string;
+    saved?: string;
+    sort?: string;
+    page?: string;
+  }>;
+}
 
 function JobsSkeleton() {
   return (
@@ -27,8 +46,36 @@ function JobsSkeleton() {
   );
 }
 
-async function JobsContent() {
-  const data = await getAuthenticatedJobsDiscoveryData();
+async function JobsContent({ searchParams }: JobsPageProps) {
+  const resolvedParams = (await searchParams) ?? {};
+  const query = resolvedParams.q ?? "";
+  const workMode: JobWorkModeFilter =
+    resolvedParams.workMode === "remote" ||
+    resolvedParams.workMode === "hybrid" ||
+    resolvedParams.workMode === "onsite"
+      ? resolvedParams.workMode
+      : "all";
+  const jobType: JobTypeFilter =
+    resolvedParams.type === "internship_ojt" ||
+    resolvedParams.type === "fresh_grad"
+      ? resolvedParams.type
+      : "all";
+  const savedOnly = resolvedParams.saved === "1";
+  const sortBy: JobSortOption =
+    resolvedParams.sort === "newest" ? "newest" : "best_match";
+  const parsedPage = Number.parseInt(resolvedParams.page ?? "1", 10);
+  const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+
+  const data = await getAuthenticatedJobsDiscoveryData({
+    page,
+    pageSize: DEFAULT_JOBS_PAGE_SIZE,
+    query,
+    workMode,
+    jobType,
+    savedOnly,
+    sortBy,
+  });
+
   if (!data) {
     redirect("/login");
   }
@@ -36,6 +83,10 @@ async function JobsContent() {
   return (
     <JobsDiscovery
       initialListings={data.listings}
+      initialPage={data.page}
+      initialPageSize={data.pageSize}
+      initialTotalCount={data.totalCount}
+      initialTotalPages={data.totalPages}
       initialSavedJobIds={data.savedJobIds}
       initialTrackedJobMap={data.trackedJobMap}
       profileSkillsCount={data.profileSkillsCount}
@@ -44,10 +95,10 @@ async function JobsContent() {
   );
 }
 
-export default function JobsPage() {
+export default function JobsPage(props: JobsPageProps) {
   return (
     <Suspense fallback={<JobsSkeleton />}>
-      <JobsContent />
+      <JobsContent {...props} />
     </Suspense>
   );
 }
