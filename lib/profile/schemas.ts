@@ -173,9 +173,84 @@ export const updateSkillLevelSchema = z.object({
     .max(100, "Level cannot exceed 100%."),
 });
 
+export const AVATAR_BUCKET = "avatars";
+export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
+export const AVATAR_ALLOWED_MIME_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+] as const;
+
+export type AvatarMimeType = (typeof AVATAR_ALLOWED_MIME_TYPES)[number];
+
+const AVATAR_MIME_TO_EXT: Record<AvatarMimeType, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+export function validateAvatarMeta(file: {
+  type: string;
+  size: number;
+}): { ok: true; ext: string; mimeType: AvatarMimeType } | { ok: false; error: string } {
+  const mime = file.type.toLowerCase().trim() as AvatarMimeType;
+  if (!AVATAR_ALLOWED_MIME_TYPES.includes(mime)) {
+    return {
+      ok: false,
+      error: "Please upload a JPG, PNG, or WebP image.",
+    };
+  }
+  if (file.size <= 0) {
+    return {
+      ok: false,
+      error: "The selected image file is empty.",
+    };
+  }
+  if (file.size > AVATAR_MAX_BYTES) {
+    return {
+      ok: false,
+      error: "Profile picture must be 2 MB or smaller.",
+    };
+  }
+  return {
+    ok: true,
+    ext: AVATAR_MIME_TO_EXT[mime],
+    mimeType: mime,
+  };
+}
+
+/**
+ * Extracts the storage object path (`{userId}/filename`) from a Supabase public avatars URL.
+ * Returns null for external URLs (e.g. Google OAuth photos) or paths outside the user's own folder.
+ */
+export function extractOwnedAvatarStoragePath(
+  avatarUrl: string | null | undefined,
+  userId: string
+): string | null {
+  if (!avatarUrl || !userId) return null;
+  const marker = `/storage/v1/object/public/${AVATAR_BUCKET}/`;
+  const idx = avatarUrl.indexOf(marker);
+  if (idx === -1) return null;
+
+  const rawPath = avatarUrl.slice(idx + marker.length).split("?")[0] ?? "";
+  let decodedPath: string;
+  try {
+    decodedPath = decodeURIComponent(rawPath);
+  } catch {
+    return null;
+  }
+
+  if (!decodedPath.startsWith(`${userId}/`) || decodedPath.includes("..")) {
+    return null;
+  }
+
+  return decodedPath;
+}
+
 export interface ProfileRecord {
   id: string;
   full_name: string;
+  avatar_url?: string;
   career_stage: CareerStageValue | null;
   university: string;
   degree: string;

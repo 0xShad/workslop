@@ -20,6 +20,7 @@ import {
   Xmark,
 } from "iconoir-react";
 import { LanyardPass } from "@/components/profile/lanyard-pass";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { updateSkillLevelAction } from "@/lib/profile/actions";
 import {
   buildFourWeekHeatmap,
@@ -191,6 +192,7 @@ export function ProfileShowcase({
             <LanyardPass
               fullName={displayName}
               email={email}
+              avatarUrl={profile.avatar_url}
               memberId={memberId}
               statusLabel={statusLabel}
               university={profile.university}
@@ -207,9 +209,13 @@ export function ProfileShowcase({
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               <div className="relative shrink-0">
-                <div className="flex h-[76px] w-[76px] items-center justify-center rounded-full bg-[var(--accent-soft)] text-2xl font-bold text-[var(--accent-ink)]">
-                  {initials}
-                </div>
+                <UserAvatar
+                  src={profile.avatar_url}
+                  alt={displayName}
+                  initials={initials}
+                  className="h-[76px] w-[76px]"
+                  textClassName="text-2xl font-bold"
+                />
                 <Link
                   href="/app/settings"
                   aria-label="Edit profile in settings"

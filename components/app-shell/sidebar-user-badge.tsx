@@ -10,6 +10,7 @@ export interface ShellUserInfo {
   displayName: string;
   firstName: string;
   initials: string;
+  avatarUrl: string | null;
   planSubtitle: string;
   email: string | null;
   applicationsCount: number;
@@ -43,6 +44,7 @@ export async function getShellUserInfo(): Promise<ShellUserInfo | null> {
     displayName,
     firstName,
     initials,
+    avatarUrl: profile.avatar_url?.trim() || null,
     planSubtitle: `${stage} · Free plan`,
     email: user.email ?? null,
     applicationsCount: count ?? 0,

@@ -15,6 +15,7 @@ import {
   WarningCircle,
   Xmark,
 } from "iconoir-react";
+import { AvatarUploadCard } from "@/components/profile/avatar-upload-card";
 import { TagInput } from "@/components/profile/tag-input";
 import { ActionButton, useActionFeedback } from "@/components/ui/action-button";
 import {
@@ -296,6 +297,14 @@ export function ProfileEditor({
           </motion.div>
         ) : null}
       </AnimatePresence>
+
+      {/* Profile Picture Upload (Supabase Storage) */}
+      <AvatarUploadCard
+        initialAvatarUrl={initialProfile.avatar_url}
+        fullName={fullName}
+        userEmail={userEmail}
+        onSuccessToast={showToast}
+      />
 
       {/* Profile Form Card */}
       <form

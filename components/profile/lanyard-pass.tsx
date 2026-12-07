@@ -128,6 +128,7 @@ export function LanyardPass(props: LanyardPassProps) {
   const {
     fullName,
     email,
+    avatarUrl,
     memberId,
     statusLabel,
     university,
@@ -208,6 +209,7 @@ export function LanyardPass(props: LanyardPassProps) {
     const passData: PassTextureData = {
       fullName,
       email,
+      avatarUrl,
       memberId,
       statusLabel,
       university,
@@ -554,6 +556,7 @@ export function LanyardPass(props: LanyardPassProps) {
   }, [
     fullName,
     email,
+    avatarUrl,
     memberId,
     statusLabel,
     university,

@@ -31,6 +31,7 @@ import { signOutAction } from "@/lib/auth/actions";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { SoundToggle } from "@/components/sound/sound-toggle";
 import { QuickLogApplicationModal } from "@/components/app-shell/quick-log-application-modal";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import type { ShellUserInfo } from "@/components/app-shell/sidebar-user-badge";
 
 interface NavItem {
@@ -128,6 +129,7 @@ export function AppShell({ children, userInfo }: AppShellProps) {
   const displayName = userInfo?.displayName ?? "Student";
   const firstName = userInfo?.firstName ?? "Student";
   const initials = userInfo?.initials ?? "ST";
+  const avatarUrl = userInfo?.avatarUrl ?? null;
   const planSubtitle = userInfo?.planSubtitle ?? "Student · Free plan";
   const applicationsCount = userInfo?.applicationsCount ?? 0;
 
@@ -284,9 +286,13 @@ export function AppShell({ children, userInfo }: AppShellProps) {
                 data-tour="nav-profile"
                 className="flex items-center gap-3 rounded-[24px] bg-[var(--surface-cream)] px-3.5 py-3.5 transition-colors hover:bg-[var(--surface-stone)]/70"
               >
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent-ink)]">
-                  {initials}
-                </span>
+                <UserAvatar
+                  src={avatarUrl}
+                  alt={displayName}
+                  initials={initials}
+                  className="h-9 w-9"
+                  textClassName="text-xs font-semibold"
+                />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-xs font-semibold text-[var(--ink-primary)]">
                     {displayName}
@@ -360,9 +366,13 @@ export function AppShell({ children, userInfo }: AppShellProps) {
                   aria-expanded={accountMenuOpen}
                   className="inline-flex h-[42px] items-center gap-2.5 rounded-[30px] bg-[var(--surface-cream)] py-[5px] pl-[5px] pr-3 text-[13px] font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
                 >
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent-ink)]">
-                    {initials}
-                  </span>
+                  <UserAvatar
+                    src={avatarUrl}
+                    alt={displayName}
+                    initials={initials}
+                    className="h-8 w-8"
+                    textClassName="text-xs font-semibold"
+                  />
                   <span>{firstName}</span>
                   <NavArrowDown className="h-4 w-4 text-[var(--ink-muted)]" strokeWidth={2} />
                 </button>
@@ -565,9 +575,13 @@ export function AppShell({ children, userInfo }: AppShellProps) {
                     onClick={() => setDrawerOpen(false)}
                     className="flex items-center gap-3 rounded-[20px] bg-[var(--surface-cream)] p-3"
                   >
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent-ink)]">
-                      {initials}
-                    </span>
+                    <UserAvatar
+                      src={avatarUrl}
+                      alt={displayName}
+                      initials={initials}
+                      className="h-9 w-9"
+                      textClassName="text-xs font-semibold"
+                    />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-semibold text-[var(--ink-primary)]">
                         {displayName}
