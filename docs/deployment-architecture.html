@@ -139,13 +139,6 @@
       border-radius: 2px;
     }
 
-    .swatch-internal {
-      width: 18px;
-      height: 2px;
-      background: var(--muted);
-      border-radius: 2px;
-    }
-
     .swatch-dashed {
       width: 18px;
       height: 0;
@@ -168,10 +161,10 @@
         <div class="eyebrow">workslop · Production Deployment</div>
         <h1>Vercel Production Deployment Architecture</h1>
         <p class="subtitle">
-          Runtime zones, CI/CD release pipeline, versioned artifacts, serverless scaling, and managed cloud boundaries.
+          How workslop deploys from GitHub to Vercel (Edge, Next.js 16 Serverless &amp; Cron) and connects to Upstash Redis, Supabase Cloud, and Google APIs.
         </p>
       </div>
-      <div class="meta-pill">Environment: Production · Region: Global Edge + APAC</div>
+      <div class="meta-pill">Host: ▲ Vercel · Region: Global Edge + APAC</div>
     </header>
 
     <div class="diagram-wrap">
@@ -191,155 +184,139 @@
         <!-- Z-ORDER 1: BACKGROUND -->
         <rect x="0" y="0" width="1060" height="560" rx="14" fill="#faf9f7" />
 
-        <!-- Z-ORDER 2: 3 ENVIRONMENT / NETWORK ZONES -->
-        <!-- Zone 1: CI/CD & Edge Ingress -->
-        <rect x="24" y="28" width="268" height="504" rx="10" fill="rgba(11,12,11,0.02)" stroke="rgba(11,12,11,0.18)" stroke-width="1" stroke-dasharray="4,4" />
-        <rect x="40" y="21" width="166" height="14" rx="3" fill="#faf9f7" />
-        <text x="123" y="31" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="0.14em" fill="#666866">CI/CD &amp; EDGE INGRESS</text>
+        <!-- Z-ORDER 2: 3 ENVIRONMENT ZONES -->
+        <!-- Zone 1: Client & CI/CD -->
+        <rect x="24" y="28" width="236" height="504" rx="10" fill="rgba(11,12,11,0.02)" stroke="rgba(11,12,11,0.16)" stroke-width="1" stroke-dasharray="4,4" />
+        <rect x="40" y="21" width="124" height="14" rx="3" fill="#faf9f7" />
+        <text x="102" y="31" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="0.14em" fill="#666866">CLIENT &amp; CI/CD</text>
 
-        <!-- Zone 2: Vercel Serverless Production -->
-        <rect x="330" y="28" width="320" height="504" rx="10" fill="rgba(11,12,11,0.02)" stroke="rgba(11,12,11,0.18)" stroke-width="1" stroke-dasharray="4,4" />
-        <rect x="346" y="21" width="204" height="14" rx="3" fill="#faf9f7" />
-        <text x="448" y="31" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="0.14em" fill="#666866">VERCEL SERVERLESS · PROD</text>
+        <!-- Zone 2: Vercel Cloud (Production Host) -->
+        <rect x="298" y="28" width="352" height="504" rx="10" fill="rgba(59,52,164,0.03)" stroke="rgba(59,52,164,0.28)" stroke-width="1.2" stroke-dasharray="4,4" />
+        <rect x="314" y="21" width="192" height="14" rx="3" fill="#faf9f7" />
+        <text x="410" y="31" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="0.14em" fill="#3b34a4">▲ VERCEL · PRODUCTION</text>
 
-        <!-- Zone 3: Managed Cloud Data Plane -->
-        <rect x="688" y="28" width="348" height="504" rx="10" fill="rgba(11,12,11,0.02)" stroke="rgba(11,12,11,0.18)" stroke-width="1" stroke-dasharray="4,4" />
-        <rect x="704" y="21" width="224" height="14" rx="3" fill="#faf9f7" />
-        <text x="816" y="31" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="0.14em" fill="#666866">MANAGED CLOUD DATA PLANE</text>
+        <!-- Zone 3: Managed Cloud Services -->
+        <rect x="688" y="28" width="348" height="504" rx="10" fill="rgba(11,12,11,0.02)" stroke="rgba(11,12,11,0.16)" stroke-width="1" stroke-dasharray="4,4" />
+        <rect x="704" y="21" width="196" height="14" rx="3" fill="#faf9f7" />
+        <text x="802" y="31" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="0.14em" fill="#666866">MANAGED CLOUD SERVICES</text>
 
-        <!-- Z-ORDER 3: NETWORK PATHS (<= 8 paths, all labeled with protocol/port) -->
-        <!-- Path 1: Vercel Edge CDN -> Next.js Serverless Runtime (HTTPS:443) -->
-        <line x1="268" y1="184" x2="354" y2="184" stroke="#1f7a44" stroke-width="1.6" marker-end="url(#arr-link)" />
+        <!-- Z-ORDER 3: NETWORK PATHS -->
+        <!-- 1. User -> Vercel Node (HTTPS:443) -->
+        <line x1="236" y1="184" x2="322" y2="184" stroke="#1f7a44" stroke-width="1.6" marker-end="url(#arr-link)" />
 
-        <!-- Path 2: GitHub CI/CD -> Next.js Serverless Runtime (Deploy Hook, dashed) -->
-        <path d="M 268,424 H 302 Q 310,424 310,416 V 236 Q 310,228 318,228 H 354" fill="none" stroke="#555755" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arr-muted)" />
+        <!-- 2. GitHub -> Vercel Node (Auto-Deploy, dashed) -->
+        <path d="M 236,422 H 272 Q 280,422 280,414 V 256 Q 280,248 288,248 H 322" fill="none" stroke="#555755" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#arr-muted)" />
 
-        <!-- Path 3: Vercel Cron Scheduler -> Next.js Serverless Runtime (Internal HTTPS:443, dashed) -->
-        <line x1="490" y1="364" x2="490" y2="288" stroke="#555755" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-muted)" />
+        <!-- 3. Vercel -> Upstash Redis (REST:443) -->
+        <path d="M 626,164 H 660 Q 668,164 668,156 V 126 Q 668,118 676,118 H 710" fill="none" stroke="#1f7a44" stroke-width="1.5" marker-end="url(#arr-link)" />
 
-        <!-- Path 4: Next.js Runtime -> Upstash Redis (REST HTTPS:443) -->
-        <path d="M 626,154 H 660 Q 668,154 668,146 V 124 Q 668,116 676,116 H 710" fill="none" stroke="#1f7a44" stroke-width="1.5" marker-end="url(#arr-link)" />
+        <!-- 4. Vercel -> Supabase Cloud (TLS:443 focal) -->
+        <line x1="626" y1="286" x2="710" y2="286" stroke="#3b34a4" stroke-width="1.7" marker-end="url(#arr-accent)" />
 
-        <!-- Path 5: Next.js Runtime -> Supabase Cloud (HTTPS:443 / TLS:5432 — focal accent) -->
-        <path d="M 626,196 H 660 Q 668,196 668,204 V 272 Q 668,280 676,280 H 710" fill="none" stroke="#3b34a4" stroke-width="1.7" marker-end="url(#arr-accent)" />
+        <!-- 5. Vercel -> Google Cloud APIs (HTTPS:443) -->
+        <path d="M 626,412 H 660 Q 668,412 668,420 V 448 Q 668,456 676,456 H 710" fill="none" stroke="#1f7a44" stroke-width="1.4" marker-end="url(#arr-link)" />
 
-        <!-- Path 6: Next.js Runtime -> Google Cloud APIs (HTTPS:443) -->
-        <path d="M 626,238 H 650 Q 658,238 658,246 V 444 Q 658,452 666,452 H 710" fill="none" stroke="#1f7a44" stroke-width="1.4" marker-end="url(#arr-link)" />
+        <!-- Z-ORDER 4: PROTOCOL / PORT LABELS -->
+        <rect x="247" y="167" width="64" height="14" rx="3" fill="#faf9f7" />
+        <text x="279" y="177" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" fill="#1f7a44">HTTPS:443</text>
 
-        <!-- Z-ORDER 4: PROTOCOL & PORT LABELS -->
-        <rect x="279" y="167" width="64" height="14" rx="3" fill="#faf9f7" />
-        <text x="311" y="177" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" fill="#1f7a44">HTTPS:443</text>
+        <rect x="245" y="328" width="70" height="14" rx="3" fill="#faf9f7" />
+        <text x="280" y="338" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="500" fill="#555755">GIT PUSH</text>
 
-        <rect x="275" y="316" width="70" height="14" rx="3" fill="#faf9f7" />
-        <text x="310" y="326" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="500" fill="#555755">AUTO DEPLOY</text>
+        <rect x="634" y="102" width="70" height="14" rx="3" fill="#faf9f7" />
+        <text x="669" y="112" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" fill="#1f7a44">REST:443</text>
 
-        <rect x="424" y="318" width="132" height="14" rx="3" fill="#faf9f7" />
-        <text x="490" y="328" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="500" fill="#555755">HTTPS:443 · CRON_SECRET</text>
+        <rect x="636" y="269" width="64" height="14" rx="3" fill="#faf9f7" />
+        <text x="668" y="279" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" fill="#3b34a4">TLS:443</text>
 
-        <rect x="634" y="96" width="74" height="14" rx="3" fill="#faf9f7" />
-        <text x="671" y="106" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" fill="#1f7a44">REST:443</text>
+        <rect x="634" y="438" width="70" height="14" rx="3" fill="#faf9f7" />
+        <text x="669" y="448" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" fill="#1f7a44">HTTPS:443</text>
 
-        <rect x="632" y="232" width="76" height="14" rx="3" fill="#faf9f7" />
-        <text x="670" y="242" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" fill="#3b34a4">TLS:443</text>
-
-        <rect x="626" y="424" width="70" height="14" rx="3" fill="#faf9f7" />
-        <text x="661" y="434" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" fill="#1f7a44">HTTPS:443</text>
-
-        <!-- Z-ORDER 5: INFRASTRUCTURE NODES (6 nodes, <= 9 artifact chips) -->
-        <!-- Node 1: Vercel Edge Network (CDN) -->
+        <!-- Z-ORDER 5: NODES -->
+        <!-- Node 1: User Browser -->
         <g>
-          <rect x="48" y="88" width="220" height="190" rx="8" fill="#ffffff" stroke="#0b0c0b" stroke-width="1.3" />
-          <rect x="60" y="100" width="44" height="16" rx="2" fill="#f2f1ee" />
-          <text x="82" y="111" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" fill="#555755">CDN</text>
-          <rect x="208" y="100" width="48" height="16" rx="2" fill="#f2f1ee" />
-          <text x="232" y="111" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" fill="#555755">GLOBAL</text>
-          <text x="60" y="138" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#0b0c0b">Vercel Edge Network</text>
-          <text x="60" y="154" font-family="Geist Mono, monospace" font-size="8.5" fill="#666866">TLS 1.3 · Security Headers</text>
-
-          <!-- Artifact Chip 1 -->
-          <rect x="60" y="170" width="196" height="28" rx="5" fill="rgba(11,12,11,0.04)" stroke="#c8c7c2" stroke-width="0.9" />
-          <text x="70" y="188" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0b0c0b">Static Assets</text>
-          <text x="246" y="188" text-anchor="end" font-family="Geist Mono, monospace" font-size="8.5" fill="#666866">immutable</text>
-
-          <!-- Artifact Chip 2 -->
-          <rect x="60" y="206" width="196" height="28" rx="5" fill="rgba(11,12,11,0.04)" stroke="#c8c7c2" stroke-width="0.9" />
-          <text x="70" y="224" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0b0c0b">proxy.ts Gate</text>
-          <text x="246" y="224" text-anchor="end" font-family="Geist Mono, monospace" font-size="8.5" fill="#666866">auth+role</text>
-
-          <text x="60" y="256" font-family="Geist Mono, monospace" font-size="8.2" fill="#666866">Ingress: Browser HTTPS:443</text>
+          <rect x="46" y="128" width="190" height="112" rx="8" fill="#ffffff" stroke="#0b0c0b" stroke-width="1.3" />
+          <rect x="58" y="140" width="54" height="16" rx="2" fill="#f2f1ee" />
+          <text x="85" y="151" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" fill="#555755">CLIENT</text>
+          <text x="58" y="177" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#0b0c0b">User</text>
+          <text x="58" y="195" font-family="Geist Mono, monospace" font-size="8.8" fill="#666866">Browser (Web / Mobile)</text>
+          <text x="58" y="210" font-family="Geist Mono, monospace" font-size="8.8" fill="#666866">TLS 1.3 · HTTPS:443</text>
+          <text x="58" y="225" font-family="Geist Mono, monospace" font-size="8.5" fill="#666866">/app/* &amp; /admin/*</text>
         </g>
 
         <!-- Node 2: GitHub CI/CD -->
         <g>
-          <rect x="48" y="366" width="220" height="122" rx="8" fill="#ffffff" stroke="#0b0c0b" stroke-width="1.2" />
-          <rect x="60" y="378" width="48" height="16" rx="2" fill="#f2f1ee" />
-          <text x="84" y="389" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" fill="#555755">CI/CD</text>
-          <text x="60" y="416" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#0b0c0b">GitHub Repository</text>
-
-          <!-- Artifact Chip 3 -->
-          <rect x="60" y="432" width="196" height="28" rx="5" fill="rgba(11,12,11,0.04)" stroke="#c8c7c2" stroke-width="0.9" />
-          <text x="70" y="450" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0b0c0b">main Branch</text>
-          <text x="246" y="450" text-anchor="end" font-family="Geist Mono, monospace" font-size="8.5" fill="#666866">vitest 144</text>
+          <rect x="46" y="362" width="190" height="120" rx="8" fill="#ffffff" stroke="#0b0c0b" stroke-width="1.2" />
+          <rect x="58" y="374" width="46" height="16" rx="2" fill="#f2f1ee" />
+          <text x="81" y="385" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" fill="#555755">CI/CD</text>
+          <text x="58" y="411" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#0b0c0b">GitHub</text>
+          <rect x="58" y="426" width="166" height="28" rx="5" fill="rgba(11,12,11,0.04)" stroke="#c8c7c2" stroke-width="0.9" />
+          <text x="68" y="444" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0b0c0b">main Branch</text>
+          <text x="214" y="444" text-anchor="end" font-family="Geist Mono, monospace" font-size="8.5" fill="#666866">vitest 144</text>
+          <text x="58" y="470" font-family="Geist Mono, monospace" font-size="8.2" fill="#666866">Preview &amp; Prod Deploys</text>
         </g>
 
-        <!-- Node 3: Next.js Serverless Compute (FOCAL #1 — Indigo) -->
+        <!-- Node 3: ▲ VERCEL PLATFORM (FOCAL #1 — Indigo, prominent unified Vercel node) -->
         <g>
-          <rect x="356" y="88" width="270" height="198" rx="8" fill="rgba(59,52,164,0.065)" stroke="#3b34a4" stroke-width="1.8" />
-          <rect x="368" y="100" width="84" height="16" rx="2" fill="#3b34a4" />
-          <text x="410" y="111" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" fill="#ffffff">SERVERLESS</text>
-          <rect x="572" y="100" width="42" height="16" rx="2" fill="#ffffff" stroke="#3b34a4" stroke-width="0.8" />
-          <text x="593" y="111" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" fill="#3b34a4">AUTO</text>
+          <rect x="324" y="64" width="302" height="444" rx="10" fill="rgba(59,52,164,0.065)" stroke="#3b34a4" stroke-width="2" />
 
-          <text x="368" y="138" font-family="Inter, sans-serif" font-size="14.5" font-weight="700" fill="#0b0c0b">Next.js 16 Functions</text>
-          <text x="368" y="154" font-family="Geist Mono, monospace" font-size="8.5" fill="#555755">Node 22 · maxDuration: 60s</text>
+          <!-- Vercel Header Badge + Auto Scale Badge -->
+          <rect x="340" y="80" width="96" height="20" rx="3" fill="#0b0c0b" />
+          <text x="388" y="93.5" text-anchor="middle" font-family="Geist Mono, monospace" font-size="9" font-weight="600" letter-spacing="0.06em" fill="#ffffff">▲ VERCEL</text>
 
-          <!-- Artifact Chip 4 -->
-          <rect x="368" y="170" width="246" height="28" rx="5" fill="#ffffff" stroke="rgba(59,52,164,0.35)" stroke-width="0.9" />
-          <text x="378" y="188" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0b0c0b">workslop Web App</text>
-          <text x="604" y="188" text-anchor="end" font-family="Geist Mono, monospace" font-size="8.5" fill="#3b34a4">next@16.5.0</text>
+          <rect x="556" y="80" width="54" height="20" rx="3" fill="#ffffff" stroke="#3b34a4" stroke-width="0.9" />
+          <text x="583" y="93.5" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600" fill="#3b34a4">AUTO</text>
 
-          <!-- Artifact Chip 5 -->
-          <rect x="368" y="206" width="246" height="28" rx="5" fill="#ffffff" stroke="rgba(59,52,164,0.35)" stroke-width="0.9" />
-          <text x="378" y="224" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0b0c0b">API Routes &amp; Actions</text>
-          <text x="604" y="224" text-anchor="end" font-family="Geist Mono, monospace" font-size="8.5" fill="#555755">zod@4.6</text>
+          <text x="340" y="124" font-family="Inter, sans-serif" font-size="17" font-weight="700" fill="#0b0c0b">Vercel Platform</text>
+          <text x="340" y="142" font-family="Geist Mono, monospace" font-size="9" fill="#555755">Global Edge + Node 22 Serverless (60s)</text>
 
-          <text x="368" y="256" font-family="Geist Mono, monospace" font-size="8.2" fill="#555755">Env: SUPABASE · UPSTASH · GEMINI · CRON</text>
+          <!-- Sub-layer 1: Edge CDN & Middleware -->
+          <rect x="340" y="160" width="270" height="82" rx="7" fill="#ffffff" stroke="rgba(59,52,164,0.35)" stroke-width="1" />
+          <text x="352" y="178" font-family="Geist Mono, monospace" font-size="8" font-weight="600" letter-spacing="0.1em" fill="#3b34a4">EDGE NETWORK · CDN</text>
+          <rect x="352" y="188" width="246" height="22" rx="4" fill="#f2f1ee" />
+          <text x="360" y="202.5" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#0b0c0b">Static Assets &amp; Headers</text>
+          <text x="590" y="202.5" text-anchor="end" font-family="Geist Mono, monospace" font-size="8.2" fill="#666866">immutable</text>
+          <rect x="352" y="214" width="246" height="22" rx="4" fill="#f2f1ee" />
+          <text x="360" y="228.5" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#0b0c0b">proxy.ts Auth &amp; Admin Gate</text>
+          <text x="590" y="228.5" text-anchor="end" font-family="Geist Mono, monospace" font-size="8.2" fill="#666866">edge</text>
+
+          <!-- Sub-layer 2: Next.js 16 Compute -->
+          <rect x="340" y="256" width="270" height="86" rx="7" fill="#ffffff" stroke="rgba(59,52,164,0.35)" stroke-width="1" />
+          <text x="352" y="274" font-family="Geist Mono, monospace" font-size="8" font-weight="600" letter-spacing="0.1em" fill="#3b34a4">SERVERLESS FUNCTIONS</text>
+          <rect x="352" y="284" width="246" height="22" rx="4" fill="#f2f1ee" />
+          <text x="360" y="298.5" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#0b0c0b">Next.js 16 App Router</text>
+          <text x="590" y="298.5" text-anchor="end" font-family="Geist Mono, monospace" font-size="8.2" fill="#3b34a4">next@16.5.0</text>
+          <rect x="352" y="310" width="246" height="22" rx="4" fill="#f2f1ee" />
+          <text x="360" y="324.5" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#0b0c0b">Server Actions &amp; API Routes</text>
+          <text x="590" y="324.5" text-anchor="end" font-family="Geist Mono, monospace" font-size="8.2" fill="#666866">zod@4.6</text>
+
+          <!-- Sub-layer 3: Vercel Cron Jobs -->
+          <rect x="340" y="356" width="270" height="86" rx="7" fill="#ffffff" stroke="rgba(59,52,164,0.35)" stroke-width="1" />
+          <text x="352" y="374" font-family="Geist Mono, monospace" font-size="8" font-weight="600" letter-spacing="0.1em" fill="#3b34a4">VERCEL CRON JOBS · CRON_SECRET</text>
+          <rect x="352" y="384" width="246" height="22" rx="4" fill="#f2f1ee" />
+          <text x="360" y="398.5" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#0b0c0b">/api/cron/jobs-sync</text>
+          <text x="590" y="398.5" text-anchor="end" font-family="Geist Mono, monospace" font-size="8.2" fill="#666866">0 0 * * *</text>
+          <rect x="352" y="410" width="246" height="22" rx="4" fill="#f2f1ee" />
+          <text x="360" y="424.5" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#0b0c0b">/api/cron/db-backup</text>
+          <text x="590" y="424.5" text-anchor="end" font-family="Geist Mono, monospace" font-size="8.2" fill="#666866">0 18 * * *</text>
+
+          <!-- Env summary footer inside Vercel -->
+          <text x="340" y="468" font-family="Geist Mono, monospace" font-size="8.2" fill="#555755">Vercel Env Secrets (Encrypted):</text>
+          <text x="340" y="484" font-family="Geist Mono, monospace" font-size="8" fill="#666866">SUPABASE · UPSTASH · GEMINI · CRON_SECRET</text>
         </g>
 
-        <!-- Node 4: Vercel Cron Scheduler -->
-        <g>
-          <rect x="356" y="366" width="270" height="142" rx="8" fill="#ffffff" stroke="#0b0c0b" stroke-width="1.2" />
-          <rect x="368" y="378" width="46" height="16" rx="2" fill="#f2f1ee" />
-          <text x="391" y="389" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" fill="#555755">CRON</text>
-          <rect x="576" y="378" width="38" height="16" rx="2" fill="#f2f1ee" />
-          <text x="595" y="389" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" fill="#555755">2 JOBS</text>
-          <text x="368" y="416" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#0b0c0b">Vercel Cron Jobs</text>
-
-          <!-- Artifact Chip 6 -->
-          <rect x="368" y="430" width="246" height="28" rx="5" fill="rgba(11,12,11,0.04)" stroke="#c8c7c2" stroke-width="0.9" />
-          <text x="378" y="448" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0b0c0b">/api/cron/jobs-sync</text>
-          <text x="604" y="448" text-anchor="end" font-family="Geist Mono, monospace" font-size="8.5" fill="#666866">0 0 * * *</text>
-
-          <!-- Artifact Chip 7 -->
-          <rect x="368" y="466" width="246" height="28" rx="5" fill="rgba(11,12,11,0.04)" stroke="#c8c7c2" stroke-width="0.9" />
-          <text x="378" y="484" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0b0c0b">/api/cron/db-backup</text>
-          <text x="604" y="484" text-anchor="end" font-family="Geist Mono, monospace" font-size="8.5" fill="#666866">0 18 * * *</text>
-        </g>
-
-        <!-- Node 5: Upstash Redis -->
+        <!-- Node 4: Upstash Redis -->
         <g>
           <rect x="712" y="64" width="300" height="114" rx="8" fill="#ffffff" stroke="#0b0c0b" stroke-width="1.3" />
           <rect x="724" y="76" width="64" height="16" rx="2" fill="#f2f1ee" />
           <text x="756" y="87" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" fill="#555755">MANAGED</text>
           <text x="724" y="114" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#0b0c0b">Upstash Redis</text>
-
-          <!-- Artifact Chip 8 -->
           <rect x="724" y="130" width="276" height="28" rx="5" fill="rgba(11,12,11,0.04)" stroke="#c8c7c2" stroke-width="0.9" />
           <text x="734" y="148" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0b0c0b">Serverless REST Cache</text>
           <text x="990" y="148" text-anchor="end" font-family="Geist Mono, monospace" font-size="8.5" fill="#666866">3 keys · 26h</text>
         </g>
 
-        <!-- Node 6: Supabase Cloud (FOCAL #2 — Indigo) -->
+        <!-- Node 5: Supabase Cloud (FOCAL #2 — Indigo) -->
         <g>
           <rect x="712" y="206" width="300" height="168" rx="8" fill="rgba(59,52,164,0.065)" stroke="#3b34a4" stroke-width="1.8" />
           <rect x="724" y="218" width="64" height="16" rx="2" fill="#3b34a4" />
@@ -350,18 +327,16 @@
           <text x="724" y="256" font-family="Inter, sans-serif" font-size="14.5" font-weight="700" fill="#0b0c0b">Supabase Cloud</text>
           <text x="724" y="272" font-family="Geist Mono, monospace" font-size="8.5" fill="#555755">Managed Postgres · Auth · S3 Storage</text>
 
-          <!-- Artifact Chip 9 -->
           <rect x="724" y="288" width="276" height="28" rx="5" fill="#ffffff" stroke="rgba(59,52,164,0.35)" stroke-width="0.9" />
           <text x="734" y="306" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0b0c0b">PostgreSQL + RLS</text>
           <text x="990" y="306" text-anchor="end" font-family="Geist Mono, monospace" font-size="8.5" fill="#3b34a4">12 tables</text>
 
-          <!-- Sub-bar: Auth & Storage -->
           <rect x="724" y="324" width="276" height="28" rx="5" fill="#ffffff" stroke="rgba(59,52,164,0.35)" stroke-width="0.9" />
           <text x="734" y="342" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0b0c0b">Auth &amp; Storage Buckets</text>
           <text x="990" y="342" text-anchor="end" font-family="Geist Mono, monospace" font-size="8.5" fill="#555755">3 buckets</text>
         </g>
 
-        <!-- Node 7: External Google Cloud APIs -->
+        <!-- Node 6: Google Cloud APIs -->
         <g>
           <rect x="712" y="402" width="300" height="106" rx="8" fill="#ffffff" stroke="#0b0c0b" stroke-width="1.2" />
           <rect x="724" y="414" width="68" height="16" rx="2" fill="#f2f1ee" />
@@ -375,11 +350,11 @@
 
     <footer class="footer">
       <div class="legend">
-        <span class="legend-item"><span class="swatch-focal"></span> Primary compute &amp; data store</span>
+        <span class="legend-item"><span class="swatch-focal"></span> Primary host (▲ Vercel) &amp; DB</span>
         <span class="legend-item"><span class="swatch-link"></span> Cross-zone HTTPS / REST</span>
-        <span class="legend-item"><span class="swatch-dashed"></span> CI/CD deploy &amp; Cron trigger</span>
+        <span class="legend-item"><span class="swatch-dashed"></span> GitHub auto-deploy pipeline</span>
       </div>
-      <div>workslop · Vercel Deployment Architecture · v1.0</div>
+      <div>workslop · Vercel Deployment Architecture · v1.1</div>
     </footer>
   </main>
 </body>
