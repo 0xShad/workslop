@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>workslop — High-Level System Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #ffffff;
+      --paper-2: #f2f1ee;
+      --ink: #0b0c0b;
+      --muted: #555755;
+      --soft: #666866;
+      --rule: rgba(11, 12, 11, 0.10);
+      --rule-solid: #d8d7d2;
+      --accent: #3b34a4;
+      --accent-tint: rgba(59, 52, 164, 0.065);
+      --link: #1f7a44;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--paper-2);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      justify-content: center;
+      padding: 36px 24px 44px;
+    }
+
+    .frame {
+      width: 100%;
+      max-width: 1120px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 22px;
+      padding: 32px 36px 28px;
+      box-shadow: 0 12px 32px rgba(11, 12, 11, 0.04);
+    }
+
+    .header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .meta-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--soft);
+      background: var(--paper-2);
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      padding: 6px 12px;
+      white-space: nowrap;
+    }
+
+    .diagram-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--soft);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch-solid {
+      width: 18px;
+      height: 2px;
+      background: var(--muted);
+      border-radius: 2px;
+    }
+
+    .swatch-link {
+      width: 18px;
+      height: 2px;
+      background: var(--link);
+      border-radius: 2px;
+    }
+
+    .swatch-dashed {
+      width: 18px;
+      height: 0;
+      border-top: 1.5px dashed var(--muted);
+    }
+
+    .swatch-focal {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: var(--accent-tint);
+      border: 1.5px solid var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <main class="frame">
+    <header class="header">
+      <div>
+        <div class="eyebrow">workslop · System Architecture</div>
+        <h1>High-Level System Architecture</h1>
+        <p class="subtitle">
+          End-to-end request flow from User to Next.js 16 on Vercel, Upstash Redis daily cache, Supabase data plane, and Gemini AI.
+        </p>
+      </div>
+      <div class="meta-pill">Next.js 16 · Upstash Redis · Supabase · Gemini 3.5</div>
+    </header>
+
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 1040 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="workslop High-Level System Architecture Diagram">
+        <defs>
+          <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#555755" />
+          </marker>
+          <marker id="arrow-link" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#1f7a44" />
+          </marker>
+          <marker id="arrow-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#3b34a4" />
+          </marker>
+        </defs>
+
+        <!-- Z-ORDER 1: BACKGROUND -->
+        <rect x="0" y="0" width="1040" height="520" rx="14" fill="#faf9f7" />
+
+        <!-- Z-ORDER 2: FLAT ZONES (max 3) -->
+        <!-- Zone 1: Client -->
+        <rect x="24" y="28" width="196" height="464" rx="10" fill="rgba(11,12,11,0.02)" stroke="rgba(11,12,11,0.12)" stroke-width="1" stroke-dasharray="4,4" />
+        <rect x="40" y="21" width="66" height="14" rx="3" fill="#faf9f7" />
+        <text x="73" y="31" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="0.14em" fill="#666866">CLIENT</text>
+
+        <!-- Zone 2: Vercel Web Application -->
+        <rect x="252" y="28" width="276" height="464" rx="10" fill="rgba(11,12,11,0.02)" stroke="rgba(11,12,11,0.12)" stroke-width="1" stroke-dasharray="4,4" />
+        <rect x="268" y="21" width="166" height="14" rx="3" fill="#faf9f7" />
+        <text x="351" y="31" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="0.14em" fill="#666866">VERCEL · WEB PLATFORM</text>
+
+        <!-- Zone 3: Cache, Data & AI Services -->
+        <rect x="560" y="28" width="456" height="464" rx="10" fill="rgba(11,12,11,0.02)" stroke="rgba(11,12,11,0.12)" stroke-width="1" stroke-dasharray="4,4" />
+        <rect x="576" y="21" width="190" height="14" rx="3" fill="#faf9f7" />
+        <text x="671" y="31" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="0.14em" fill="#666866">CACHE, DATA &amp; AI SERVICES</text>
+
+        <!-- Z-ORDER 3: ORTHOGONAL CONNECTORS -->
+        <!-- 1. User -> Next.js Web App (HTTPS) -->
+        <line x1="196" y1="220" x2="274" y2="220" stroke="#1f7a44" stroke-width="1.5" marker-end="url(#arrow-link)" />
+
+        <!-- 2. Vercel Cron -> Next.js Web App (Internal trigger, dashed) -->
+        <line x1="390" y1="364" x2="390" y2="288" stroke="#555755" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow-muted)" />
+
+        <!-- 3. Next.js Web App -> Upstash Redis (top right branch) -->
+        <path d="M 504,196 H 542 Q 550,196 550,188 V 118 Q 550,110 558,110 H 584" fill="none" stroke="#1f7a44" stroke-width="1.5" marker-end="url(#arrow-link)" />
+
+        <!-- 4. Next.js Web App -> Supabase PostgreSQL (straight horizontal main flow) -->
+        <line x1="504" y1="220" x2="796" y2="220" stroke="#3b34a4" stroke-width="1.6" marker-end="url(#arrow-accent)" />
+
+        <!-- 5. Upstash Redis -> Supabase PostgreSQL (cache-miss fallback, dashed) -->
+        <path d="M 756,110 H 890 Q 898,110 898,118 V 168" fill="none" stroke="#555755" stroke-width="1.15" stroke-dasharray="4,3" marker-end="url(#arrow-muted)" />
+
+        <!-- 6. Next.js Web App -> Supabase Auth & Storage (mid-lower branch) -->
+        <path d="M 504,244 H 542 Q 550,244 550,252 V 322 Q 550,330 558,330 H 584" fill="none" stroke="#1f7a44" stroke-width="1.4" marker-end="url(#arrow-link)" />
+
+        <!-- 7. Next.js Web App -> Google Gemini API (bottom-right branch) -->
+        <path d="M 504,264 H 532 Q 540,264 540,272 V 426 Q 540,434 548,434 H 796" fill="none" stroke="#1f7a44" stroke-width="1.4" marker-end="url(#arrow-link)" />
+
+        <!-- 8. Supabase PostgreSQL <-> Supabase Storage backup write (vertical dashed) -->
+        <path d="M 898,272 V 322 Q 898,330 890,330 H 762" fill="none" stroke="#555755" stroke-width="1.15" stroke-dasharray="4,3" marker-end="url(#arrow-muted)" />
+
+        <!-- Z-ORDER 4: ARROW LABELS (with paper mask behind) -->
+        <!-- Label 1: HTTPS -->
+        <rect x="210" y="203" width="52" height="14" rx="3" fill="#faf9f7" />
+        <text x="236" y="213" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8.5" font-weight="500" fill="#1f7a44">HTTPS</text>
+
+        <!-- Label 2: CRON -->
+        <rect x="345" y="318" width="90" height="14" rx="3" fill="#faf9f7" />
+        <text x="390" y="328" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="500" fill="#555755">CRON_SECRET</text>
+
+        <!-- Label 3: Cache Read/Write -->
+        <rect x="518" y="138" width="66" height="14" rx="3" fill="#faf9f7" />
+        <text x="551" y="148" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="500" fill="#1f7a44">REST CACHE</text>
+
+        <!-- Label 4: SQL / RLS -->
+        <rect x="612" y="203" width="114" height="14" rx="3" fill="#faf9f7" />
+        <text x="669" y="213" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600" fill="#3b34a4">QUERIES · RLS</text>
+
+        <!-- Label 5: Cache miss -->
+        <rect x="814" y="103" width="68" height="14" rx="3" fill="#faf9f7" />
+        <text x="848" y="113" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="500" fill="#555755">CACHE MISS</text>
+
+        <!-- Label 6: Auth & Files -->
+        <rect x="514" y="280" width="76" height="14" rx="3" fill="#faf9f7" />
+        <text x="552" y="290" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="500" fill="#1f7a44">OAUTH / S3</text>
+
+        <!-- Label 7: JSON AI -->
+        <rect x="614" y="427" width="116" height="14" rx="3" fill="#faf9f7" />
+        <text x="672" y="437" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="500" fill="#1f7a44">GUARDED JSON API</text>
+
+        <!-- Label 8: .json.gz archive -->
+        <rect x="808" y="323" width="72" height="14" rx="3" fill="#faf9f7" />
+        <text x="844" y="333" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="500" fill="#555755">.JSON.GZ</text>
+
+        <!-- Z-ORDER 5: NODES (7 crisp nodes) -->
+        <!-- Node 1: User -->
+        <g>
+          <rect x="44" y="168" width="152" height="104" rx="10" fill="#ffffff" stroke="#0b0c0b" stroke-width="1.3" />
+          <rect x="56" y="180" width="52" height="16" rx="3" fill="#f2f1ee" />
+          <text x="82" y="191" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" letter-spacing="0.08em" fill="#555755">BROWSER</text>
+          <text x="56" y="216" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#0b0c0b">User</text>
+          <text x="56" y="234" font-family="Geist Mono, monospace" font-size="9" fill="#666866">/app/* Workspace</text>
+          <text x="56" y="249" font-family="Geist Mono, monospace" font-size="9" fill="#666866">/admin/* Console</text>
+          <text x="56" y="263" font-family="Geist Mono, monospace" font-size="8.5" fill="#666866">Desktop &amp; Mobile</text>
+        </g>
+
+        <!-- Node 2: Next.js 16 Web App (FOCAL #1 — Indigo) -->
+        <g>
+          <rect x="276" y="156" width="228" height="130" rx="10" fill="rgba(59,52,164,0.065)" stroke="#3b34a4" stroke-width="1.8" />
+          <rect x="290" y="168" width="96" height="16" rx="3" fill="#3b34a4" />
+          <text x="338" y="179" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" letter-spacing="0.08em" fill="#ffffff">NEXT.JS 16 APP</text>
+          <text x="290" y="205" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#0b0c0b">Vercel Web App</text>
+          <text x="290" y="224" font-family="Geist Mono, monospace" font-size="9" fill="#555755">App Router SSR · Server Actions</text>
+          <text x="290" y="239" font-family="Geist Mono, monospace" font-size="9" fill="#555755">proxy.ts Auth &amp; Admin Gate</text>
+          <text x="290" y="254" font-family="Geist Mono, monospace" font-size="9" fill="#555755">Zod · Prompt Guard · /api/jobs</text>
+          <text x="290" y="271" font-family="Geist Mono, monospace" font-size="8.5" fill="#3b34a4">HTTP Security Headers</text>
+        </g>
+
+        <!-- Node 3: Vercel Cron Scheduler -->
+        <g>
+          <rect x="276" y="366" width="228" height="98" rx="10" fill="#ffffff" stroke="#0b0c0b" stroke-width="1.2" />
+          <rect x="290" y="378" width="68" height="16" rx="3" fill="#f2f1ee" />
+          <text x="324" y="389" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" letter-spacing="0.08em" fill="#555755">SCHEDULER</text>
+          <text x="290" y="413" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#0b0c0b">Vercel Cron Jobs</text>
+          <text x="290" y="431" font-family="Geist Mono, monospace" font-size="9" fill="#666866">08:00 PHT · Daily PH Jobs Sync</text>
+          <text x="290" y="446" font-family="Geist Mono, monospace" font-size="9" fill="#666866">02:00 PHT · Full / Diff DB Backup</text>
+        </g>
+
+        <!-- Node 4: Upstash Redis -->
+        <g>
+          <rect x="586" y="64" width="170" height="92" rx="10" fill="#ffffff" stroke="#0b0c0b" stroke-width="1.3" />
+          <rect x="598" y="76" width="66" height="16" rx="3" fill="#f2f1ee" />
+          <text x="631" y="87" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" letter-spacing="0.08em" fill="#555755">FAST CACHE</text>
+          <text x="598" y="110" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#0b0c0b">Upstash Redis</text>
+          <text x="598" y="127" font-family="Geist Mono, monospace" font-size="8.8" fill="#666866">Daily Active Jobs (26h)</text>
+          <text x="598" y="142" font-family="Geist Mono, monospace" font-size="8.8" fill="#666866">Metrics · Sync Lock</text>
+        </g>
+
+        <!-- Node 5: Supabase PostgreSQL (FOCAL #2 — Indigo) -->
+        <g>
+          <rect x="798" y="170" width="200" height="102" rx="10" fill="rgba(59,52,164,0.065)" stroke="#3b34a4" stroke-width="1.8" />
+          <rect x="810" y="182" width="76" height="16" rx="3" fill="#3b34a4" />
+          <text x="848" y="193" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" letter-spacing="0.08em" fill="#ffffff">POSTGRES DB</text>
+          <text x="810" y="217" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#0b0c0b">Supabase DB</text>
+          <text x="810" y="234" font-family="Geist Mono, monospace" font-size="8.8" fill="#555755">12 Tables · Strict RLS</text>
+          <text x="810" y="249" font-family="Geist Mono, monospace" font-size="8.8" fill="#555755">Profiles · Jobs · Apps</text>
+          <text x="810" y="263" font-family="Geist Mono, monospace" font-size="8.8" fill="#555755">Resumes · db_backups</text>
+        </g>
+
+        <!-- Node 6: Supabase Auth & Storage -->
+        <g>
+          <rect x="586" y="282" width="174" height="98" rx="10" fill="#ffffff" stroke="#0b0c0b" stroke-width="1.2" />
+          <rect x="598" y="294" width="94" height="16" rx="3" fill="#f2f1ee" />
+          <text x="645" y="305" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" letter-spacing="0.08em" fill="#555755">AUTH &amp; OBJECTS</text>
+          <text x="598" y="328" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#0b0c0b">Supabase Services</text>
+          <text x="598" y="345" font-family="Geist Mono, monospace" font-size="8.8" fill="#666866">Email + Google OAuth</text>
+          <text x="598" y="360" font-family="Geist Mono, monospace" font-size="8.8" fill="#666866">avatars · resumes</text>
+          <text x="598" y="373" font-family="Geist Mono, monospace" font-size="8.5" fill="#666866">db-backups (private)</text>
+        </g>
+
+        <!-- Node 7: Google Gemini API -->
+        <g>
+          <rect x="798" y="388" width="200" height="90" rx="10" fill="#ffffff" stroke="#0b0c0b" stroke-width="1.2" />
+          <rect x="810" y="400" width="66" height="16" rx="3" fill="#f2f1ee" />
+          <text x="843" y="411" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" font-weight="600" letter-spacing="0.08em" fill="#555755">AI ENGINE</text>
+          <text x="810" y="434" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#0b0c0b">Google Gemini API</text>
+          <text x="810" y="451" font-family="Geist Mono, monospace" font-size="8.8" fill="#666866">gemini-3.5-flash-lite</text>
+          <text x="810" y="466" font-family="Geist Mono, monospace" font-size="8.8" fill="#666866">Job Curation · Studio · CV</text>
+        </g>
+      </svg>
+    </div>
+
+    <footer class="footer">
+      <div class="legend">
+        <span class="legend-item"><span class="swatch-focal"></span> Primary core (App &amp; DB)</span>
+        <span class="legend-item"><span class="swatch-link"></span> External HTTPS / API call</span>
+        <span class="legend-item"><span class="swatch-dashed"></span> Scheduled / fallback / archive</span>
+      </div>
+      <div>workslop · System Architecture · v1.0</div>
+    </footer>
+  </main>
+</body>
+</html>
