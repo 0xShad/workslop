@@ -30,6 +30,7 @@ import {
 import { signOutAction } from "@/lib/auth/actions";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { SoundToggle } from "@/components/sound/sound-toggle";
+import { SoundVolumeControl } from "@/components/sound/sound-volume-control";
 import { QuickLogApplicationModal } from "@/components/app-shell/quick-log-application-modal";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import type { ShellUserInfo } from "@/components/app-shell/sidebar-user-badge";
@@ -418,12 +419,10 @@ export function AppShell({ children, userInfo }: AppShellProps) {
                         </span>
                         <ThemeToggle />
                       </div>
-                      <div className="mb-1.5 flex items-center justify-between rounded-xl px-3 py-1.5">
-                        <span className="text-xs font-medium text-[var(--ink-muted)]">
-                          Sounds
-                        </span>
-                        <SoundToggle />
-                      </div>
+                      <SoundVolumeControl
+                        variant="compact"
+                        className="mb-1.5"
+                      />
 
                       <div className="my-1 border-t border-[var(--border-hairline)]" />
 

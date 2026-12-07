@@ -10,20 +10,26 @@ import {
 } from "react";
 import { bind, type PlayOptions, type SoundName } from "cuelume";
 import {
+  DEFAULT_SOUND_VOLUME_PERCENT,
   playCue,
   readSoundEnabled,
+  readSoundVolumePercent,
   resolveFallbackChangeCue,
   resolveFallbackClickCue,
   SOUND_CHANGE_EVENT,
   SOUND_STORAGE_KEY,
+  SOUND_VOLUME_STORAGE_KEY,
   syncSoundEngine,
   writeSoundEnabled,
+  writeSoundVolumePercent,
 } from "@/lib/sound/cuelume";
 
 interface SoundContextValue {
   enabled: boolean;
+  volume: number;
   mounted: boolean;
   setSoundEnabled: (next: boolean) => void;
+  setSoundVolume: (nextPercent: number) => void;
   toggleSound: () => void;
   play: (name: SoundName, options?: PlayOptions) => void;
 }
@@ -42,14 +48,27 @@ function getServerSoundSnapshot(): boolean {
   return true;
 }
 
+function getVolumeSnapshot(): number {
+  return readSoundVolumePercent();
+}
+
+function getServerVolumeSnapshot(): number {
+  return DEFAULT_SOUND_VOLUME_PERCENT;
+}
+
 function subscribeSound(onStoreChange: () => void) {
   if (typeof window === "undefined") {
     return () => {};
   }
 
   const handleStorage = (event: StorageEvent) => {
-    if (event.key !== SOUND_STORAGE_KEY) return;
-    syncSoundEngine(readSoundEnabled());
+    if (
+      event.key !== SOUND_STORAGE_KEY &&
+      event.key !== SOUND_VOLUME_STORAGE_KEY
+    ) {
+      return;
+    }
+    syncSoundEngine(readSoundEnabled(), readSoundVolumePercent());
     onStoreChange();
   };
 
@@ -75,9 +94,15 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     getServerSoundSnapshot
   );
 
+  const volume = useSyncExternalStore(
+    subscribeSound,
+    getVolumeSnapshot,
+    getServerVolumeSnapshot
+  );
+
   useEffect(() => {
-    syncSoundEngine(enabled);
-  }, [enabled]);
+    syncSoundEngine(enabled, volume);
+  }, [enabled, volume]);
 
   useEffect(() => {
     syncSoundEngine(readSoundEnabled());
@@ -114,6 +139,10 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const setSoundVolume = useCallback((nextPercent: number) => {
+    writeSoundVolumePercent(nextPercent);
+  }, []);
+
   const toggleSound = useCallback(() => {
     const next = !readSoundEnabled();
     setSoundEnabled(next);
@@ -125,7 +154,15 @@ export function SoundProvider({ children }: { children: ReactNode }) {
 
   return (
     <SoundContext.Provider
-      value={{ enabled, mounted, setSoundEnabled, toggleSound, play }}
+      value={{
+        enabled,
+        volume,
+        mounted,
+        setSoundEnabled,
+        setSoundVolume,
+        toggleSound,
+        play,
+      }}
     >
       {children}
     </SoundContext.Provider>
@@ -137,8 +174,10 @@ export function useSound(): SoundContextValue {
   if (!context) {
     return {
       enabled: true,
+      volume: DEFAULT_SOUND_VOLUME_PERCENT,
       mounted: false,
       setSoundEnabled: writeSoundEnabled,
+      setSoundVolume: writeSoundVolumePercent,
       toggleSound: () => writeSoundEnabled(!readSoundEnabled()),
       play: playCue,
     };
