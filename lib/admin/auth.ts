@@ -1,5 +1,9 @@
 import { redirect } from "next/navigation";
-import type { User } from "@supabase/supabase-js";
+import {
+  createClient as createSupabaseJsClient,
+  type User,
+} from "@supabase/supabase-js";
+import { getSupabaseEnv } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
 export interface AuthenticatedAdmin {
@@ -64,4 +68,29 @@ export async function requireAdminOrRedirect(): Promise<AuthenticatedAdmin> {
     email: user.email,
     fullName,
   };
+}
+
+/**
+ * Step-up password verification against Supabase Auth using an ephemeral
+ * stateless client so existing browser session cookies are untouched.
+ */
+export async function verifyAdminPassword(
+  admin: Pick<AuthenticatedAdmin, "id" | "email">,
+  password: string
+): Promise<boolean> {
+  if (!password) return false;
+  const { url, publishableKey } = getSupabaseEnv();
+  const verifyClient = createSupabaseJsClient(url, publishableKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
+
+  const { data, error } = await verifyClient.auth.signInWithPassword({
+    email: admin.email,
+    password,
+  });
+
+  return !error && Boolean(data.user) && data.user?.id === admin.id;
 }

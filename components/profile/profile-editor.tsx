@@ -18,6 +18,7 @@ import {
 import { AvatarUploadCard } from "@/components/profile/avatar-upload-card";
 import { TagInput } from "@/components/profile/tag-input";
 import { ActionButton, useActionFeedback } from "@/components/ui/action-button";
+import { ConfirmDeleteModal } from "@/components/ui/confirm-delete-modal";
 import {
   addExperienceAction,
   deleteExperienceAction,
@@ -124,6 +125,8 @@ export function ProfileEditor({
   const [draft, setDraft] = useState<ExperienceDraft>(emptyDraft);
   const [expError, setExpError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmDeleteExp, setConfirmDeleteExp] =
+    useState<ExperienceRecord | null>(null);
   const [isSavingExp, startSavingExp] = useTransition();
   const expSaveFeedback = useActionFeedback();
 
@@ -251,6 +254,7 @@ export function ProfileEditor({
     }
 
     setExperiences((prev) => prev.filter((item) => item.id !== id));
+    setConfirmDeleteExp(null);
     showToast("Experience removed");
   }
 
@@ -628,7 +632,7 @@ export function ProfileEditor({
                     <button
                       type="button"
                       disabled={deletingId === exp.id}
-                      onClick={() => handleDeleteExperience(exp.id)}
+                      onClick={() => setConfirmDeleteExp(exp)}
                       aria-label={`Delete ${exp.title}`}
                       className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[#fff1f2] hover:text-[#be123c] disabled:opacity-50"
                     >
@@ -936,6 +940,34 @@ export function ProfileEditor({
           </div>
         ) : null}
       </AnimatePresence>
+
+      <ConfirmDeleteModal
+        open={confirmDeleteExp !== null}
+        title="Delete experience entry?"
+        description={
+          confirmDeleteExp ? (
+            <>
+              This will permanently remove{" "}
+              <strong className="text-[var(--ink-primary)]">
+                {confirmDeleteExp.title}
+              </strong>
+              {confirmDeleteExp.organization
+                ? ` at ${confirmDeleteExp.organization}`
+                : ""}{" "}
+              from your profile. This action cannot be undone.
+            </>
+          ) : null
+        }
+        isBusy={
+          confirmDeleteExp !== null && deletingId === confirmDeleteExp.id
+        }
+        onCancel={() => setConfirmDeleteExp(null)}
+        onConfirm={() => {
+          if (confirmDeleteExp) {
+            void handleDeleteExperience(confirmDeleteExp.id);
+          }
+        }}
+      />
     </div>
   );
 }
