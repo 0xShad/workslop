@@ -49,7 +49,9 @@ feat/<slug> ──(PR + CI)──▶ staging ──(Auto-deploy to Vercel Stagin
 
 ## One-Time Setup Checklist
 
-### 1. Get Your Vercel IDs and Token
+> **Zero-Secret Mode (Default):** If your repo is already connected to Vercel via Vercel's native Git integration, **no GitHub secrets are required**. GitHub Actions runs all CI checks (`tsc`, `eslint`, `vitest`, `next build`) and stays green while Vercel deploys `staging` (Preview) and `main` (Production) automatically. Only complete Steps 1–2 below if you want GitHub Actions to run `vercel deploy --prebuilt` directly.
+
+### 1. (Optional) Get Your Vercel IDs and Token
 
 Run once locally in the project root:
 
