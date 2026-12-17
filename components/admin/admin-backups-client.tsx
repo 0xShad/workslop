@@ -21,6 +21,7 @@ import {
   BackupRestoreModal,
   type RestoreModalSource,
 } from "@/components/admin/backup-restore-modal";
+import { ConfirmDeleteModal } from "@/components/ui/confirm-delete-modal";
 import type { BackupType, DbBackupRecord } from "@/lib/admin/backups";
 
 interface AdminBackupsClientProps {
@@ -66,6 +67,8 @@ export function AdminBackupsClient({
   const [restoreSource, setRestoreSource] = useState<RestoreModalSource | null>(
     null
   );
+  const [confirmDeleteBackup, setConfirmDeleteBackup] =
+    useState<DbBackupRecord | null>(null);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -130,6 +133,7 @@ export function AdminBackupsClient({
       }
 
       setBackups((prev) => prev.filter((b) => b.id !== backup.id));
+      setConfirmDeleteBackup(null);
       showToast("Backup archive deleted.");
       router.refresh();
     } catch {
@@ -449,7 +453,7 @@ export function AdminBackupsClient({
                         <button
                           type="button"
                           disabled={deletingId === backup.id}
-                          onClick={() => handleDeleteBackup(backup)}
+                          onClick={() => setConfirmDeleteBackup(backup)}
                           aria-label={`Delete backup ${backup.storage_path}`}
                           className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] border border-[#fecdd3] bg-[#fff1f2] text-[#be123c] transition-colors hover:bg-[#ffe4e6] disabled:opacity-50"
                         >
@@ -646,6 +650,46 @@ export function AdminBackupsClient({
             // Fall back to router.refresh()
           }
           router.refresh();
+        }}
+      />
+      <ConfirmDeleteModal
+        open={confirmDeleteBackup !== null}
+        title="Delete database backup?"
+        description={
+          confirmDeleteBackup ? (
+            <>
+              This permanently removes the{" "}
+              <strong className="capitalize text-[var(--ink-primary)]">
+                {confirmDeleteBackup.backup_type}
+              </strong>{" "}
+              backup for{" "}
+              <strong className="font-mono text-[var(--ink-primary)]">
+                {confirmDeleteBackup.period_month}
+              </strong>{" "}
+              ({confirmDeleteBackup.row_count.toLocaleString()} rows,{" "}
+              {formatBytes(confirmDeleteBackup.file_size_bytes)}) from Supabase
+              Storage and the backup registry. This action cannot be undone.
+            </>
+          ) : null
+        }
+        warning={
+          confirmDeleteBackup?.backup_type === "full" &&
+          backups.some(
+            (b) =>
+              b.backup_type === "differential" &&
+              b.base_backup_id === confirmDeleteBackup.id
+          )
+            ? "Differential backups in this month reference this Full baseline. Deleting it means those differentials can no longer auto-chain with this base during restore."
+            : undefined
+        }
+        isBusy={
+          confirmDeleteBackup !== null && deletingId === confirmDeleteBackup.id
+        }
+        onCancel={() => setConfirmDeleteBackup(null)}
+        onConfirm={() => {
+          if (confirmDeleteBackup) {
+            void handleDeleteBackup(confirmDeleteBackup);
+          }
         }}
       />
     </div>
