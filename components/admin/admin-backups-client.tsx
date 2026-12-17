@@ -6,15 +6,21 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   CheckCircle,
   DatabaseBackup,
+  DatabaseRestore,
   Download,
   Eye,
   EyeClosed,
   Lock,
   ShieldCheck,
   Trash,
+  Upload,
   WarningTriangle,
   Xmark,
 } from "iconoir-react";
+import {
+  BackupRestoreModal,
+  type RestoreModalSource,
+} from "@/components/admin/backup-restore-modal";
 import type { BackupType, DbBackupRecord } from "@/lib/admin/backups";
 
 interface AdminBackupsClientProps {
@@ -55,6 +61,9 @@ export function AdminBackupsClient({
 
   // Step-up re-authentication modal state
   const [downloadTarget, setDownloadTarget] = useState<DbBackupRecord | null>(
+    null
+  );
+  const [restoreSource, setRestoreSource] = useState<RestoreModalSource | null>(
     null
   );
   const [password, setPassword] = useState("");
@@ -252,6 +261,16 @@ export function AdminBackupsClient({
                 : "Run Differential"}
             </span>
           </button>
+
+          <button
+            type="button"
+            disabled={runningType !== null}
+            onClick={() => setRestoreSource({ kind: "upload" })}
+            className="inline-flex h-10 items-center gap-2 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-4 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-cream)] disabled:opacity-55"
+          >
+            <Upload className="h-4 w-4" strokeWidth={2} />
+            <span>Import Backup</span>
+          </button>
         </div>
       </div>
 
@@ -267,11 +286,14 @@ export function AdminBackupsClient({
               Monthly Full (Day 1) + Daily Differential (Days 2–End of Month)
             </h2>
             <p className="max-w-2xl text-xs text-white/80">
-              All 11 workslop tables are compressed as SHA-256 verified{" "}
+              All 11 workslop tables plus user files (
+              <code className="font-mono">resumes</code>,{" "}
+              <code className="font-mono">avatars</code>,{" "}
+              <code className="font-mono">feedback-attachments</code>) are
+              compressed as SHA-256 verified{" "}
               <code className="font-mono">.json.gz</code> archives inside the
               private <code className="font-mono">db-backups</code> bucket.
-              Every download requires admin password re-authentication and is
-              logged.
+              Every download and restore requires admin password verification.
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-3">
@@ -370,7 +392,12 @@ export function AdminBackupsClient({
                     </td>
 
                     <td className="px-4 py-3.5 font-mono text-[11px] text-[var(--ink-secondary)]">
-                      <div>{backup.row_count.toLocaleString()} rows</div>
+                      <div>
+                        {backup.row_count.toLocaleString()} rows
+                        {(backup.storage_file_count ?? 0) > 0
+                          ? ` · ${backup.storage_file_count} files`
+                          : ""}
+                      </div>
                       <div className="text-[var(--ink-muted)]">
                         {formatBytes(backup.file_size_bytes)}
                       </div>
@@ -383,14 +410,34 @@ export function AdminBackupsClient({
                     </td>
 
                     <td className="px-4 py-3.5 font-mono text-[11px] text-[var(--ink-secondary)]">
-                      <div>{backup.download_count}×</div>
+                      <div>
+                        {backup.download_count}× dl
+                        {(backup.restore_count ?? 0) > 0
+                          ? ` · ${backup.restore_count}× restored`
+                          : ""}
+                      </div>
                       <div className="text-[var(--ink-muted)]">
-                        {formatDateTime(backup.last_downloaded_at)}
+                        {formatDateTime(
+                          backup.last_restored_at ?? backup.last_downloaded_at
+                        )}
                       </div>
                     </td>
 
                     <td className="px-4 py-3.5 text-right">
                       <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setRestoreSource({ kind: "stored", backup })
+                          }
+                          className="inline-flex h-8 items-center gap-1.5 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--surface-cream)] px-3 text-[11px] font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-stone)]"
+                        >
+                          <DatabaseRestore
+                            className="h-3.5 w-3.5"
+                            strokeWidth={2.2}
+                          />
+                          <span>Restore</span>
+                        </button>
                         <button
                           type="button"
                           onClick={() => openDownloadModal(backup)}
@@ -578,6 +625,29 @@ export function AdminBackupsClient({
           </motion.div>
         ) : null}
       </AnimatePresence>
+      <BackupRestoreModal
+        source={restoreSource}
+        adminEmail={adminEmail}
+        onClose={() => setRestoreSource(null)}
+        onRestored={async (res) => {
+          showToast(
+            `Restored ${(res.totalRowsRestored ?? 0).toLocaleString()} rows & ${res.storageFilesRestored ?? 0} user files.`
+          );
+          try {
+            const listRes = await fetch("/api/admin/backups");
+            const listData = (await listRes.json()) as {
+              ok: boolean;
+              backups?: DbBackupRecord[];
+            };
+            if (listRes.ok && listData.ok && listData.backups) {
+              setBackups(listData.backups);
+            }
+          } catch {
+            // Fall back to router.refresh()
+          }
+          router.refresh();
+        }}
+      />
     </div>
   );
 }
