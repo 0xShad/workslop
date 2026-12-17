@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
-import { createClient as createSupabaseJsClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { getAuthenticatedAdmin } from "@/lib/admin/auth";
+import { getAuthenticatedAdmin, verifyAdminPassword } from "@/lib/admin/auth";
 import { DB_BACKUPS_BUCKET } from "@/lib/admin/backups";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getSupabaseEnv } from "@/lib/supabase/env";
 
 const downloadBodySchema = z.object({
   password: z.string().min(1, "Please enter your admin password."),
@@ -55,23 +53,8 @@ export async function POST(
     );
   }
 
-  // Step-up authentication: verify the admin's password directly against Supabase Auth
-  // using an ephemeral stateless client so existing session cookies are untouched.
-  const { url, publishableKey } = getSupabaseEnv();
-  const verifyClient = createSupabaseJsClient(url, publishableKey, {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
-  });
-
-  const { data: verifyData, error: verifyError } =
-    await verifyClient.auth.signInWithPassword({
-      email: admin.email,
-      password: parsedBody.data.password,
-    });
-
-  if (verifyError || !verifyData.user || verifyData.user.id !== admin.id) {
+  const verified = await verifyAdminPassword(admin, parsedBody.data.password);
+  if (!verified) {
     return NextResponse.json(
       { ok: false, error: "Incorrect password. Download denied." },
       { status: 401 }
